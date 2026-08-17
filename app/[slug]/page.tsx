@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
+import { BlockRenderer } from "@/components/blocks";
 import {
   formatSlugAsUri,
+  getLayoutBlocks,
   getWordpressPageByUri,
   isBlockPageTemplate,
 } from "@/lib/wordpress";
@@ -22,7 +24,7 @@ export default async function SlugPage({ params }: SlugPageProps) {
   if (isBlockPageTemplate(page)) {
     return (
       <main data-page-template="block-page">
-        <h1>{page.title}</h1>
+        <BlockRenderer blocks={getLayoutBlocks(page)} />
       </main>
     );
   }

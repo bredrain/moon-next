@@ -8,7 +8,39 @@ import {
 type PageTemplate = {
   __typename: string;
   templateName: string | null;
+  layoutBlocks?: {
+    layoutBlocks: LayoutBlock[] | null;
+  } | null;
 } | null;
+
+export type AcfLink = {
+  title: string | null;
+  url: string | null;
+  target: string | null;
+};
+
+export type AcfImage = {
+  node: {
+    sourceUrl: string | null;
+    altText: string | null;
+    title: string | null;
+  };
+} | null;
+
+export type HeroBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksHeroLayout";
+  headline: string | null;
+  bild: AcfImage;
+  button1: AcfLink | null;
+  button2: AcfLink | null;
+  nobottomspacing: string[] | null;
+};
+
+export type UnknownLayoutBlock = {
+  __typename: string;
+};
+
+export type LayoutBlock = HeroBlockData | UnknownLayoutBlock;
 
 export type WordpressPage = {
   __typename: "Page";
@@ -39,6 +71,10 @@ type PageByUriResponse = {
 
 export function isBlockPageTemplate(page: WordpressPage): boolean {
   return page.template?.__typename === "Template_BlockPage";
+}
+
+export function getLayoutBlocks(page: WordpressPage): LayoutBlock[] {
+  return page.template?.layoutBlocks?.layoutBlocks ?? [];
 }
 
 export async function getWordpressFrontPage(): Promise<WordpressPage | null> {

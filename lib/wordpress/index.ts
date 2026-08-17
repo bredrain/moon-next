@@ -1,9 +1,13 @@
 export { wordpressGraphQL } from "./graphql";
 export {
   formatSlugAsUri,
+  getLayoutBlocks,
   getWordpressFrontPage,
   getWordpressPageByUri,
   isBlockPageTemplate,
+  type AcfLink,
+  type HeroBlockData,
+  type LayoutBlock,
   type WordpressPage,
 } from "./pages";
 export {

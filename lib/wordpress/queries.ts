@@ -10,7 +10,34 @@ export const GET_PAGES = /* GraphQL */ `
   }
 `;
 
+const HERO_BLOCK_FIELDS = /* GraphQL */ `
+  fragment HeroBlockFields on LayoutBlocksLayoutBlocksHeroLayout {
+    __typename
+    headline
+    nobottomspacing
+    button1 {
+      title
+      url
+      target
+    }
+    button2 {
+      title
+      url
+      target
+    }
+    bild {
+      node {
+        sourceUrl
+        altText
+        title
+      }
+    }
+  }
+`;
+
 const PAGE_FIELDS = /* GraphQL */ `
+  ${HERO_BLOCK_FIELDS}
+
   fragment PageFields on Page {
     __typename
     id
@@ -23,6 +50,14 @@ const PAGE_FIELDS = /* GraphQL */ `
     template {
       __typename
       templateName
+      ... on Template_BlockPage {
+        layoutBlocks {
+          layoutBlocks {
+            __typename
+            ...HeroBlockFields
+          }
+        }
+      }
     }
   }
 `;
