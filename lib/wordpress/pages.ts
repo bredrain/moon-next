@@ -24,6 +24,10 @@ export type AcfImage = {
     sourceUrl: string | null;
     altText: string | null;
     title: string | null;
+    mediaDetails?: {
+      width: number | null;
+      height: number | null;
+    } | null;
   };
 } | null;
 
@@ -36,11 +40,32 @@ export type HeroBlockData = {
   nobottomspacing: string[] | null;
 };
 
+export type DownloadLinkData = {
+  link: AcfLink | null;
+};
+
+export type LayoutBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksLayoutLayout";
+  headline: string | null;
+  text: string | null;
+  textRight: string | null;
+  bild: AcfImage;
+  button: AcfLink | null;
+  link: AcfLink | null;
+  downloadLink: DownloadLinkData[] | null;
+  imageClass: string | null;
+  imageText: string | null;
+  mode: string[] | null;
+  type: string[] | null;
+  nobottomspacing: string[] | null;
+  sectionClass: string[] | null;
+};
+
 export type UnknownLayoutBlock = {
   __typename: string;
 };
 
-export type LayoutBlock = HeroBlockData | UnknownLayoutBlock;
+export type LayoutBlock = HeroBlockData | LayoutBlockData | UnknownLayoutBlock;
 
 export type WordpressPage = {
   __typename: "Page";

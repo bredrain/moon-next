@@ -6,8 +6,10 @@ export {
   getWordpressPageByUri,
   isBlockPageTemplate,
   type AcfLink,
+  type DownloadLinkData,
   type HeroBlockData,
   type LayoutBlock,
+  type LayoutBlockData,
   type WordpressPage,
 } from "./pages";
 export {

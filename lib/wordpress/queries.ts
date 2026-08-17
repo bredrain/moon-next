@@ -35,8 +35,52 @@ const HERO_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const LAYOUT_BLOCK_FIELDS = /* GraphQL */ `
+  fragment LayoutBlockFields on LayoutBlocksLayoutBlocksLayoutLayout {
+    __typename
+    headline
+    text
+    textRight
+    imageClass
+    imageText
+    mode
+    type
+    nobottomspacing
+    sectionClass
+    button {
+      title
+      url
+      target
+    }
+    link {
+      title
+      url
+      target
+    }
+    downloadLink {
+      link {
+        title
+        url
+        target
+      }
+    }
+    bild {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
+  }
+`;
+
 const PAGE_FIELDS = /* GraphQL */ `
   ${HERO_BLOCK_FIELDS}
+  ${LAYOUT_BLOCK_FIELDS}
 
   fragment PageFields on Page {
     __typename
@@ -55,6 +99,7 @@ const PAGE_FIELDS = /* GraphQL */ `
           layoutBlocks {
             __typename
             ...HeroBlockFields
+            ...LayoutBlockFields
           }
         }
       }
