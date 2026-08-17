@@ -1,4 +1,4 @@
-const WORDPRESS_GRAPHQL_ENDPOINT = "https://iota.lizaland.de/graphql";
+const WORDPRESS_GRAPHQL_ENDPOINT = process.env.WORDPRESS_GRAPHQL_URL;
 
 type GraphQLErrorResponse = {
   message: string;
@@ -23,6 +23,10 @@ export async function wordpressGraphQL<TData>(
   variables?: GraphQLVariables,
   init?: WordpressGraphQLRequestInit,
 ): Promise<TData> {
+  if (!WORDPRESS_GRAPHQL_ENDPOINT) {
+    throw new Error("WORDPRESS_GRAPHQL_URL is not configured.");
+  }
+
   const { headers, next, ...requestInit } = init ?? {};
 
   const response = await fetch(WORDPRESS_GRAPHQL_ENDPOINT, {
