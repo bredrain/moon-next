@@ -1,36 +1,59 @@
-const WORDPRESS_GRAPHQL_URL =
-  process.env.WORDPRESS_GRAPHQL_URL;
+const WORDPRESS_GRAPHQL_ENDPOINT = "https://iota.lizaland.de/graphql";
 
-export async function fetchGraphQL(
+type GraphQLErrorResponse = {
+  message: string;
+};
+
+type GraphQLResponse<TData> = {
+  data?: TData;
+  errors?: GraphQLErrorResponse[];
+};
+
+type GraphQLVariables = Record<string, unknown>;
+
+type WordpressGraphQLRequestInit = RequestInit & {
+  next?: {
+    revalidate?: number | false;
+    tags?: string[];
+  };
+};
+
+export async function wordpressGraphQL<TData>(
   query: string,
-  variables?: Record<string, unknown>
-) {
-  if (!WORDPRESS_GRAPHQL_URL) {
-    throw new Error("WORDPRESS_GRAPHQL_URL is not defined");
-  }
+  variables?: GraphQLVariables,
+  init?: WordpressGraphQLRequestInit,
+): Promise<TData> {
+  const { headers, next, ...requestInit } = init ?? {};
 
-  const response = await fetch(WORDPRESS_GRAPHQL_URL, {
+  const response = await fetch(WORDPRESS_GRAPHQL_ENDPOINT, {
+    ...requestInit,
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...headers,
     },
     body: JSON.stringify({
       query,
       variables,
     }),
+    next: {
+      revalidate: 60,
+      ...next,
+    },
   });
 
   if (!response.ok) {
-    throw new Error(
-      `GraphQL request failed: ${response.status}`
-    );
+    throw new Error(`WPGraphQL request failed with status ${response.status}`);
   }
 
-  const result = await response.json();
+  const result = (await response.json()) as GraphQLResponse<TData>;
 
-  if (result.errors) {
-    console.error(result.errors);
-    throw new Error("GraphQL error");
+  if (result.errors?.length) {
+    throw new Error(result.errors.map((error) => error.message).join("\n"));
+  }
+
+  if (!result.data) {
+    throw new Error("WPGraphQL response did not include data.");
   }
 
   return result.data;

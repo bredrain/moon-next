@@ -1,0 +1,6 @@
+@use "tokens" as *;
+
+@mixin container {
+  width: min(100% - ($container-padding-inline * 2), $container-max-width);
+  margin-inline: auto;
+}
