@@ -24,6 +24,11 @@ export type AcfImage = {
     sourceUrl: string | null;
     altText: string | null;
     title: string | null;
+    mediaItemUrl?: string | null;
+    mediaType?: string | null;
+    mimeType?: string | null;
+    srcSet?: string | null;
+    sizes?: string | null;
     mediaDetails?: {
       width: number | null;
       height: number | null;
@@ -61,11 +66,52 @@ export type LayoutBlockData = {
   sectionClass: string[] | null;
 };
 
+export type GalleryImageData = {
+  author: string | null;
+  bild: AcfImage;
+  desc: string | null;
+};
+
+export type GalleryEventData = {
+  bild: AcfImage;
+  link: AcfLink | null;
+  title: string | null;
+};
+
+export type GalleryBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksGalleryLayout";
+  author: string | null;
+  bild1: AcfImage;
+  bild2: AcfImage;
+  bild3: AcfImage;
+  btn: AcfLink | null;
+  desc: string | null;
+  eventBtn: AcfLink | null;
+  events: GalleryEventData[] | null;
+  headline: string | null;
+  images: GalleryImageData[] | null;
+  link2: AcfLink | null;
+  link3: AcfLink | null;
+  nobottomspacing: string[] | null;
+  status1: string | null;
+  status2: string | null;
+  status3: string | null;
+  subtitle1: string | null;
+  subtitle2: string | null;
+  subtitle3: string | null;
+  text: string | null;
+  type: string[] | null;
+};
+
 export type UnknownLayoutBlock = {
   __typename: string;
 };
 
-export type LayoutBlock = HeroBlockData | LayoutBlockData | UnknownLayoutBlock;
+export type LayoutBlock =
+  | HeroBlockData
+  | LayoutBlockData
+  | GalleryBlockData
+  | UnknownLayoutBlock;
 
 export type WordpressPage = {
   __typename: "Page";

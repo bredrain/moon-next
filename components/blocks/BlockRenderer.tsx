@@ -1,4 +1,10 @@
-import type { HeroBlockData, LayoutBlock, LayoutBlockData } from "@/lib/wordpress";
+import type {
+  GalleryBlockData,
+  HeroBlockData,
+  LayoutBlock,
+  LayoutBlockData,
+} from "@/lib/wordpress";
+import { GalleryBlock } from "./GalleryBlock";
 import { HeroBlock } from "./HeroBlock";
 import { LayoutBlock as LayoutBlockComponent } from "./LayoutBlock";
 
@@ -20,6 +26,13 @@ function isLayoutBlock(block: LayoutBlock): block is LayoutBlockData {
   );
 }
 
+function isGalleryBlock(block: LayoutBlock): block is GalleryBlockData {
+  return (
+    block.__typename === "LayoutBlocksLayoutBlocksGalleryLayout" &&
+    "headline" in block
+  );
+}
+
 export function BlockRenderer({ blocks }: BlockRendererProps) {
   return (
     <>
@@ -34,6 +47,12 @@ export function BlockRenderer({ blocks }: BlockRendererProps) {
               block={block}
               key={`${block.__typename}-${index}`}
             />
+          );
+        }
+
+        if (isGalleryBlock(block)) {
+          return (
+            <GalleryBlock block={block} key={`${block.__typename}-${index}`} />
           );
         }
 

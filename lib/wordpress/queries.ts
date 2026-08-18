@@ -78,9 +78,140 @@ const LAYOUT_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const GALLERY_BLOCK_FIELDS = /* GraphQL */ `
+  fragment GalleryBlockFields on LayoutBlocksLayoutBlocksGalleryLayout {
+    __typename
+    author
+    desc
+    headline
+    text
+    type
+    nobottomspacing
+    status1
+    status2
+    status3
+    subtitle1
+    subtitle2
+    subtitle3
+    btn {
+      title
+      url
+      target
+    }
+    eventBtn {
+      title
+      url
+      target
+    }
+    link2 {
+      title
+      url
+      target
+    }
+    link3 {
+      title
+      url
+      target
+    }
+    bild1 {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaItemUrl
+        mediaType
+        mimeType
+        srcSet
+        sizes
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
+    bild2 {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaItemUrl
+        mediaType
+        mimeType
+        srcSet
+        sizes
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
+    bild3 {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaItemUrl
+        mediaType
+        mimeType
+        srcSet
+        sizes
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
+    images {
+      author
+      desc
+      bild {
+        node {
+          sourceUrl
+          altText
+          title
+          mediaItemUrl
+          mediaType
+          mimeType
+          srcSet
+          sizes
+          mediaDetails {
+            width
+            height
+          }
+        }
+      }
+    }
+    events {
+      title
+      link {
+        title
+        url
+        target
+      }
+      bild {
+        node {
+          sourceUrl
+          altText
+          title
+          mediaItemUrl
+          mediaType
+          mimeType
+          srcSet
+          sizes
+          mediaDetails {
+            width
+            height
+          }
+        }
+      }
+    }
+  }
+`;
+
 const PAGE_FIELDS = /* GraphQL */ `
   ${HERO_BLOCK_FIELDS}
   ${LAYOUT_BLOCK_FIELDS}
+  ${GALLERY_BLOCK_FIELDS}
 
   fragment PageFields on Page {
     __typename
@@ -100,6 +231,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             __typename
             ...HeroBlockFields
             ...LayoutBlockFields
+            ...GalleryBlockFields
           }
         }
       }
