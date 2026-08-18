@@ -333,7 +333,7 @@
   }
 
   .inner {
-    width: min(100% - 4.5rem, $container-max-width);
+   @include container;
   }
 
   .intro {

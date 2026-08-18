@@ -1,6 +1,31 @@
 @use "tokens" as *;
 
 @mixin container {
-  width: min(100% - ($container-padding-inline * 2), $container-max-width);
+  width: 100%;
+  padding-inline: $container-padding-inline;
   margin-inline: auto;
+
+  @media (min-width: 576px) {
+    max-width: $container-max-width-sm;
+  }
+
+  @media (min-width: 768px) {
+    max-width: $container-max-width-md;
+  }
+
+  @media (min-width: 992px) {
+    max-width: $container-max-width-lg;
+  }
+
+  @media (min-width: 1200px) {
+    max-width: $container-max-width-xl;
+  }
+
+  @media (min-width: 1400px) {
+    max-width: $container-max-width-xxl;
+  }
+
+  @media (min-width: 2000px) {
+    max-width: $container-max-width-wide;
+  }
 }
