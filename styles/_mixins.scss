@@ -1,31 +1,32 @@
 @use "tokens" as *;
+@use "@/styles/breakpoints" as *;
 
 @mixin container {
   width: 100%;
   padding-inline: $container-padding-inline;
   margin-inline: auto;
 
-  @media (min-width: 576px) {
+  @media (min-width: $breakpoint-sm) {
     max-width: $container-max-width-sm;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: $breakpoint-md) {
     max-width: $container-max-width-md;
   }
 
-  @media (min-width: 992px) {
+  @media (min-width: $breakpoint-lg) {
     max-width: $container-max-width-lg;
   }
 
-  @media (min-width: 1200px) {
+  @media (min-width: $breakpoint-xl) {
     max-width: $container-max-width-xl;
   }
 
-  @media (min-width: 1400px) {
+  @media (min-width: $breakpoint-xxl) {
     max-width: $container-max-width-xxl;
   }
 
-  @media (min-width: 2000px) {
+  @media (min-width: $breakpoint-wide) {
     max-width: $container-max-width-wide;
   }
 }

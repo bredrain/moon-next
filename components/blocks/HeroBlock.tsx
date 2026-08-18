@@ -78,12 +78,14 @@ export function HeroBlock({ block }: HeroBlockProps) {
       </div>
 
       {image?.sourceUrl ? (
+        <div className={styles.imagewrap}>
         <div
           aria-label={image.altText || image.title || undefined}
           className={styles.image}
           role={image.altText || image.title ? "img" : undefined}
           style={imageStyle}
         />
+        </div>
       ) : null}
     </section>
   );

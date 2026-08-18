@@ -1,9 +1,5 @@
 @use "../../styles" as *;
-
-.hero {
-  margin-bottom: 4rem;
-  background: #303030;
-}
+@use "../../styles/breakpoints" as *;
 
 .noBottomSpacing {
   margin-bottom: 0;
@@ -11,131 +7,104 @@
 
 .content {
   min-height: 16.625rem;
-  color: #f4f4f4;
+  color: $color-light;
+  padding: 120px 0 40px 0;
+  background: $color-prime;
+  @media (min-width: $breakpoint-md) {
+   padding: 160px 0 60px 0;
+  }
 }
 
 .inner {
   @include container;
-  display: flex;
-  min-height: inherit;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: 2.75rem 3rem;
 }
 
 .headline {
-  max-width: 36rem;
+  flex: 0 0 auto;
+  width: 100%;
   margin: 0;
-  font-size: clamp(1.875rem, 4vw, 2.5rem);
+  font-size: 2.4rem;
   font-weight: 400;
-  line-height: 1.12;
+  line-height: 1.1;
+  @media (min-width: $breakpoint-sm) {
+    font-size: 40px;
+  }
+  @media (min-width: $breakpoint-md) {
+    font-size: 42px;
+    width: 66.66666667%;
+  }
+  @media (min-width: $breakpoint-lg) {
+    font-size: 52px;
+  }
+  @media (min-width: $breakpoint-xl) {
+    font-size: 64px;
+  }
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.875rem;
-  margin-top: 2.75rem;
+  gap: 10px;
+  margin-top: 40px;
+  @media (min-width: $breakpoint-sm) {
+    gap: 25px;
+  }
+  @media (min-width: $breakpoint-xl) {
+      margin-top: 60px;
+      gap: 30px;
+  }
 }
 
 .button {
-  display: inline-flex;
-  min-width: 12.375rem;
-  min-height: 2rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: #e8c7ff;
-  color: #34303a;
-  font-size: 0.625rem;
-  font-weight: 400;
-  line-height: 1;
+  display: inline-block;
   text-align: center;
-  text-decoration: none;
   text-transform: uppercase;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
+  border-radius: 50px;
+  font-weight: 300;
+  padding: 10px 20px;
+  background: $color-light-purple;
+  color: $color-prime;
+  font-size: 1rem;
+  line-height: 1;
+  text-decoration: none;
+  min-width: 215px;
+   @media (min-width: $breakpoint-sm) {
+    font-size: 15px;
+    min-width: 184px;
+    padding: 10px 25px;
+  }
+  @media (min-width: $breakpoint-lg) {
+    font-size: 18px;
+    min-width: 264px;
+    padding: 12px 0;
+  }
+  @media (min-width: $breakpoint-xl) {
+    font-size: 1.2rem;
+    min-width: 315px;
+    padding: 16px 25px;
+  }
 }
 
-.button:hover,
-.button:focus-visible {
-  background: #f1dcff;
-  color: #111111;
-}
-
-.button:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 3px;
+.imagewrap{
+  max-width: 2500px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  height: 100vh;
+  @media (min-width: $breakpoint-xl) {
+    max-height: 717px;
+  }
 }
 
 .image {
-  min-height: 28.25rem;
+  background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  background-size: cover;
-}
-
-@media (max-width: 48rem) {
-  .hero {
-    margin-bottom: 3rem;
-  }
-
-  .content {
-    min-height: 13.875rem;
-  }
-
-  .inner {
-    padding-block: 2.5rem 3rem;
-  }
-
-  .headline {
-    max-width: 31rem;
-    font-size: 2rem;
-  }
-
-  .actions {
-    margin-top: 1.875rem;
-  }
-
-  .button {
-    min-width: 10.25rem;
-    min-height: 1.625rem;
-  }
-
-  .image {
-    min-height: 33rem;
-    background-position: center top;
-  }
-}
-
-@media (max-width: 30rem) {
-  .content {
-    min-height: 10rem;
-  }
-
-  .inner {
-    width: 100%;
-    padding: 1.625rem 0.875rem 2.25rem;
-  }
-
-  .headline {
-    max-width: 14rem;
-    font-size: 1.5rem;
-  }
-
-  .actions {
-    margin-top: 1.75rem;
-  }
-
-  .button {
-    min-width: 8.375rem;
-    min-height: 1.375rem;
-    font-size: 0.5rem;
-  }
-
-  .image {
-    min-height: 18.75rem;
-    background-position: center top;
-  }
+  width: 100%;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  position: fixed;
+  z-index: -1;
 }
