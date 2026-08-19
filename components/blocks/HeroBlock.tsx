@@ -70,7 +70,10 @@ export function HeroBlock({ block }: HeroBlockProps) {
           {buttons.length ? (
             <div className={styles.actions}>
               {buttons.map((button) => (
-                <HeroButton key={`${button.title}-${button.url}`} link={button} />
+                <HeroButton
+                  key={`${button.title}-${button.url}`}
+                  link={button}
+                />
               ))}
             </div>
           ) : null}
@@ -79,12 +82,12 @@ export function HeroBlock({ block }: HeroBlockProps) {
 
       {image?.sourceUrl ? (
         <div className={styles.imagewrap}>
-        <div
-          aria-label={image.altText || image.title || undefined}
-          className={styles.image}
-          role={image.altText || image.title ? "img" : undefined}
-          style={imageStyle}
-        />
+          <div
+            aria-label={image.altText || image.title || undefined}
+            className={styles.image}
+            role={image.altText || image.title ? "img" : undefined}
+            style={imageStyle}
+          />
         </div>
       ) : null}
     </section>

@@ -108,10 +108,7 @@ export type UnknownLayoutBlock = {
 };
 
 export type LayoutBlock =
-  | HeroBlockData
-  | LayoutBlockData
-  | GalleryBlockData
-  | UnknownLayoutBlock;
+  HeroBlockData | LayoutBlockData | GalleryBlockData | UnknownLayoutBlock;
 
 export type WordpressPage = {
   __typename: "Page";

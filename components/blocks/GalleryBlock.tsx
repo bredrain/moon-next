@@ -53,13 +53,7 @@ function normalizeWordpressUrl(url: string): string {
   return url;
 }
 
-function BlockLink({
-  className,
-  link,
-}: {
-  className: string;
-  link: AcfLink;
-}) {
+function BlockLink({ className, link }: { className: string; link: AcfLink }) {
   if (!link.title || !link.url) {
     return null;
   }
@@ -228,7 +222,10 @@ function PeopleGallery({ block }: GalleryBlockProps) {
 
       <div className={styles.peopleDesktop}>
         <article className={styles.personFeatured}>
-          <GalleryImage className={styles.personFeaturedImage} image={activeItem.image} />
+          <GalleryImage
+            className={styles.personFeaturedImage}
+            image={activeItem.image}
+          />
           <div className={styles.personMeta}>
             {activeItem.author ? (
               <h3 className={styles.personName}>{activeItem.author}</h3>
@@ -254,7 +251,10 @@ function PeopleGallery({ block }: GalleryBlockProps) {
                 onClick={() => setActiveIndex(index)}
                 type="button"
               >
-                <GalleryImage className={styles.personThumbImage} image={item.image} />
+                <GalleryImage
+                  className={styles.personThumbImage}
+                  image={item.image}
+                />
                 <span className={styles.srOnly}>{item.author}</span>
               </button>
             );
@@ -270,7 +270,10 @@ function PeopleGallery({ block }: GalleryBlockProps) {
                 className={styles.mobilePersonCard}
                 key={`${item.author}-${index}`}
               >
-                <GalleryImage className={styles.mobilePersonImage} image={item.image} />
+                <GalleryImage
+                  className={styles.mobilePersonImage}
+                  image={item.image}
+                />
                 <div className={styles.personMeta}>
                   {item.author ? (
                     <h3 className={styles.personName}>{item.author}</h3>
@@ -318,7 +321,10 @@ function EventsGallery({ block }: GalleryBlockProps) {
                 rel={link.target === "_blank" ? "noreferrer" : undefined}
                 target={link.target || undefined}
               >
-                <GalleryImage className={styles.eventImage} image={event.bild} />
+                <GalleryImage
+                  className={styles.eventImage}
+                  image={event.bild}
+                />
                 <div className={styles.eventDate} />
                 <div className={styles.eventBody}>
                   {event.title ? (
@@ -350,12 +356,12 @@ function ImagesGallery({ block }: GalleryBlockProps) {
       {renderIntro(block, null)}
 
       <div className={styles.openCalls}>
-        <a
-          className={styles.openCallMain}
-          href={mainItem.link?.url ? normalizeWordpressUrl(mainItem.link.url) : "#"}
-          target={mainItem.link?.target || undefined}
-        >
-          <GalleryImage className={styles.openCallMainImage} image={mainItem.image} />
+        <div className={styles.openCallMain}>
+          <GalleryImage
+            className={styles.openCallMainImage}
+            image={mainItem.image}
+          />
+
           <div className={styles.openCallMainMeta}>
             {mainItem.author ? (
               <h3
@@ -363,11 +369,12 @@ function ImagesGallery({ block }: GalleryBlockProps) {
                 dangerouslySetInnerHTML={{ __html: mainItem.author }}
               />
             ) : null}
+
             {block.eventBtn ? (
               <BlockLink className={styles.button} link={block.eventBtn} />
             ) : null}
           </div>
-        </a>
+        </div>
 
         <div className={styles.openCallSide}>
           {sideItems.map((item, index) => (
@@ -378,8 +385,13 @@ function ImagesGallery({ block }: GalleryBlockProps) {
               rel={item.link?.target === "_blank" ? "noreferrer" : undefined}
               target={item.link?.target || undefined}
             >
-              {item.status ? <span className={styles.badge}>{item.status}</span> : null}
-              <GalleryImage className={styles.openCallSmallImage} image={item.image} />
+              {item.status ? (
+                <span className={styles.badge}>{item.status}</span>
+              ) : null}
+              <GalleryImage
+                className={styles.openCallSmallImage}
+                image={item.image}
+              />
               {item.author ? (
                 <h3
                   className={styles.openCallSmallTitle}

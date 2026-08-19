@@ -21,13 +21,7 @@ function normalizeWordpressUrl(url: string): string {
   return url;
 }
 
-function BlockLink({
-  link,
-  variant,
-}: {
-  link: AcfLink;
-  variant: LinkVariant;
-}) {
+function BlockLink({ link, variant }: { link: AcfLink; variant: LinkVariant }) {
   if (!link.url || !link.title) {
     return null;
   }
@@ -98,7 +92,8 @@ export function LayoutBlock({ block }: LayoutBlockProps) {
   const downloads =
     block.downloadLink
       ?.map((download) => download.link)
-      .filter((link): link is AcfLink => Boolean(link?.url && link.title)) ?? [];
+      .filter((link): link is AcfLink => Boolean(link?.url && link.title)) ??
+    [];
   const hasImage = Boolean(imageSource);
   const hasRightColumn = Boolean(block.textRight || downloads.length);
   const className = [

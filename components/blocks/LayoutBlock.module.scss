@@ -39,7 +39,7 @@
   @include container;
 }
 
-.copy{
+.copy {
   h5 {
     font-size: 1.1rem;
     font-weight: 500;
@@ -154,7 +154,6 @@
   }
 }
 
-
 .headline {
   margin-bottom: 12px;
   margin-top: 0;
@@ -197,7 +196,7 @@
   line-height: 1;
   text-decoration: none;
   min-width: 215px;
-   @media (min-width: $breakpoint-sm) {
+  @media (min-width: $breakpoint-sm) {
     font-size: 15px;
     min-width: 184px;
     padding: 10px 25px;
@@ -213,7 +212,6 @@
     padding: 16px 25px;
   }
 }
-
 
 .textLink,
 .download {

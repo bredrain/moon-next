@@ -38,7 +38,9 @@ export function BlockRenderer({ blocks }: BlockRendererProps) {
     <>
       {blocks.map((block, index) => {
         if (isHeroBlock(block)) {
-          return <HeroBlock block={block} key={`${block.__typename}-${index}`} />;
+          return (
+            <HeroBlock block={block} key={`${block.__typename}-${index}`} />
+          );
         }
 
         if (isLayoutBlock(block)) {

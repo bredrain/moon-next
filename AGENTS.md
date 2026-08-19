@@ -7,6 +7,7 @@ This project is a headless migration of an existing WordPress website to Next.js
 The existing WordPress installation remains the CMS/backend.
 
 Frontend:
+
 - Next.js
 - React
 - TypeScript
@@ -14,6 +15,7 @@ Frontend:
 - Sass / SCSS Modules
 
 Backend:
+
 - WordPress
 - WPGraphQL
 - Advanced Custom Fields (ACF)
@@ -46,10 +48,10 @@ Template_BlockPage
 Its ACF data is available through:
 
 template
-  -> Template_BlockPage
-  -> layoutBlocks
-  -> layoutBlocks
-  -> interface layout types
+-> Template_BlockPage
+-> layoutBlocks
+-> layoutBlocks
+-> interface layout types
 
 ## ACF Layout Blocks
 
@@ -179,7 +181,6 @@ For each block:
 12. Check TypeScript and fix related errors.
 13. Verify the component visually in the browser against the provided reference screenshots.
 14. Do not modify unrelated blocks or components.
-
 
 ## Visual Implementation
 
