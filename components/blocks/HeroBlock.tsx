@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { AcfLink, HeroBlockData } from "@/lib/wordpress";
 import styles from "./HeroBlock.module.scss";
-
+import { Button } from "@/components/ui/Button/Button";
 type HeroBlockProps = {
   block: HeroBlockData;
 };
@@ -20,24 +20,6 @@ function normalizeWordpressUrl(url: string): string {
   return url;
 }
 
-function HeroButton({ link }: { link: AcfLink }) {
-  if (!link.url || !link.title) {
-    return null;
-  }
-
-  const target = link.target || undefined;
-
-  return (
-    <a
-      className={styles.button}
-      href={normalizeWordpressUrl(link.url)}
-      rel={target === "_blank" ? "noreferrer" : undefined}
-      target={target}
-    >
-      {link.title}
-    </a>
-  );
-}
 
 export function HeroBlock({ block }: HeroBlockProps) {
   const image = block.bild?.node;
@@ -69,12 +51,12 @@ export function HeroBlock({ block }: HeroBlockProps) {
 
           {buttons.length ? (
             <div className={styles.actions}>
-              {buttons.map((button) => (
-                <HeroButton
-                  key={`${button.title}-${button.url}`}
-                  link={button}
-                />
-              ))}
+             {buttons.map((button) => (
+              <Button variant="primary"
+                key={`${button.title}-${button.url}`}
+                link={button}
+              />
+            ))}
             </div>
           ) : null}
         </div>

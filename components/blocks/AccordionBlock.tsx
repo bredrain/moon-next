@@ -40,10 +40,7 @@ export function AccordionBlock({ block }: AccordionBlockProps) {
   const reactId = useId();
   const cards =
     block.cards?.filter((card) => card.title || hasContent(card)) ?? [];
-  const firstContentIndex = cards.findIndex(hasContent);
-  const [openIndex, setOpenIndex] = useState<number | null>(
-    firstContentIndex >= 0 ? firstContentIndex : null,
-  );
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   if (!cards.length) {
     return null;

@@ -55,36 +55,6 @@
   }
 }
 
-.button {
-  display: inline-block;
-  text-align: center;
-  text-transform: uppercase;
-  border-radius: 50px;
-  font-weight: 300;
-  padding: 10px 20px;
-  background: $color-light-purple;
-  color: $color-prime;
-  font-size: 1rem;
-  line-height: 1;
-  text-decoration: none;
-  min-width: 215px;
-  @media (min-width: $breakpoint-sm) {
-    font-size: 15px;
-    min-width: 184px;
-    padding: 10px 25px;
-  }
-  @media (min-width: $breakpoint-lg) {
-    font-size: 18px;
-    min-width: 264px;
-    padding: 12px 0;
-  }
-  @media (min-width: $breakpoint-xl) {
-    font-size: 1.2rem;
-    min-width: 315px;
-    padding: 16px 25px;
-  }
-}
-
 .imagewrap {
   max-width: 2500px;
   margin: 0 auto;

@@ -1,5 +1,5 @@
 "use client";
-
+import { Button } from "@/components/ui/Button/Button";
 import { useEffect, useMemo, useState } from "react";
 import Slider from "react-slick";
 import type {
@@ -59,24 +59,6 @@ function normalizeWordpressUrl(url: string): string {
   return url;
 }
 
-function BlockLink({ className, link }: { className: string; link: AcfLink }) {
-  if (!link.title || !link.url) {
-    return null;
-  }
-
-  const target = link.target || undefined;
-
-  return (
-    <a
-      className={className}
-      href={normalizeWordpressUrl(link.url)}
-      rel={target === "_blank" ? "noreferrer" : undefined}
-      target={target}
-    >
-      {link.title}
-    </a>
-  );
-}
 function GalleryImage({
   className,
   image,
@@ -193,7 +175,7 @@ function renderIntro(block: GalleryBlockData, action?: AcfLink | null) {
           />
         ) : null}
       </div>
-      {action ? <BlockLink className={styles.button} link={action} /> : null}
+      {action ? <Button variant="secondary" link={action} /> : null}
     </div>
   );
 }
@@ -416,8 +398,8 @@ function ImagesGallery({ block }: GalleryBlockProps) {
             ) : null}
 
             {block.eventBtn ? (
-              <BlockLink className={styles.button} link={block.eventBtn} />
-            ) : null}
+  <Button variant="secondary" link={block.eventBtn} />
+) : null}
           </div>
         </div>
 

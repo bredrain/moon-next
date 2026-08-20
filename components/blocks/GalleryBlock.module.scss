@@ -7,6 +7,11 @@
   color: #303030;
   background: #eeeeee;
 
+  a{
+    width: fit-content;
+    margin-left: auto;
+  }
+
   @media (min-width: 48rem) {
     padding-block: 3.5rem 4rem;
   }
@@ -50,36 +55,6 @@
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 0.18em;
-  }
-}
-
-.button {
-  display: inline-block;
-  text-align: center;
-  text-transform: uppercase;
-  border-radius: 50px;
-  font-weight: 300;
-  padding: 10px 20px;
-  background: $color-prime;
-  color: $color-light;
-  font-size: 1rem;
-  line-height: 1;
-  text-decoration: none;
-  min-width: 215px;
-  @media (min-width: $breakpoint-sm) {
-    font-size: 15px;
-    min-width: 184px;
-    padding: 10px 25px;
-  }
-  @media (min-width: $breakpoint-lg) {
-    font-size: 18px;
-    min-width: 264px;
-    padding: 12px 0;
-  }
-  @media (min-width: $breakpoint-xl) {
-    font-size: 1.2rem;
-    min-width: 315px;
-    padding: 16px 25px;
   }
 }
 
