@@ -227,6 +227,37 @@ const ALUMNI_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const BLOG_BLOCK_FIELDS = /* GraphQL */ `
+  fragment BlogBlockFields on LayoutBlocksLayoutBlocksBlogLayout {
+    __typename
+    headline
+    text
+    type
+  }
+`;
+
+const BLOG_POST_FIELDS = /* GraphQL */ `
+  fragment BlogPostFields on Post {
+    databaseId
+    title
+    date
+    uri
+    excerpt
+    content
+    featuredImage {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
+  }
+`;
+
 const WORKSHOP_FIELDS = /* GraphQL */ `
   fragment WorkshopFields on WorkshopItem {
     databaseId
@@ -305,6 +336,7 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${GALLERY_BLOCK_FIELDS}
   ${TEAM_BLOCK_FIELDS}
   ${ALUMNI_BLOCK_FIELDS}
+  ${BLOG_BLOCK_FIELDS}
   ${TIMELINE_BLOCK_FIELDS}
   ${ACCORDION_BLOCK_FIELDS}
   ${WORKSHOP_FIELDS}
@@ -331,6 +363,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             ...GalleryBlockFields
             ...TeamBlockFields
             ...AlumniBlockFields
+            ...BlogBlockFields
             ...TimelineBlockFields
             ...AccordionBlockFields
           }
@@ -377,6 +410,53 @@ export const GET_PAGE_BY_URI = /* GraphQL */ `
     workshop(first: 100) {
       nodes {
         ...WorkshopFields
+      }
+    }
+  }
+`;
+
+export const GET_BLOG_POSTS = /* GraphQL */ `
+  ${BLOG_POST_FIELDS}
+
+  query GetBlogPosts(
+    $first: Int!
+    $after: String
+    $search: String
+    $order: OrderEnum!
+  ) {
+    posts(
+      first: $first
+      after: $after
+      where: {
+        search: $search
+        orderby: [{ field: DATE, order: $order }]
+      }
+    ) {
+      nodes {
+        ...BlogPostFields
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+    }
+  }
+`;
+
+export const GET_LATEST_BLOG_POSTS = /* GraphQL */ `
+  ${BLOG_POST_FIELDS}
+
+  query GetLatestBlogPosts($first: Int!) {
+    posts(
+      first: $first
+      where: { orderby: [{ field: DATE, order: DESC }] }
+    ) {
+      nodes {
+        ...BlogPostFields
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
       }
     }
   }

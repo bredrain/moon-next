@@ -1,5 +1,10 @@
 export { wordpressGraphQL } from "./graphql";
 export {
+  getBlogPosts,
+  getLatestBlogPosts,
+  type BlogSortOrder,
+} from "./posts";
+export {
   formatSlugAsUri,
   getLayoutBlocks,
   getWordpressFrontPage,
@@ -7,6 +12,10 @@ export {
   isBlockPageTemplate,
   type AlumniBlockData,
   type AlumniData,
+  type BlogBlockData,
+  type BlogPostData,
+  type BlogPostsData,
+  type BlogPostsPageInfo,
   type AccordionBlockData,
   type AccordionCardData,
   type AccordionItemData,
@@ -25,7 +34,9 @@ export {
   type WordpressPage,
 } from "./pages";
 export {
+  GET_BLOG_POSTS,
   GET_FRONT_PAGE_SETTINGS,
+  GET_LATEST_BLOG_POSTS,
   GET_PAGE_BY_DATABASE_ID,
   GET_PAGE_BY_URI,
   GET_PAGES,

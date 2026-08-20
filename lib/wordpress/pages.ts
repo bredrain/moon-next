@@ -132,6 +132,33 @@ export type AlumniBlockData = {
   alumniSectionClass: string | null;
 };
 
+export type BlogBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksBlogLayout";
+  headline: string | null;
+  text: string | null;
+  type: string[] | null;
+};
+
+export type BlogPostData = {
+  databaseId: number;
+  title: string | null;
+  date: string | null;
+  uri: string | null;
+  excerpt: string | null;
+  content: string | null;
+  featuredImage: AcfImage;
+};
+
+export type BlogPostsPageInfo = {
+  endCursor: string | null;
+  hasNextPage: boolean;
+};
+
+export type BlogPostsData = {
+  nodes: BlogPostData[];
+  pageInfo: BlogPostsPageInfo;
+};
+
 export type TimelineEventData = {
   title: string | null;
   date: string | null;
@@ -180,6 +207,7 @@ export type LayoutBlock =
   | GalleryBlockData
   | TeamBlockData
   | AlumniBlockData
+  | BlogBlockData
   | TimelineBlockData
   | AccordionBlockData
   | UnknownLayoutBlock;
