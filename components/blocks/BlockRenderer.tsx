@@ -3,13 +3,17 @@ import type {
   HeroBlockData,
   LayoutBlock,
   LayoutBlockData,
+  TimelineBlockData,
+  WorkshopData,
 } from "@/lib/wordpress";
 import { GalleryBlock } from "./GalleryBlock";
 import { HeroBlock } from "./HeroBlock";
 import { LayoutBlock as LayoutBlockComponent } from "./LayoutBlock";
+import { TimelineBlock } from "./TimelineBlock";
 
 type BlockRendererProps = {
   blocks: LayoutBlock[];
+  workshops: WorkshopData[];
 };
 
 function isHeroBlock(block: LayoutBlock): block is HeroBlockData {
@@ -33,13 +37,28 @@ function isGalleryBlock(block: LayoutBlock): block is GalleryBlockData {
   );
 }
 
-export function BlockRenderer({ blocks }: BlockRendererProps) {
+function isTimelineBlock(
+  block: LayoutBlock,
+): block is TimelineBlockData {
+  return (
+    block.__typename === "LayoutBlocksLayoutBlocksTimelineLayout" &&
+    "timelineEvents" in block
+  );
+}
+
+export function BlockRenderer({
+  blocks,
+  workshops,
+}: BlockRendererProps) {
   return (
     <>
       {blocks.map((block, index) => {
         if (isHeroBlock(block)) {
           return (
-            <HeroBlock block={block} key={`${block.__typename}-${index}`} />
+            <HeroBlock
+              block={block}
+              key={`${block.__typename}-${index}`}
+            />
           );
         }
 
@@ -54,7 +73,20 @@ export function BlockRenderer({ blocks }: BlockRendererProps) {
 
         if (isGalleryBlock(block)) {
           return (
-            <GalleryBlock block={block} key={`${block.__typename}-${index}`} />
+            <GalleryBlock
+              block={block}
+              workshops={workshops}
+              key={`${block.__typename}-${index}`}
+            />
+          );
+        }
+
+        if (isTimelineBlock(block)) {
+          return (
+            <TimelineBlock
+              block={block}
+              key={`${block.__typename}-${index}`}
+            />
           );
         }
 

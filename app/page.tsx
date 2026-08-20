@@ -16,7 +16,10 @@ export default async function Home() {
   if (isBlockPageTemplate(page)) {
     return (
       <main data-page-template="block-page">
-        <BlockRenderer blocks={getLayoutBlocks(page)} />
+        <BlockRenderer
+  blocks={getLayoutBlocks(page)}
+  workshops={page.workshops}
+/>
       </main>
     );
   }

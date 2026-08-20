@@ -181,21 +181,23 @@ const GALLERY_BLOCK_FIELDS = /* GraphQL */ `
         }
       }
     }
-    events {
-      title
-      link {
-        title
-        url
-        target
-      }
-      bild {
+    
+  }
+`;
+
+const WORKSHOP_FIELDS = /* GraphQL */ `
+  fragment WorkshopFields on WorkshopItem {
+    databaseId
+    title
+    uri
+    workshop {
+      date
+      aboutEvent
+      workshopImage {
         node {
           sourceUrl
           altText
           title
-          mediaItemUrl
-          mediaType
-          mimeType
           srcSet
           sizes
           mediaDetails {
@@ -208,10 +210,30 @@ const GALLERY_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const TIMELINE_BLOCK_FIELDS = /* GraphQL */ `
+  fragment TimelineBlockFields on LayoutBlocksLayoutBlocksTimelineLayout {
+    __typename
+    nobottomspacing
+    timelineEvents {
+      title
+      date
+      dateLabel
+      place
+      location
+      latitude
+      longitude
+      description
+    }
+  }
+`;
+
 const PAGE_FIELDS = /* GraphQL */ `
   ${HERO_BLOCK_FIELDS}
   ${LAYOUT_BLOCK_FIELDS}
   ${GALLERY_BLOCK_FIELDS}
+  ${TIMELINE_BLOCK_FIELDS}
+  ${WORKSHOP_FIELDS}
+
 
   fragment PageFields on Page {
     __typename
@@ -232,6 +254,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             ...HeroBlockFields
             ...LayoutBlockFields
             ...GalleryBlockFields
+            ...TimelineBlockFields
           }
         }
       }
@@ -255,6 +278,12 @@ export const GET_PAGE_BY_DATABASE_ID = /* GraphQL */ `
     page(id: $id, idType: DATABASE_ID) {
       ...PageFields
     }
+
+    workshop(first: 100) {
+      nodes {
+        ...WorkshopFields
+      }
+    }
   }
 `;
 
@@ -265,6 +294,12 @@ export const GET_PAGE_BY_URI = /* GraphQL */ `
     nodeByUri(uri: $uri) {
       __typename
       ...PageFields
+    }
+
+    workshop(first: 100) {
+      nodes {
+        ...WorkshopFields
+      }
     }
   }
 `;

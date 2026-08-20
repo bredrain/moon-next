@@ -9,11 +9,13 @@ export {
   type AcfLink,
   type DownloadLinkData,
   type GalleryBlockData,
-  type GalleryEventData,
   type GalleryImageData,
+  type WorkshopData,
   type HeroBlockData,
   type LayoutBlock,
   type LayoutBlockData,
+  type TimelineBlockData,
+  type TimelineEventData,
   type WordpressPage,
 } from "./pages";
 export {

@@ -6,13 +6,19 @@ import type {
   AcfImage,
   AcfLink,
   GalleryBlockData,
-  GalleryEventData,
   GalleryImageData,
+  WorkshopData,
 } from "@/lib/wordpress";
 import styles from "./GalleryBlock.module.scss";
 
 type GalleryBlockProps = {
   block: GalleryBlockData;
+  
+};
+
+type EventsGalleryProps = {
+  block: GalleryBlockData;
+  workshops: WorkshopData[];
 };
 
 type GalleryItem = {
@@ -71,13 +77,12 @@ function BlockLink({ className, link }: { className: string; link: AcfLink }) {
     </a>
   );
 }
-
 function GalleryImage({
   className,
   image,
 }: {
   className: string;
-  image: AcfImage;
+  image?: AcfImage;
 }) {
   const node = image?.node;
 
@@ -296,9 +301,28 @@ function PeopleGallery({ block }: GalleryBlockProps) {
     </>
   );
 }
+function EventsGallery({
+  block,
+  workshops,
+}: EventsGalleryProps) {
+  const today = new Date();
+  today.setHours(23, 59, 59, 999);
 
-function EventsGallery({ block }: GalleryBlockProps) {
-  const events = (block.events ?? []).slice(0, 3);
+  const events = workshops
+    .filter((event) => {
+      if (!event.workshop?.date) {
+        return false;
+      }
+
+      return new Date(event.workshop.date) <= today;
+    })
+    .sort((a, b) => {
+      const dateA = new Date(a.workshop!.date!).getTime();
+      const dateB = new Date(b.workshop!.date!).getTime();
+
+      return dateB - dateA;
+    })
+    .slice(0, 3);
 
   return (
     <>
@@ -306,32 +330,53 @@ function EventsGallery({ block }: GalleryBlockProps) {
 
       {events.length ? (
         <div className={styles.events}>
-          {events.map((event: GalleryEventData, index) => {
-            const link = event.link ?? {
-              target: null,
-              title: event.title,
-              url: "#",
-            };
-
+          {events.map((event, index) => {
             return (
               <a
                 className={styles.eventCard}
-                href={link.url ? normalizeWordpressUrl(link.url) : "#"}
-                key={`${event.title}-${index}`}
-                rel={link.target === "_blank" ? "noreferrer" : undefined}
-                target={link.target || undefined}
+                href={
+                  event.uri
+                    ? normalizeWordpressUrl(event.uri)
+                    : "#"
+                }
+                key={`${event.databaseId}-${index}`}
               >
                 <GalleryImage
                   className={styles.eventImage}
-                  image={event.bild}
+                  image={event.workshop?.workshopImage}
                 />
-                <div className={styles.eventDate} />
+
+                <div className={styles.eventDate}>
+                  {event.workshop?.date
+                    ? new Intl.DateTimeFormat("en-GB", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "2-digit",
+                      }).format(new Date(event.workshop.date))
+                    : null}
+                </div>
+
                 <div className={styles.eventBody}>
                   {event.title ? (
-                    <h3 className={styles.eventTitle}>{event.title}</h3>
+                    <h3 className={styles.eventTitle}>
+                      {event.title}
+                    </h3>
+                  ) : null}
+
+                  {event.workshop?.aboutEvent ? (
+                    <div
+                      className={styles.eventText}
+                      dangerouslySetInnerHTML={{
+                        __html: event.workshop.aboutEvent,
+                      }}
+                    />
                   ) : null}
                 </div>
-                <span className={styles.eventArrow} aria-hidden="true">
+
+                <span
+                  className={styles.eventArrow}
+                  aria-hidden="true"
+                >
                   →
                 </span>
               </a>
@@ -405,16 +450,23 @@ function ImagesGallery({ block }: GalleryBlockProps) {
     </>
   );
 }
+export function GalleryBlock({
+  block,
+  workshops,
+}: EventsGalleryProps) {
+  const isPeople =
+    hasType(block, "people") || hasType(block, "persons");
 
-export function GalleryBlock({ block }: GalleryBlockProps) {
-  const isPeople = hasType(block, "people") || hasType(block, "persons");
   const isEvents = hasType(block, "events");
+
   const className = [
     styles.gallery,
     isPeople ? styles.people : "",
     isEvents ? styles.eventVariant : "",
     hasType(block, "images") ? styles.imageVariant : "",
-    block.nobottomspacing?.length ? styles.noBottomSpacing : "",
+    block.nobottomspacing?.length
+      ? styles.noBottomSpacing
+      : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -422,9 +474,20 @@ export function GalleryBlock({ block }: GalleryBlockProps) {
   return (
     <section className={className}>
       <div className={styles.inner}>
-        {isPeople ? <PeopleGallery block={block} /> : null}
-        {isEvents ? <EventsGallery block={block} /> : null}
-        {!isPeople && !isEvents ? <ImagesGallery block={block} /> : null}
+        {isPeople ? (
+          <PeopleGallery block={block} />
+        ) : null}
+
+        {isEvents ? (
+          <EventsGallery
+            block={block}
+            workshops={workshops}
+          />
+        ) : null}
+
+        {!isPeople && !isEvents ? (
+          <ImagesGallery block={block} />
+        ) : null}
       </div>
     </section>
   );

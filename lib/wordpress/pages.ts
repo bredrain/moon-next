@@ -72,10 +72,16 @@ export type GalleryImageData = {
   desc: string | null;
 };
 
-export type GalleryEventData = {
-  bild: AcfImage;
-  link: AcfLink | null;
+export type WorkshopData = {
+  databaseId: number;
   title: string | null;
+  uri: string | null;
+  date: string | null;
+  workshop: {
+    date: string | null;
+    aboutEvent: string | null;
+    workshopImage: AcfImage | null;
+  } | null;
 };
 
 export type GalleryBlockData = {
@@ -87,7 +93,6 @@ export type GalleryBlockData = {
   btn: AcfLink | null;
   desc: string | null;
   eventBtn: AcfLink | null;
-  events: GalleryEventData[] | null;
   headline: string | null;
   images: GalleryImageData[] | null;
   link2: AcfLink | null;
@@ -103,13 +108,35 @@ export type GalleryBlockData = {
   type: string[] | null;
 };
 
+export type TimelineEventData = {
+  title: string | null;
+  date: string | null;
+  dateLabel: string | null;
+  place: string | null;
+  location: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  description: string | null;
+};
+
+export type TimelineBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksTimelineLayout";
+  nobottomspacing: string[] | null;
+  timelineEvents: TimelineEventData[] | null;
+};
+
 export type UnknownLayoutBlock = {
   __typename: string;
 };
 
 export type LayoutBlock =
-  HeroBlockData | LayoutBlockData | GalleryBlockData | UnknownLayoutBlock;
+  | HeroBlockData
+  | LayoutBlockData
+  | GalleryBlockData
+  | TimelineBlockData
+  | UnknownLayoutBlock;
 
+  
 export type WordpressPage = {
   __typename: "Page";
   id: string;
@@ -120,6 +147,7 @@ export type WordpressPage = {
   content: string | null;
   isFrontPage: boolean;
   template: PageTemplate;
+  workshops: WorkshopData[];
 };
 
 type FrontPageSettingsResponse = {
@@ -131,10 +159,16 @@ type FrontPageSettingsResponse = {
 
 type PageByDatabaseIdResponse = {
   page: WordpressPage | null;
+  workshop: {
+    nodes: WorkshopData[];
+  };
 };
 
 type PageByUriResponse = {
   nodeByUri: WordpressPage | { __typename: string } | null;
+  workshop: {
+    nodes: WorkshopData[];
+  };
 };
 
 export function isBlockPageTemplate(page: WordpressPage): boolean {
@@ -144,7 +178,6 @@ export function isBlockPageTemplate(page: WordpressPage): boolean {
 export function getLayoutBlocks(page: WordpressPage): LayoutBlock[] {
   return page.template?.layoutBlocks?.layoutBlocks ?? [];
 }
-
 export async function getWordpressFrontPage(): Promise<WordpressPage | null> {
   const settings = await wordpressGraphQL<FrontPageSettingsResponse>(
     GET_FRONT_PAGE_SETTINGS,
@@ -164,7 +197,14 @@ export async function getWordpressFrontPage(): Promise<WordpressPage | null> {
     },
   );
 
-  return data.page;
+  if (!data.page) {
+    return null;
+  }
+
+  return {
+    ...data.page,
+    workshops: data.workshop?.nodes ?? [],
+  };
 }
 
 export async function getWordpressPageByUri(
@@ -178,7 +218,10 @@ export async function getWordpressPageByUri(
     return null;
   }
 
-  return data.nodeByUri;
+   return {
+    ...data.nodeByUri,
+    workshops: data.workshop?.nodes ?? [],
+  };
 }
 
 export function formatSlugAsUri(slug: string): string {
