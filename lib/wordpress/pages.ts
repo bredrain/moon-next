@@ -125,6 +125,27 @@ export type TimelineBlockData = {
   timelineEvents: TimelineEventData[] | null;
 };
 
+export type AccordionItemData = {
+  title: string | null;
+  text: string | null;
+};
+
+export type AccordionCardData = {
+  title: string | null;
+  text: string | null;
+  collapsenumber: string | null;
+  image: AcfImage;
+  items: AccordionItemData[] | null;
+};
+
+export type AccordionBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksAccordionLayout";
+  cards: AccordionCardData[] | null;
+  nobottomspacing: string[] | null;
+  sectionClass: string | null;
+  type: string[] | null;
+};
+
 export type UnknownLayoutBlock = {
   __typename: string;
 };
@@ -134,6 +155,7 @@ export type LayoutBlock =
   | LayoutBlockData
   | GalleryBlockData
   | TimelineBlockData
+  | AccordionBlockData
   | UnknownLayoutBlock;
 
   

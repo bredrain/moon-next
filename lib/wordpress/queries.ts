@@ -227,11 +227,41 @@ const TIMELINE_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const ACCORDION_BLOCK_FIELDS = /* GraphQL */ `
+  fragment AccordionBlockFields on LayoutBlocksLayoutBlocksAccordionLayout {
+    __typename
+    cards {
+      title
+      text
+      collapsenumber
+      image {
+        node {
+          sourceUrl
+          altText
+          title
+          mediaDetails {
+            width
+            height
+          }
+        }
+      }
+      items {
+        title
+        text
+      }
+    }
+    nobottomspacing
+   accordionSectionClass: sectionClass
+    type
+  }
+`;
+
 const PAGE_FIELDS = /* GraphQL */ `
   ${HERO_BLOCK_FIELDS}
   ${LAYOUT_BLOCK_FIELDS}
   ${GALLERY_BLOCK_FIELDS}
   ${TIMELINE_BLOCK_FIELDS}
+  ${ACCORDION_BLOCK_FIELDS}
   ${WORKSHOP_FIELDS}
 
 
@@ -255,6 +285,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             ...LayoutBlockFields
             ...GalleryBlockFields
             ...TimelineBlockFields
+            ...AccordionBlockFields
           }
         }
       }

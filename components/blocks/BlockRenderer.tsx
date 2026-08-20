@@ -1,4 +1,5 @@
 import type {
+  AccordionBlockData,
   GalleryBlockData,
   HeroBlockData,
   LayoutBlock,
@@ -6,6 +7,7 @@ import type {
   TimelineBlockData,
   WorkshopData,
 } from "@/lib/wordpress";
+import { AccordionBlock } from "./AccordionBlock";
 import { GalleryBlock } from "./GalleryBlock";
 import { HeroBlock } from "./HeroBlock";
 import { LayoutBlock as LayoutBlockComponent } from "./LayoutBlock";
@@ -43,6 +45,15 @@ function isTimelineBlock(
   return (
     block.__typename === "LayoutBlocksLayoutBlocksTimelineLayout" &&
     "timelineEvents" in block
+  );
+}
+
+function isAccordionBlock(
+  block: LayoutBlock,
+): block is AccordionBlockData {
+  return (
+    block.__typename === "LayoutBlocksLayoutBlocksAccordionLayout" &&
+    "cards" in block
   );
 }
 
@@ -84,6 +95,15 @@ export function BlockRenderer({
         if (isTimelineBlock(block)) {
           return (
             <TimelineBlock
+              block={block}
+              key={`${block.__typename}-${index}`}
+            />
+          );
+        }
+
+        if (isAccordionBlock(block)) {
+          return (
+            <AccordionBlock
               block={block}
               key={`${block.__typename}-${index}`}
             />

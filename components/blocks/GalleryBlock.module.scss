@@ -236,6 +236,19 @@
   justify-content: center;
   padding: 1rem;
 
+  p{
+    -webkit-line-clamp: 1;
+    display: none;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    &:first-of-type{
+          display: block !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    }
+  }
+
   @media (min-width: 64rem) {
     padding: 1rem 1.5rem;
   }

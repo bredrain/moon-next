@@ -1,3 +1,4 @@
+export { AccordionBlock } from "./AccordionBlock";
 export { BlockRenderer } from "./BlockRenderer";
 export { GalleryBlock } from "./GalleryBlock";
 export { HeroBlock } from "./HeroBlock";
