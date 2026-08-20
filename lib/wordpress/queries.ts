@@ -78,6 +78,29 @@ const LAYOUT_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const IMAGE_ITEM_FIELDS = /* GraphQL */ `
+  fragment ImageItemFields on LayoutBlocksLayoutBlocksImages {
+    author
+    desc
+    bild {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaItemUrl
+        mediaType
+        mimeType
+        srcSet
+        sizes
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
+  }
+`;
+
 const GALLERY_BLOCK_FIELDS = /* GraphQL */ `
   fragment GalleryBlockFields on LayoutBlocksLayoutBlocksGalleryLayout {
     __typename
@@ -162,26 +185,26 @@ const GALLERY_BLOCK_FIELDS = /* GraphQL */ `
       }
     }
     images {
-      author
-      desc
-      bild {
-        node {
-          sourceUrl
-          altText
-          title
-          mediaItemUrl
-          mediaType
-          mimeType
-          srcSet
-          sizes
-          mediaDetails {
-            width
-            height
-          }
-        }
-      }
+      ...ImageItemFields
     }
     
+  }
+`;
+
+const TEAM_BLOCK_FIELDS = /* GraphQL */ `
+  fragment TeamBlockFields on LayoutBlocksLayoutBlocksTeamLayout {
+    __typename
+    headline
+    text
+    nobottomspacing
+    btn {
+      title
+      url
+      target
+    }
+    images {
+      ...ImageItemFields
+    }
   }
 `;
 
@@ -259,7 +282,9 @@ const ACCORDION_BLOCK_FIELDS = /* GraphQL */ `
 const PAGE_FIELDS = /* GraphQL */ `
   ${HERO_BLOCK_FIELDS}
   ${LAYOUT_BLOCK_FIELDS}
+  ${IMAGE_ITEM_FIELDS}
   ${GALLERY_BLOCK_FIELDS}
+  ${TEAM_BLOCK_FIELDS}
   ${TIMELINE_BLOCK_FIELDS}
   ${ACCORDION_BLOCK_FIELDS}
   ${WORKSHOP_FIELDS}
@@ -284,6 +309,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             ...HeroBlockFields
             ...LayoutBlockFields
             ...GalleryBlockFields
+            ...TeamBlockFields
             ...TimelineBlockFields
             ...AccordionBlockFields
           }

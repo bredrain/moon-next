@@ -4,6 +4,7 @@ import type {
   HeroBlockData,
   LayoutBlock,
   LayoutBlockData,
+  TeamBlockData,
   TimelineBlockData,
   WorkshopData,
 } from "@/lib/wordpress";
@@ -11,6 +12,7 @@ import { AccordionBlock } from "./AccordionBlock";
 import { GalleryBlock } from "./GalleryBlock";
 import { HeroBlock } from "./HeroBlock";
 import { LayoutBlock as LayoutBlockComponent } from "./LayoutBlock";
+import { TeamBlock } from "./TeamBlock";
 import { TimelineBlock } from "./TimelineBlock";
 
 type BlockRendererProps = {
@@ -45,6 +47,13 @@ function isTimelineBlock(
   return (
     block.__typename === "LayoutBlocksLayoutBlocksTimelineLayout" &&
     "timelineEvents" in block
+  );
+}
+
+function isTeamBlock(block: LayoutBlock): block is TeamBlockData {
+  return (
+    block.__typename === "LayoutBlocksLayoutBlocksTeamLayout" &&
+    "images" in block
   );
 }
 
@@ -95,6 +104,15 @@ export function BlockRenderer({
         if (isTimelineBlock(block)) {
           return (
             <TimelineBlock
+              block={block}
+              key={`${block.__typename}-${index}`}
+            />
+          );
+        }
+
+        if (isTeamBlock(block)) {
+          return (
+            <TeamBlock
               block={block}
               key={`${block.__typename}-${index}`}
             />

@@ -17,6 +17,7 @@ export {
   type HeroBlockData,
   type LayoutBlock,
   type LayoutBlockData,
+  type TeamBlockData,
   type TimelineBlockData,
   type TimelineEventData,
   type WordpressPage,

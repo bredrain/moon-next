@@ -108,6 +108,15 @@ export type GalleryBlockData = {
   type: string[] | null;
 };
 
+export type TeamBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksTeamLayout";
+  btn: AcfLink | null;
+  headline: string | null;
+  images: GalleryImageData[] | null;
+  nobottomspacing: string[] | null;
+  text: string | null;
+};
+
 export type TimelineEventData = {
   title: string | null;
   date: string | null;
@@ -154,6 +163,7 @@ export type LayoutBlock =
   | HeroBlockData
   | LayoutBlockData
   | GalleryBlockData
+  | TeamBlockData
   | TimelineBlockData
   | AccordionBlockData
   | UnknownLayoutBlock;
