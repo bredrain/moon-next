@@ -1,3 +1,4 @@
+export { AlumniBlock } from "./AlumniBlock";
 export { AccordionBlock } from "./AccordionBlock";
 export { BlockRenderer } from "./BlockRenderer";
 export { GalleryBlock } from "./GalleryBlock";

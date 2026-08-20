@@ -208,6 +208,25 @@ const TEAM_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const ALUMNI_BLOCK_FIELDS = /* GraphQL */ `
+  fragment AlumniBlockFields on LayoutBlocksLayoutBlocksAlumniblockLayout {
+    __typename
+    alumnis {
+      title
+      text
+    }
+    headline
+    link {
+      title
+      url
+      target
+    }
+    nobottomspacing
+    reverseOrder
+    alumniSectionClass: sectionClass
+  }
+`;
+
 const WORKSHOP_FIELDS = /* GraphQL */ `
   fragment WorkshopFields on WorkshopItem {
     databaseId
@@ -285,6 +304,7 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${IMAGE_ITEM_FIELDS}
   ${GALLERY_BLOCK_FIELDS}
   ${TEAM_BLOCK_FIELDS}
+  ${ALUMNI_BLOCK_FIELDS}
   ${TIMELINE_BLOCK_FIELDS}
   ${ACCORDION_BLOCK_FIELDS}
   ${WORKSHOP_FIELDS}
@@ -310,6 +330,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             ...LayoutBlockFields
             ...GalleryBlockFields
             ...TeamBlockFields
+            ...AlumniBlockFields
             ...TimelineBlockFields
             ...AccordionBlockFields
           }

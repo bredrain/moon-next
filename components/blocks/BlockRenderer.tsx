@@ -1,4 +1,5 @@
 import type {
+  AlumniBlockData,
   AccordionBlockData,
   GalleryBlockData,
   HeroBlockData,
@@ -8,6 +9,7 @@ import type {
   TimelineBlockData,
   WorkshopData,
 } from "@/lib/wordpress";
+import { AlumniBlock } from "./AlumniBlock";
 import { AccordionBlock } from "./AccordionBlock";
 import { GalleryBlock } from "./GalleryBlock";
 import { HeroBlock } from "./HeroBlock";
@@ -54,6 +56,13 @@ function isTeamBlock(block: LayoutBlock): block is TeamBlockData {
   return (
     block.__typename === "LayoutBlocksLayoutBlocksTeamLayout" &&
     "images" in block
+  );
+}
+
+function isAlumniBlock(block: LayoutBlock): block is AlumniBlockData {
+  return (
+    block.__typename === "LayoutBlocksLayoutBlocksAlumniblockLayout" &&
+    "alumnis" in block
   );
 }
 
@@ -113,6 +122,15 @@ export function BlockRenderer({
         if (isTeamBlock(block)) {
           return (
             <TeamBlock
+              block={block}
+              key={`${block.__typename}-${index}`}
+            />
+          );
+        }
+
+        if (isAlumniBlock(block)) {
+          return (
+            <AlumniBlock
               block={block}
               key={`${block.__typename}-${index}`}
             />

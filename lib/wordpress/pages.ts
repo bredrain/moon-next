@@ -117,6 +117,21 @@ export type TeamBlockData = {
   text: string | null;
 };
 
+export type AlumniData = {
+  title: string | null;
+  text: string | null;
+};
+
+export type AlumniBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksAlumniblockLayout";
+  alumnis: AlumniData[] | null;
+  headline: string | null;
+  link: AcfLink | null;
+  nobottomspacing: string[] | null;
+  reverseOrder: string[] | null;
+  alumniSectionClass: string | null;
+};
+
 export type TimelineEventData = {
   title: string | null;
   date: string | null;
@@ -164,6 +179,7 @@ export type LayoutBlock =
   | LayoutBlockData
   | GalleryBlockData
   | TeamBlockData
+  | AlumniBlockData
   | TimelineBlockData
   | AccordionBlockData
   | UnknownLayoutBlock;

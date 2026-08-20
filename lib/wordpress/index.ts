@@ -5,6 +5,8 @@ export {
   getWordpressFrontPage,
   getWordpressPageByUri,
   isBlockPageTemplate,
+  type AlumniBlockData,
+  type AlumniData,
   type AccordionBlockData,
   type AccordionCardData,
   type AccordionItemData,
