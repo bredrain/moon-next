@@ -1,11 +1,17 @@
+@use "../../styles/breakpoints" as *;
+
 .timeline {
   position: relative;
   z-index: 10;
   width: 100%;
   height: 100vh;
-  min-height: 600px;
+  min-height: 500px;
   overflow: hidden;
   background: #333333;
+
+  @media (min-width: $breakpoint-md) {
+    min-height: 600px;
+  }
 }
 
 .noBottomSpacing {
@@ -14,25 +20,31 @@
 }
 
 .canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  outline: none;
+    /* position: fixed; */
+    top: 0;
+    left: 0;
+    outline: none;
 }
 
 .header {
   position: relative;
   z-index: 3;
-  padding: 3rem 1rem 2rem;
+  padding: 2rem 1rem;
   text-align: center;
-}
 
-.header h2 {
-  margin: 0;
-  color: #ffffff;
-  font-size: clamp(1.5rem, 2vw, 2.5rem);
+  h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(1.5rem, 2vw, 2.5rem);
+  }
+
+  @media (min-width: $breakpoint-md) {
+    padding: 2.5rem 1rem;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    padding: 3rem 1rem 2rem;
+  }
 }
 
 .labelRenderer {
@@ -63,19 +75,34 @@
 .navigation {
   position: absolute;
   z-index: 5;
-  left: 5%;
-  right: 5%;
+  right: 1rem;
   bottom: 0;
+  left: 1rem;
   height: 100px;
   display: flex;
   align-items: center;
+
+  @media (min-width: $breakpoint-sm) {
+    right: 1.5rem;
+    left: 1.5rem;
+  }
+
+  @media (min-width: $breakpoint-md) {
+    right: 3%;
+    left: 3%;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    right: 5%;
+    left: 5%;
+  }
 }
 
 .eventsWrapper {
   position: relative;
   flex: 1;
   height: 100%;
-  margin: 0 40px;
+  margin: 0 12px;
   overflow: hidden;
 
   &::before {
@@ -87,6 +114,18 @@
     height: 3px;
     background: #ffffff;
     transform: translateY(-50%);
+  }
+
+  @media (min-width: $breakpoint-sm) {
+    margin: 0 20px;
+  }
+
+  @media (min-width: $breakpoint-md) {
+    margin: 0 30px;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    margin: 0 40px;
   }
 }
 
@@ -100,17 +139,29 @@
 
 .event {
   position: relative;
-  flex: 0 0 clamp(120px, 12vw, 180px);
+  flex: 0 0 110px;
   height: 100%;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
+
+  @media (min-width: $breakpoint-sm) {
+    flex-basis: 120px;
+  }
+
+  @media (min-width: $breakpoint-md) {
+    flex-basis: 140px;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    flex-basis: clamp(120px, 12vw, 180px);
+  }
 }
 
 .dot {
   position: absolute;
-  top: calc(50% - 6px);
+  top: calc(50%);
   left: 50%;
   width: 12px;
   height: 12px;
@@ -127,17 +178,22 @@
   position: absolute;
   top: calc(50% + 23px);
   left: 50%;
-  width: 120px;
+  width: 100px;
   color: #ffffff;
-  font-size: 10px;
+  font-size: 9px;
   line-height: 1.2;
   text-align: center;
   transform: translateX(-50%);
+
+  @media (min-width: $breakpoint-sm) {
+    width: 110px;
+    font-size: 10px;
+  }
 }
 
 .selected {
   .dot {
-    top: calc(50% - 10px);
+    top: calc(50%);
     width: 20px;
     height: 20px;
     background: var(--light-purple, #e8ccfe);
@@ -148,26 +204,31 @@
 .next {
   position: relative;
   z-index: 2;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 1px solid #ffffff;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
-}
 
-.prev::before,
-.next::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 9px;
-  height: 9px;
-  border-top: 1px solid #ffffff;
-  border-right: 1px solid #ffffff;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    border-top: 1px solid #ffffff;
+    border-right: 1px solid #ffffff;
+  }
+
+  @media (min-width: $breakpoint-sm) {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
 }
 
 .next::before {
@@ -182,50 +243,4 @@
 .next:disabled {
   opacity: 0.35;
   cursor: default;
-}
-
-@media (max-width: 992px) {
-  .navigation {
-    left: 3%;
-    right: 3%;
-  }
-
-  .event {
-    flex-basis: 140px;
-  }
-}
-
-@media (max-width: 640px) {
-  .timeline {
-    min-height: 500px;
-  }
-
-  .header {
-    padding-top: 2rem;
-  }
-
-  .navigation {
-    left: 1rem;
-    right: 1rem;
-  }
-
-  .eventsWrapper {
-    margin: 0 12px;
-  }
-
-  .event {
-    flex-basis: 110px;
-  }
-
-  .date {
-    width: 100px;
-    font-size: 9px;
-  }
-
-  .prev,
-  .next {
-    flex-basis: 34px;
-    width: 34px;
-    height: 34px;
-  }
 }

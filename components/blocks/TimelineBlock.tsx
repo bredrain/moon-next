@@ -153,7 +153,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     });
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(sizes.width, sizes.height, false);
+    renderer.setSize(sizes.width, sizes.height);
 
     const labelRenderer = new CSS2DRenderer();
 
