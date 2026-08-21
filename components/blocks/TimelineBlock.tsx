@@ -81,6 +81,8 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [visibleEvents, setVisibleEvents] = useState(7);
+  const [eventGap, setEventGap] = useState(0);
+  const [eventsOffset, setEventsOffset] = useState(0);
 
   const events = useMemo(
     () =>
@@ -91,33 +93,57 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
   );
 
   useEffect(() => {
-    const updateVisibleEvents = () => {
+    const updateTimeline = () => {
+      let visible = 7;
+
       if (window.matchMedia("(max-width: 640px)").matches) {
-        setVisibleEvents(3);
+        visible = 3;
       } else if (window.matchMedia("(max-width: 992px)").matches) {
-        setVisibleEvents(5);
-      } else {
-        setVisibleEvents(7);
+        visible = 5;
       }
+
+      const wrapper = containerRef.current?.querySelector<HTMLElement>(
+        `.${styles.eventsWrapper}`,
+      );
+
+      if (!wrapper || !events.length) {
+        return;
+      }
+
+      const gap = Math.round(
+        (wrapper.clientWidth + 20) / (visible + 1),
+      );
+
+      const centeredIndex = Math.floor(visible / 2);
+
+      setVisibleEvents(visible);
+      setEventGap(gap);
+
+      setCurrentIndex((prev) => {
+        if (prev === 0 && events.length > centeredIndex) {
+          return centeredIndex;
+        }
+
+        return Math.min(prev, events.length - 1);
+      });
     };
 
-    updateVisibleEvents();
+    updateTimeline();
 
-    window.addEventListener("resize", updateVisibleEvents);
+    window.addEventListener("resize", updateTimeline);
 
     return () => {
-      window.removeEventListener("resize", updateVisibleEvents);
+      window.removeEventListener("resize", updateTimeline);
     };
-  }, []);
+  }, [events.length]);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    const parent = containerRef.current;
 
-  const canvas = canvasRef.current;
-  const parent = containerRef.current;
-
-  if (!canvas || !parent || !events.length) {
-    return;
-  }
+    if (!canvas || !parent || !events.length) {
+      return;
+    }
 
     let destroyed = false;
     let animationFrame = 0;
@@ -125,16 +151,9 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x333333);
 
-    const header = parent.querySelector<HTMLElement>(
-      `.${styles.header}`,
-    );
-
     const getSizes = () => ({
-      width: Math.max(1, parent.clientWidth),
-      height: Math.max(
-        1,
-        parent.clientHeight - (header?.offsetHeight ?? 0),
-      ),
+      width: Math.max(1, canvas.clientWidth),
+      height: Math.max(1, canvas.clientHeight),
     });
 
     let sizes = getSizes();
@@ -153,14 +172,17 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     });
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(sizes.width, sizes.height);
+    renderer.setSize(sizes.width, sizes.height, false);
 
     const labelRenderer = new CSS2DRenderer();
 
     labelRenderer.setSize(sizes.width, sizes.height);
+
     labelRenderer.domElement.style.position = "absolute";
     labelRenderer.domElement.style.top = "0";
     labelRenderer.domElement.style.left = "0";
+    labelRenderer.domElement.style.width = "100%";
+    labelRenderer.domElement.style.height = "100%";
     labelRenderer.domElement.style.pointerEvents = "none";
     labelRenderer.domElement.className = styles.labelRenderer;
 
@@ -178,7 +200,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
     setInitialCamera();
 
-    const light = new THREE.AmbientLight(0xffffff, 3);
+    const light = new THREE.AmbientLight(0x202020, 60);
     scene.add(light);
 
     const textureLoader = new THREE.TextureLoader();
@@ -202,6 +224,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
     earthModel.rotation.y = -Math.PI / 2;
     earthModel.position.set(-13, 0, 0);
+
     scene.add(earthModel);
 
     const moonTexture = textureLoader.load(
@@ -221,6 +244,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     );
 
     moonModel.position.set(10, 0, 0);
+
     scene.add(moonModel);
 
     let issModel: THREE.Object3D | null = null;
@@ -233,6 +257,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
         }
 
         issModel = gltf.scene;
+
         issModel.scale.set(0.01, 0.01, 0.01);
         issModel.rotation.y = 1.3;
         issModel.position.set(-7, 0, 0);
@@ -246,7 +271,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     );
 
     const marker = new THREE.Mesh(
-      new THREE.SphereGeometry(0.08, 20, 20),
+      new THREE.SphereGeometry(0.03, 20, 20),
       new THREE.MeshBasicMaterial({
         color: 0xffffff,
       }),
@@ -301,9 +326,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
       textObject = new CSS2DObject(container);
 
-      if (place === "moon") {
-        textObject.position.set(x, y + 1, z);
-      } else if (place === "earth") {
+      if (place === "earth") {
         textObject.position.set(x, y + 1.5, z);
       } else {
         textObject.position.set(x, y + 1, z);
@@ -379,7 +402,6 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     const zoomTo = (
       place: Place,
       index: number,
-      shouldCreateText = true,
     ) => {
       const position = zoomInPositions[place];
 
@@ -402,20 +424,25 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
           const latitude = getNumber(event.latitude);
           const longitude = getNumber(event.longitude);
 
-          rotateEarthToPoint(latitude, longitude);
-          updateMarkerPosition(latitude, longitude);
+          rotateEarthToPoint(
+            latitude,
+            longitude,
+          );
+
+          updateMarkerPosition(
+            latitude,
+            longitude,
+          );
         }
       }
 
-      if (shouldCreateText) {
-        createText(
-          position.x,
-          position.y,
-          position.z,
-          place,
-          index,
-        );
-      }
+      createText(
+        position.x,
+        position.y,
+        position.z,
+        place,
+        index,
+      );
     };
 
     const handleTimelineSelect = (event: Event) => {
@@ -452,18 +479,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
     const firstEvent = events[0];
 
-    if (firstEvent) {
-      const firstPlace =
-        firstEvent.place?.toLowerCase() as Place;
-
-      if (
-        firstPlace === "earth" ||
-        firstPlace === "iss" ||
-        firstPlace === "moon"
-      ) {
-        zoomTo(firstPlace, 0);
-      }
-    }
+    
 
     const handleResize = () => {
       if (destroyed) {
@@ -493,6 +509,11 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
       );
     };
 
+    window.addEventListener(
+      "resize",
+      handleResize,
+    );
+
     const animate = () => {
       if (destroyed) {
         return;
@@ -501,14 +522,16 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
       animationFrame =
         window.requestAnimationFrame(animate);
 
-      labelRenderer.render(scene, camera);
-      renderer.render(scene, camera);
-    };
+      labelRenderer.render(
+        scene,
+        camera,
+      );
 
-    window.addEventListener(
-      "resize",
-      handleResize,
-    );
+      renderer.render(
+        scene,
+        camera,
+      );
+    };
 
     animate();
 
@@ -531,16 +554,20 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
       removeText();
 
-      gsap.killTweensOf(camera.position);
+      gsap.killTweensOf(
+        camera.position,
+      );
 
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
 
           if (Array.isArray(object.material)) {
-            object.material.forEach((material) => {
-              material.dispose();
-            });
+            object.material.forEach(
+              (material) => {
+                material.dispose();
+              },
+            );
           } else {
             object.material.dispose();
           }
@@ -560,7 +587,51 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     return null;
   }
 
-  const selectEvent = (index: number) => {
+  const getEventsOffset = (
+    index: number,
+  ) => {
+    if (!eventGap || !events.length) {
+      return 0;
+    }
+
+    const centeredEventIndex =
+      Math.floor(
+        visibleEvents / 2,
+      );
+
+    const remainingEvents =
+      (visibleEvents - 1) / 2;
+
+    const lastItem =
+      events.length - 1;
+
+    if (
+      index >= remainingEvents &&
+      index + remainingEvents <= lastItem
+    ) {
+      return (
+        (centeredEventIndex - index) *
+        eventGap
+      );
+    }
+
+    if (
+      index + remainingEvents >
+      lastItem
+    ) {
+      return (
+        (centeredEventIndex -
+          (lastItem - remainingEvents)) *
+        eventGap
+      );
+    }
+
+    return 0;
+  };
+
+  const selectEvent = (
+    index: number,
+  ) => {
     const event = events[index];
 
     if (!event) {
@@ -579,26 +650,39 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     }
 
     setCurrentIndex(index);
+    setEventsOffset(
+      getEventsOffset(index),
+    );
 
     window.dispatchEvent(
-      new CustomEvent("timeline:select", {
-        detail: {
-          index,
-          place,
+      new CustomEvent(
+        "timeline:select",
+        {
+          detail: {
+            index,
+            place,
+          },
         },
-      }),
+      ),
     );
   };
 
   const goNext = () => {
-    if (currentIndex < events.length - 1) {
-      selectEvent(currentIndex + 1);
+    if (
+      currentIndex <
+      events.length - 1
+    ) {
+      selectEvent(
+        currentIndex + 1,
+      );
     }
   };
 
   const goPrevious = () => {
     if (currentIndex > 0) {
-      selectEvent(currentIndex - 1);
+      selectEvent(
+        currentIndex - 1,
+      );
     }
   };
 
@@ -615,7 +699,9 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
         .join(" ")}
     >
       <div className={styles.header}>
-        <h2>Moon Gallery journey</h2>
+        <h2>
+          Moon Gallery journey
+        </h2>
       </div>
 
       <canvas
@@ -628,39 +714,62 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
           type="button"
           aria-label="Previous event"
           className={styles.prev}
-          disabled={currentIndex === 0}
+          disabled={
+            currentIndex === 0
+          }
           onClick={goPrevious}
         />
 
-        <div className={styles.eventsWrapper}>
-          <div className={styles.events}>
-            {events.map((event, index) => (
-              <button
-                key={`${event.dateLabel}-${index}`}
-                type="button"
-                aria-label={
-                  event.dateLabel ||
-                  event.title ||
-                  `Event ${index + 1}`
-                }
-                className={[
-                  styles.event,
-                  currentIndex === index
-                    ? styles.selected
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")
-                }
-                onClick={() => selectEvent(index)}
-              >
-                <span className={styles.dot} />
+        <div
+          className={
+            styles.eventsWrapper
+          }
+        >
+          <div
+            className={styles.events}
+            style={{
+              width: `${eventGap * (events.length + 1)}px`,
+              transform: `translateX(${eventsOffset}px)`,
+            }}
+          >
+            {events.map(
+              (event, index) => (
+                <button
+                  key={`${event.dateLabel}-${index}`}
+                  type="button"
+                  aria-label={
+                    event.dateLabel ||
+                    event.title ||
+                    `Event ${index + 1}`
+                  }
+                  className={[
+                    styles.event,
+                    currentIndex === index
+                      ? styles.selected
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  style={{
+                    width: `${eventGap}px`,
+                    flexBasis: `${eventGap}px`,
+                  }}
+                  onClick={() =>
+                    selectEvent(index)
+                  }
+                >
+                  <span
+                    className={styles.dot}
+                  />
 
-                <span className={styles.date}>
-                  {event.dateLabel}
-                </span>
-              </button>
-            ))}
+                  <span
+                    className={styles.date}
+                  >
+                    {event.dateLabel}
+                  </span>
+                </button>
+              ),
+            )}
           </div>
         </div>
 
@@ -669,11 +778,12 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
           aria-label="Next event"
           className={styles.next}
           disabled={
-            currentIndex === events.length - 1
+            currentIndex ===
+            events.length - 1
           }
           onClick={goNext}
         />
       </div>
     </section>
   );
-} 
+}
