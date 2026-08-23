@@ -8,20 +8,26 @@ type AccordionBlockProps = {
   block: AccordionBlockData;
 };
 
-function hasOption(options: string[] | null, value: string): boolean {
-  return (
-    options?.some((option) => option.toLowerCase().includes(value)) ?? false
-  );
-}
-
-function getSectionClass(sectionClass: string | null): string {
-  const normalized = sectionClass?.toLowerCase() ?? "";
-
-  if (normalized.includes("light")) {
-    return styles.light;
+function hasOption(options: string[] | string | null, value: string): boolean {
+  if (Array.isArray(options)) {
+    return options.some((option) =>
+      option.toLowerCase().includes(value.toLowerCase()),
+    );
   }
 
-  return styles.dark;
+  return options?.toLowerCase().includes(value.toLowerCase()) ?? false;
+}
+
+function getSectionClass(accordionSectionClass: string | null): string {
+  if (hasOption(accordionSectionClass, "section--secondary")) {
+    return styles.secondary;
+  }
+
+  if (hasOption(accordionSectionClass, "section--primary")) {
+    return styles.primary;
+  }
+
+  return "";
 }
 
 function getCardId(card: AccordionCardData, index: number): string {
@@ -31,8 +37,8 @@ function getCardId(card: AccordionCardData, index: number): string {
 function hasContent(card: AccordionCardData): boolean {
   return Boolean(
     card.text ||
-      card.image?.node?.sourceUrl ||
-      card.items?.some((item) => item.title || item.text),
+    card.image?.node?.sourceUrl ||
+    card.items?.some((item) => item.title || item.text),
   );
 }
 
@@ -48,7 +54,7 @@ export function AccordionBlock({ block }: AccordionBlockProps) {
 
   const className = [
     styles.accordion,
-    getSectionClass(block.sectionClass),
+    getSectionClass(block.accordionSectionClass),
     hasOption(block.type, "without lines") ? styles.withoutLines : "",
     block.nobottomspacing?.length ? styles.noBottomSpacing : "",
   ]
@@ -58,7 +64,7 @@ export function AccordionBlock({ block }: AccordionBlockProps) {
   return (
     <section
       className={className}
-      data-section-class={block.sectionClass || undefined}
+      data-section-class={block.accordionSectionClass || undefined}
       data-type={block.type?.join(" ") || undefined}
     >
       <div className={styles.inner}>
@@ -87,27 +93,23 @@ export function AccordionBlock({ block }: AccordionBlockProps) {
                     onClick={() => setOpenIndex(isOpen ? null : index)}
                     type="button"
                   >
-                    <span
+                    <h2
                       className={styles.title}
                       dangerouslySetInnerHTML={{ __html: card.title || "" }}
                     />
-                    <span aria-hidden="true" className={styles.icon}>
-                      {isOpen ? "-" : "+"}
-                    </span>
+                    <span aria-hidden="true" className={styles.icon}></span>
                   </button>
                 </h2>
 
                 <div
                   aria-labelledby={buttonId}
-                  className={styles.panel}
-                  hidden={!isOpen}
+                  className={`${styles.panel} ${isOpen ? styles.open : ""}`}
                   id={panelId}
                   role="region"
                 >
-                  <div className={contentClassName}>
-                    {image?.sourceUrl ? (
-                      <figure className={styles.figure}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <div className={styles.panelInner}>
+                    <div className={contentClassName}>
+                      {image?.sourceUrl ? (
                         <img
                           alt={image.altText || ""}
                           className={styles.image}
@@ -115,35 +117,35 @@ export function AccordionBlock({ block }: AccordionBlockProps) {
                           src={image.sourceUrl}
                           width={image.mediaDetails?.width ?? undefined}
                         />
-                      </figure>
-                    ) : null}
-
-                    <div className={styles.copy}>
-                      {card.text ? (
-                        <div
-                          className={styles.text}
-                          dangerouslySetInnerHTML={{ __html: card.text }}
-                        />
                       ) : null}
 
-                      {card.items?.length ? (
-                        <ul className={styles.items}>
-                          {card.items.map((item, itemIndex) => (
-                            <li key={`${item.title || "item"}-${itemIndex}`}>
-                              {item.title ? (
-                                <strong>{item.title}</strong>
-                              ) : null}
-                              {item.text ? (
-                                <span
-                                  dangerouslySetInnerHTML={{
-                                    __html: item.text,
-                                  }}
-                                />
-                              ) : null}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
+                      <div className={styles.copy}>
+                        {card.text ? (
+                          <div
+                            className={styles.text}
+                            dangerouslySetInnerHTML={{ __html: card.text }}
+                          />
+                        ) : null}
+
+                        {card.items?.length ? (
+                          <ul className={styles.items}>
+                            {card.items.map((item, itemIndex) => (
+                              <li key={`${item.title || "item"}-${itemIndex}`}>
+                                {item.title ? (
+                                  <strong>{item.title}</strong>
+                                ) : null}
+                                {item.text ? (
+                                  <span
+                                    dangerouslySetInnerHTML={{
+                                      __html: item.text,
+                                    }}
+                                  />
+                                ) : null}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 </div>

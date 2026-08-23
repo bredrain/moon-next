@@ -13,7 +13,6 @@ import styles from "./GalleryBlock.module.scss";
 
 type GalleryBlockProps = {
   block: GalleryBlockData;
-  
 };
 
 type EventsGalleryProps = {
@@ -175,7 +174,9 @@ function renderIntro(block: GalleryBlockData, action?: AcfLink | null) {
           />
         ) : null}
       </div>
-      {action ? <Button variant="secondary" link={action} /> : null}
+      {action ? (
+        <Button className={styles.btn} variant="secondary" link={action} />
+      ) : null}
     </div>
   );
 }
@@ -283,10 +284,7 @@ function PeopleGallery({ block }: GalleryBlockProps) {
     </>
   );
 }
-function EventsGallery({
-  block,
-  workshops,
-}: EventsGalleryProps) {
+function EventsGallery({ block, workshops }: EventsGalleryProps) {
   const today = new Date();
   today.setHours(23, 59, 59, 999);
 
@@ -316,11 +314,7 @@ function EventsGallery({
             return (
               <a
                 className={styles.eventCard}
-                href={
-                  event.uri
-                    ? normalizeWordpressUrl(event.uri)
-                    : "#"
-                }
+                href={event.uri ? normalizeWordpressUrl(event.uri) : "#"}
                 key={`${event.databaseId}-${index}`}
               >
                 <GalleryImage
@@ -329,20 +323,23 @@ function EventsGallery({
                 />
 
                 <div className={styles.eventDate}>
-                  {event.workshop?.date
-                    ? new Intl.DateTimeFormat("en-GB", {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "2-digit",
-                      }).format(new Date(event.workshop.date))
-                    : null}
+                  <h5>
+                    <span>
+                      {" "}
+                      {event.workshop?.date
+                        ? new Intl.DateTimeFormat("en-GB", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "2-digit",
+                          }).format(new Date(event.workshop.date))
+                        : null}
+                    </span>
+                  </h5>
                 </div>
 
                 <div className={styles.eventBody}>
                   {event.title ? (
-                    <h3 className={styles.eventTitle}>
-                      {event.title}
-                    </h3>
+                    <h5 className={styles.eventTitle}>{event.title}</h5>
                   ) : null}
 
                   {event.workshop?.aboutEvent ? (
@@ -355,12 +352,9 @@ function EventsGallery({
                   ) : null}
                 </div>
 
-                <span
-                  className={styles.eventArrow}
-                  aria-hidden="true"
-                >
-                  →
-                </span>
+                <div className={styles.eventArrowWrapper}>
+                  <div className={styles.eventArrow} aria-hidden="true"></div>
+                </div>
               </a>
             );
           })}
@@ -391,15 +385,21 @@ function ImagesGallery({ block }: GalleryBlockProps) {
 
           <div className={styles.openCallMainMeta}>
             {mainItem.author ? (
-              <h3
-                className={styles.openCallTitle}
-                dangerouslySetInnerHTML={{ __html: mainItem.author }}
-              />
+              <p>
+                <strong
+                  className={styles.openCallTitle}
+                  dangerouslySetInnerHTML={{ __html: mainItem.author }}
+                />
+              </p>
             ) : null}
 
             {block.eventBtn ? (
-  <Button variant="secondary" link={block.eventBtn} />
-) : null}
+              <Button
+                className={styles.btn}
+                variant="secondary"
+                link={block.eventBtn}
+              />
+            ) : null}
           </div>
         </div>
 
@@ -420,10 +420,12 @@ function ImagesGallery({ block }: GalleryBlockProps) {
                 image={item.image}
               />
               {item.author ? (
-                <h3
-                  className={styles.openCallSmallTitle}
-                  dangerouslySetInnerHTML={{ __html: item.author }}
-                />
+                <p>
+                  <strong
+                    className={styles.openCallSmallTitle}
+                    dangerouslySetInnerHTML={{ __html: item.author }}
+                  />
+                </p>
               ) : null}
             </a>
           ))}
@@ -432,12 +434,8 @@ function ImagesGallery({ block }: GalleryBlockProps) {
     </>
   );
 }
-export function GalleryBlock({
-  block,
-  workshops,
-}: EventsGalleryProps) {
-  const isPeople =
-    hasType(block, "people") || hasType(block, "persons");
+export function GalleryBlock({ block, workshops }: EventsGalleryProps) {
+  const isPeople = hasType(block, "people") || hasType(block, "persons");
 
   const isEvents = hasType(block, "events");
 
@@ -446,9 +444,7 @@ export function GalleryBlock({
     isPeople ? styles.people : "",
     isEvents ? styles.eventVariant : "",
     hasType(block, "images") ? styles.imageVariant : "",
-    block.nobottomspacing?.length
-      ? styles.noBottomSpacing
-      : "",
+    block.nobottomspacing?.length ? styles.noBottomSpacing : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -456,20 +452,13 @@ export function GalleryBlock({
   return (
     <section className={className}>
       <div className={styles.inner}>
-        {isPeople ? (
-          <PeopleGallery block={block} />
-        ) : null}
+        {isPeople ? <PeopleGallery block={block} /> : null}
 
         {isEvents ? (
-          <EventsGallery
-            block={block}
-            workshops={workshops}
-          />
+          <EventsGallery block={block} workshops={workshops} />
         ) : null}
 
-        {!isPeople && !isEvents ? (
-          <ImagesGallery block={block} />
-        ) : null}
+        {!isPeople && !isEvents ? <ImagesGallery block={block} /> : null}
       </div>
     </section>
   );

@@ -24,7 +24,10 @@ export default async function SlugPage({ params }: SlugPageProps) {
   if (isBlockPageTemplate(page)) {
     return (
       <main data-page-template="block-page">
-        <BlockRenderer blocks={getLayoutBlocks(page)}  workshops={page.workshops} />
+        <BlockRenderer
+          blocks={getLayoutBlocks(page)}
+          workshops={page.workshops}
+        />
       </main>
     );
   }

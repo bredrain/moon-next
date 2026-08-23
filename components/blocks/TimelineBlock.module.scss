@@ -186,10 +186,7 @@
     top: 50%;
     width: 20px;
     height: 20px;
-    background: var(
-      --light-purple,
-      #e8ccfe
-    );
+    background: var(--light-purple, #e8ccfe);
   }
 }
 
@@ -225,15 +222,11 @@
 }
 
 .next::before {
-  transform:
-    translate(-65%, -50%)
-    rotate(45deg);
+  transform: translate(-65%, -50%) rotate(45deg);
 }
 
 .prev::before {
-  transform:
-    translate(-35%, -50%)
-    rotate(-135deg);
+  transform: translate(-35%, -50%) rotate(-135deg);
 }
 
 .prev:disabled,

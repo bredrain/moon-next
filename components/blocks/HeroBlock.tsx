@@ -20,7 +20,6 @@ function normalizeWordpressUrl(url: string): string {
   return url;
 }
 
-
 export function HeroBlock({ block }: HeroBlockProps) {
   const image = block.bild?.node;
   const buttons = [block.button1, block.button2].filter(
@@ -51,12 +50,13 @@ export function HeroBlock({ block }: HeroBlockProps) {
 
           {buttons.length ? (
             <div className={styles.actions}>
-             {buttons.map((button) => (
-              <Button variant="primary"
-                key={`${button.title}-${button.url}`}
-                link={button}
-              />
-            ))}
+              {buttons.map((button) => (
+                <Button
+                  variant="primary"
+                  key={`${button.title}-${button.url}`}
+                  link={button}
+                />
+              ))}
             </div>
           ) : null}
         </div>

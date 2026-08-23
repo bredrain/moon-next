@@ -80,8 +80,7 @@ function TeamMember({ member }: { member: GalleryImageData }) {
 export function TeamBlock({ block }: TeamBlockProps) {
   const members =
     block.images?.filter(
-      (member) =>
-        member.author || member.desc || member.bild?.node?.sourceUrl,
+      (member) => member.author || member.desc || member.bild?.node?.sourceUrl,
     ) ?? [];
   const className = [
     styles.team,

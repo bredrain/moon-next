@@ -34,9 +34,7 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         message:
-          error instanceof Error
-            ? error.message
-            : "Unable to load blog posts.",
+          error instanceof Error ? error.message : "Unable to load blog posts.",
       },
       {
         status: 500,

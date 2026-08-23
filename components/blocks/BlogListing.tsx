@@ -104,7 +104,7 @@ export function BlogListing({ initialPosts, pageSize }: BlogListingProps) {
 
     const controller = new AbortController();
     const after =
-      currentPage > 1 ? previousPage?.pageInfo.endCursor ?? null : null;
+      currentPage > 1 ? (previousPage?.pageInfo.endCursor ?? null) : null;
 
     fetchPosts({
       after,
@@ -120,7 +120,10 @@ export function BlogListing({ initialPosts, pageSize }: BlogListingProps) {
         }));
       })
       .catch((fetchError) => {
-        if (fetchError instanceof DOMException && fetchError.name === "AbortError") {
+        if (
+          fetchError instanceof DOMException &&
+          fetchError.name === "AbortError"
+        ) {
           return;
         }
 

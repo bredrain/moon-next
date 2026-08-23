@@ -187,7 +187,6 @@ const GALLERY_BLOCK_FIELDS = /* GraphQL */ `
     images {
       ...ImageItemFields
     }
-    
   }
 `;
 
@@ -324,7 +323,7 @@ const ACCORDION_BLOCK_FIELDS = /* GraphQL */ `
       }
     }
     nobottomspacing
-   accordionSectionClass: sectionClass
+    accordionSectionClass: sectionClass
     type
   }
 `;
@@ -340,7 +339,6 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${TIMELINE_BLOCK_FIELDS}
   ${ACCORDION_BLOCK_FIELDS}
   ${WORKSHOP_FIELDS}
-
 
   fragment PageFields on Page {
     __typename
@@ -427,10 +425,7 @@ export const GET_BLOG_POSTS = /* GraphQL */ `
     posts(
       first: $first
       after: $after
-      where: {
-        search: $search
-        orderby: [{ field: DATE, order: $order }]
-      }
+      where: { search: $search, orderby: [{ field: DATE, order: $order }] }
     ) {
       nodes {
         ...BlogPostFields
@@ -447,10 +442,7 @@ export const GET_LATEST_BLOG_POSTS = /* GraphQL */ `
   ${BLOG_POST_FIELDS}
 
   query GetLatestBlogPosts($first: Int!) {
-    posts(
-      first: $first
-      where: { orderby: [{ field: DATE, order: DESC }] }
-    ) {
+    posts(first: $first, where: { orderby: [{ field: DATE, order: DESC }] }) {
       nodes {
         ...BlogPostFields
       }

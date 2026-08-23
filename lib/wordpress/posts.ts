@@ -37,7 +37,9 @@ export async function getBlogPosts({
   return data.posts;
 }
 
-export async function getLatestBlogPosts(first: number): Promise<BlogPostsData> {
+export async function getLatestBlogPosts(
+  first: number,
+): Promise<BlogPostsData> {
   const data = await wordpressGraphQL<BlogPostsResponse>(
     GET_LATEST_BLOG_POSTS,
     {

@@ -17,9 +17,9 @@ export default async function Home() {
     return (
       <main data-page-template="block-page">
         <BlockRenderer
-  blocks={getLayoutBlocks(page)}
-  workshops={page.workshops}
-/>
+          blocks={getLayoutBlocks(page)}
+          workshops={page.workshops}
+        />
       </main>
     );
   }

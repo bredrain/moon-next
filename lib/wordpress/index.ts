@@ -1,9 +1,5 @@
 export { wordpressGraphQL } from "./graphql";
-export {
-  getBlogPosts,
-  getLatestBlogPosts,
-  type BlogSortOrder,
-} from "./posts";
+export { getBlogPosts, getLatestBlogPosts, type BlogSortOrder } from "./posts";
 export {
   formatSlugAsUri,
   getLayoutBlocks,

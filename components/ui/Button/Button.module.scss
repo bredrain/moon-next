@@ -40,4 +40,17 @@
 .secondary {
   background: $color-prime;
   color: $color-light;
+  min-width: 160px;
+  padding: 10px 20px;
+  @media (min-width: $breakpoint-sm) {
+    min-width: 164px;
+    padding: 10px 25px;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    min-width: 204px;
+  }
+  @media (min-width: $breakpoint-xl) {
+    min-width: 254px;
+  }
 }

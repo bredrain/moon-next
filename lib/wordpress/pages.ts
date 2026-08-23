@@ -193,7 +193,7 @@ export type AccordionBlockData = {
   __typename: "LayoutBlocksLayoutBlocksAccordionLayout";
   cards: AccordionCardData[] | null;
   nobottomspacing: string[] | null;
-  sectionClass: string | null;
+  accordionSectionClass: string | null;
   type: string[] | null;
 };
 
@@ -212,7 +212,6 @@ export type LayoutBlock =
   | AccordionBlockData
   | UnknownLayoutBlock;
 
-  
 export type WordpressPage = {
   __typename: "Page";
   id: string;
@@ -294,7 +293,7 @@ export async function getWordpressPageByUri(
     return null;
   }
 
-   return {
+  return {
     ...data.nodeByUri,
     workshops: data.workshop?.nodes ?? [],
   };

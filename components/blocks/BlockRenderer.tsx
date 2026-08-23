@@ -45,9 +45,7 @@ function isGalleryBlock(block: LayoutBlock): block is GalleryBlockData {
   );
 }
 
-function isTimelineBlock(
-  block: LayoutBlock,
-): block is TimelineBlockData {
+function isTimelineBlock(block: LayoutBlock): block is TimelineBlockData {
   return (
     block.__typename === "LayoutBlocksLayoutBlocksTimelineLayout" &&
     "timelineEvents" in block
@@ -70,33 +68,24 @@ function isAlumniBlock(block: LayoutBlock): block is AlumniBlockData {
 
 function isBlogBlock(block: LayoutBlock): block is BlogBlockData {
   return (
-    block.__typename === "LayoutBlocksLayoutBlocksBlogLayout" &&
-    "type" in block
+    block.__typename === "LayoutBlocksLayoutBlocksBlogLayout" && "type" in block
   );
 }
 
-function isAccordionBlock(
-  block: LayoutBlock,
-): block is AccordionBlockData {
+function isAccordionBlock(block: LayoutBlock): block is AccordionBlockData {
   return (
     block.__typename === "LayoutBlocksLayoutBlocksAccordionLayout" &&
     "cards" in block
   );
 }
 
-export function BlockRenderer({
-  blocks,
-  workshops,
-}: BlockRendererProps) {
+export function BlockRenderer({ blocks, workshops }: BlockRendererProps) {
   return (
     <>
       {blocks.map((block, index) => {
         if (isHeroBlock(block)) {
           return (
-            <HeroBlock
-              block={block}
-              key={`${block.__typename}-${index}`}
-            />
+            <HeroBlock block={block} key={`${block.__typename}-${index}`} />
           );
         }
 
@@ -121,37 +110,25 @@ export function BlockRenderer({
 
         if (isTimelineBlock(block)) {
           return (
-            <TimelineBlock
-              block={block}
-              key={`${block.__typename}-${index}`}
-            />
+            <TimelineBlock block={block} key={`${block.__typename}-${index}`} />
           );
         }
 
         if (isTeamBlock(block)) {
           return (
-            <TeamBlock
-              block={block}
-              key={`${block.__typename}-${index}`}
-            />
+            <TeamBlock block={block} key={`${block.__typename}-${index}`} />
           );
         }
 
         if (isAlumniBlock(block)) {
           return (
-            <AlumniBlock
-              block={block}
-              key={`${block.__typename}-${index}`}
-            />
+            <AlumniBlock block={block} key={`${block.__typename}-${index}`} />
           );
         }
 
         if (isBlogBlock(block)) {
           return (
-            <BlogBlock
-              block={block}
-              key={`${block.__typename}-${index}`}
-            />
+            <BlogBlock block={block} key={`${block.__typename}-${index}`} />
           );
         }
 

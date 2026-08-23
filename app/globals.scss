@@ -16,7 +16,7 @@ body {
   min-height: 100%;
   margin: 0;
   color: $color-text;
-  background: $color-background;
+  background: $color-prime;
   font-family: $font-family-base;
   line-height: 1.5;
 }
@@ -28,6 +28,10 @@ video {
   display: block;
   max-width: 100%;
   height: auto;
+}
+
+img {
+  width: 100%;
 }
 
 a {
@@ -72,6 +76,12 @@ h2 {
   }
 }
 
+h5 {
+  font-size: 1.25rem;
+  margin: 0;
+  font-weight: 500;
+}
+
 p {
   margin-bottom: 15px;
   margin-top: 0;
@@ -88,5 +98,12 @@ p {
   @media (min-width: $breakpoint-xl) {
     font-size: 1.3rem;
     line-height: 1.2;
+  }
+}
+
+span {
+  font-size: 13px;
+  @media (min-width: $breakpoint-xl) {
+    font-size: 20px;
   }
 }
