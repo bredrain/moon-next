@@ -55,7 +55,7 @@ function isTimelineBlock(block: LayoutBlock): block is TimelineBlockData {
 function isTeamBlock(block: LayoutBlock): block is TeamBlockData {
   return (
     block.__typename === "LayoutBlocksLayoutBlocksTeamLayout" &&
-    "images" in block
+    "imagesteam" in block
   );
 }
 

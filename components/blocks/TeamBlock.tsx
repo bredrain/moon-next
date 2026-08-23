@@ -1,47 +1,15 @@
-import type { AcfLink, GalleryImageData, TeamBlockData } from "@/lib/wordpress";
+import type { TeamBlockData, TeamImageData } from "@/lib/wordpress/pages";
 import styles from "./TeamBlock.module.scss";
+import { Button } from "@/components/ui/Button/Button";
 
 type TeamBlockProps = {
   block: TeamBlockData;
 };
 
-function normalizeWordpressUrl(url: string): string {
-  try {
-    const parsedUrl = new URL(url);
-
-    if (parsedUrl.hostname === "iota.lizaland.de") {
-      return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
-    }
-  } catch {
-    return url;
-  }
-
-  return url;
-}
-
-function TeamButton({ link }: { link: AcfLink }) {
-  if (!link.url || !link.title) {
-    return null;
-  }
-
-  const target = link.target || undefined;
-
-  return (
-    <a
-      className={styles.button}
-      href={normalizeWordpressUrl(link.url)}
-      rel={target === "_blank" ? "noreferrer" : undefined}
-      target={target}
-    >
-      {link.title}
-    </a>
-  );
-}
-
-function TeamMember({ member }: { member: GalleryImageData }) {
+function TeamMember({ member }: { member: TeamImageData }) {
   const image = member.bild?.node;
 
-  if (!member.author && !member.desc && !image?.sourceUrl) {
+  if (!member.author && !member.text && !image?.sourceUrl) {
     return null;
   }
 
@@ -61,16 +29,16 @@ function TeamMember({ member }: { member: GalleryImageData }) {
       ) : null}
 
       {member.author ? (
-        <h3
+        <h5
           className={styles.name}
           dangerouslySetInnerHTML={{ __html: member.author }}
         />
       ) : null}
 
-      {member.desc ? (
+      {member.text ? (
         <div
           className={styles.role}
-          dangerouslySetInnerHTML={{ __html: member.desc }}
+          dangerouslySetInnerHTML={{ __html: member.text }}
         />
       ) : null}
     </article>
@@ -79,9 +47,10 @@ function TeamMember({ member }: { member: GalleryImageData }) {
 
 export function TeamBlock({ block }: TeamBlockProps) {
   const members =
-    block.images?.filter(
-      (member) => member.author || member.desc || member.bild?.node?.sourceUrl,
+    block.imagesteam?.filter(
+      (member) => member.author || member.text || member.bild?.node?.sourceUrl,
     ) ?? [];
+
   const className = [
     styles.team,
     block.nobottomspacing?.length ? styles.noBottomSpacing : "",
@@ -112,7 +81,7 @@ export function TeamBlock({ block }: TeamBlockProps) {
               />
             ) : null}
 
-            {block.btn ? <TeamButton link={block.btn} /> : null}
+            {block.btn ? <Button variant="secondary" link={block.btn} /> : null}
           </div>
 
           {members.length ? (

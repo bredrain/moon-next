@@ -2,14 +2,20 @@
 @use "../../styles/breakpoints" as *;
 
 .team {
-  padding: 0 0 56px;
   background: $color-light;
   color: $color-text;
+
+  padding-top: 60px;
+  padding-bottom: 60px;
+
+  @media (min-width: $breakpoint-xl) {
+    padding-top: 120px;
+    padding-bottom: 160px;
+  }
 }
 
 .noBottomSpacing {
-  margin-bottom: 0;
-  padding-bottom: 0;
+  padding-bottom: 30px !important;
 }
 
 .inner {
@@ -19,70 +25,53 @@
 .grid {
   display: grid;
   gap: 38px;
-}
-
-.intro {
-  max-width: 430px;
-  margin-inline: auto;
-}
-
-.headline {
-  margin: 0 0 28px;
-  color: inherit;
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 1.12;
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+    align-items: start;
+  }
 }
 
 .text {
-  margin-bottom: 26px;
-  color: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.32;
-
-  p {
-    margin: 0 0 12px;
-    color: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit !important;
+  margin-bottom: 30px;
+  @media (min-width: $breakpoint-md) {
+    margin-bottom: 40px;
   }
-
-  :last-child {
-    margin-bottom: 0;
+  @media (min-width: $breakpoint-lg) {
+    margin-bottom: 45px;
   }
-}
-
-.button {
-  display: inline-flex;
-  min-width: 138px;
-  min-height: 22px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: $color-prime;
-  color: $color-white;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-  padding: 6px 16px;
-  text-align: center;
-  text-decoration: none;
-  text-transform: uppercase;
+  @media (min-width: $breakpoint-xl) {
+    margin-bottom: 60px;
+  }
 }
 
 .members {
   display: grid;
-  max-width: 430px;
-  margin-inline: auto;
-  padding-top: 36px;
-  border-top: 1px solid rgba($color-prime, 0.55);
-  gap: 28px;
-}
+  padding-top: 60px;
+  border-top: 1px solid $color-prime;
+  gap: 15px;
+  h5 {
+    margin-bottom: 0.5rem;
+  }
+  @media (min-width: $breakpoint-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 18px;
+  }
 
-.member {
-  min-width: 0;
+  @media (min-width: $breakpoint-lg) {
+    max-width: none;
+    margin-inline: 0;
+    padding-top: 0;
+    padding-left: 20px;
+    border-top: 0;
+    border-left: 1px solid $color-prime;
+    gap: 38px 20px;
+  }
+
+  @media (min-width: $breakpoint-xl) {
+    padding-left: 20px;
+    gap: 42px 14px;
+  }
 }
 
 .figure {
@@ -98,112 +87,10 @@
   object-fit: cover;
 }
 
-.name {
-  margin: 0 0 4px;
-  color: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
 .role {
-  color: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.25;
-
   p {
-    margin: 0;
-    color: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit !important;
-  }
-}
-
-@media (min-width: $breakpoint-sm) {
-  .members {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 18px;
-  }
-}
-
-@media (min-width: $breakpoint-md) {
-  .team {
-    padding-bottom: 68px;
-  }
-
-  .headline {
-    font-size: 32px;
-  }
-
-  .text {
-    font-size: 14px;
-  }
-
-  .members {
-    gap: 30px 20px;
-  }
-}
-
-@media (min-width: $breakpoint-lg) {
-  .team {
-    padding: 72px 0 34px;
-  }
-
-  .grid {
-    grid-template-columns: minmax(0, 0.73fr) minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
-  }
-
-  .intro {
-    max-width: none;
-    margin-inline: 0;
-    padding-right: 60px;
-  }
-
-  .headline {
-    margin-bottom: 28px;
-    font-size: 33px;
-  }
-
-  .text {
-    margin-bottom: 34px;
-    font-size: 12px;
-    line-height: 1.28;
-  }
-
-  .members {
-    max-width: none;
-    margin-inline: 0;
-    padding-top: 0;
-    padding-left: 20px;
-    border-top: 0;
-    border-left: 1px solid rgba($color-prime, 0.78);
-    gap: 38px 14px;
-  }
-
-  .figure {
-    margin-bottom: 12px;
-  }
-
-  .button {
-    min-width: 154px;
-  }
-}
-
-@media (min-width: $breakpoint-xl) {
-  .grid {
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
-  }
-
-  .intro {
-    padding-right: 72px;
-  }
-
-  .members {
-    padding-left: 20px;
-    gap: 42px 14px;
+    @media (min-width: $breakpoint-lg) {
+      font-size: 20px;
+    }
   }
 }

@@ -216,10 +216,10 @@ function PeopleGallery({ block }: GalleryBlockProps) {
           />
           <div className={styles.personMeta}>
             {activeItem.author ? (
-              <h3 className={styles.personName}>{activeItem.author}</h3>
+              <h4 className={styles.personName}>{activeItem.author}</h4>
             ) : null}
             {activeItem.desc ? (
-              <p
+              <span
                 className={styles.personDesc}
                 dangerouslySetInnerHTML={{ __html: activeItem.desc }}
               />
@@ -264,10 +264,10 @@ function PeopleGallery({ block }: GalleryBlockProps) {
                 />
                 <div className={styles.personMeta}>
                   {item.author ? (
-                    <h3 className={styles.personName}>{item.author}</h3>
+                    <h4 className={styles.personName}>{item.author}</h4>
                   ) : null}
                   {item.desc ? (
-                    <p
+                    <span
                       className={styles.personDesc}
                       dangerouslySetInnerHTML={{ __html: item.desc }}
                     />

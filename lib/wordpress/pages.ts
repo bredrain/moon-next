@@ -112,9 +112,15 @@ export type TeamBlockData = {
   __typename: "LayoutBlocksLayoutBlocksTeamLayout";
   btn: AcfLink | null;
   headline: string | null;
-  images: GalleryImageData[] | null;
+  imagesteam: TeamImageData[] | null;
   nobottomspacing: string[] | null;
   text: string | null;
+};
+
+export type TeamImageData = {
+  author: string | null;
+  text: string | null;
+  bild: AcfImage;
 };
 
 export type AlumniData = {

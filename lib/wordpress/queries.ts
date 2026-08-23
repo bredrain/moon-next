@@ -201,8 +201,26 @@ const TEAM_BLOCK_FIELDS = /* GraphQL */ `
       url
       target
     }
-    images {
-      ...ImageItemFields
+    imagesteam {
+      ...TeamImageFields
+    }
+  }
+`;
+
+const TEAM_IMAGE_FIELDS = /* GraphQL */ `
+  fragment TeamImageFields on LayoutBlocksLayoutBlocksImagesteam {
+    author
+    text
+    bild {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaDetails {
+          width
+          height
+        }
+      }
     }
   }
 `;
@@ -334,6 +352,7 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${IMAGE_ITEM_FIELDS}
   ${GALLERY_BLOCK_FIELDS}
   ${TEAM_BLOCK_FIELDS}
+  ${TEAM_IMAGE_FIELDS}
   ${ALUMNI_BLOCK_FIELDS}
   ${BLOG_BLOCK_FIELDS}
   ${TIMELINE_BLOCK_FIELDS}
