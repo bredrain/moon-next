@@ -59,10 +59,12 @@ function AlumniRow({ alumni }: { alumni: AlumniData }) {
 
   return (
     <li className={styles.row}>
-      <div
-        className={styles.name}
-        dangerouslySetInnerHTML={{ __html: alumni.title || "" }}
-      />
+      <p>
+        <strong
+          className={styles.name}
+          dangerouslySetInnerHTML={{ __html: alumni.title || "" }}
+        />
+      </p>
       {alumni.text ? (
         <div
           className={styles.role}

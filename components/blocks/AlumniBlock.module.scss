@@ -2,9 +2,15 @@
 @use "../../styles/breakpoints" as *;
 
 .alumni {
-  padding: 37px 0 36px;
   background: $color-prime;
   color: $color-white;
+  padding-top: 60px;
+  padding-bottom: 60px;
+
+  @media (min-width: $breakpoint-xl) {
+    padding-top: 120px;
+    padding-bottom: 160px;
+  }
 }
 
 .dark {
@@ -18,8 +24,7 @@
 }
 
 .noBottomSpacing {
-  margin-bottom: 0;
-  padding-bottom: 0;
+  padding-bottom: 30px !important;
 }
 
 .inner {
@@ -27,53 +32,39 @@
 }
 
 .headline {
-  margin: 0 0 38px;
-  color: inherit;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1.15;
+  color: $color-light;
+  margin-bottom: 60px;
 }
 
 .list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid rgba($color-white, 0.62);
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding-left: 0;
 }
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
-  align-items: start;
-  min-height: 43px;
-  padding: 8px 0 7px;
-  border-bottom: 1px solid rgba($color-white, 0.46);
+  align-items: center;
+  border-top: 1px solid $color-light;
+  color: $color-light;
+  padding-top: 15px;
+
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  p {
+    margin-bottom: 0;
+  }
 }
 
 .name,
-.role {
-  min-width: 0;
-  color: inherit;
-  font-size: 9px;
-  line-height: 1.15;
-}
-
-.name {
-  font-weight: 700;
-}
-
-.role {
-  font-weight: 400;
-
-  p {
-    margin: 0;
-    color: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit !important;
-  }
+.role p {
+  color: $color-light;
+  margin-bottom: 0;
 }
 
 .link {
@@ -84,74 +75,4 @@
   font-weight: 700;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-}
-
-.light {
-  .list,
-  .row {
-    border-color: rgba($color-prime, 0.38);
-  }
-}
-
-@media (min-width: $breakpoint-sm) {
-  .alumni {
-    padding: 42px 0 44px;
-  }
-
-  .headline {
-    margin-bottom: 44px;
-    font-size: 30px;
-  }
-
-  .row {
-    grid-template-columns: minmax(0, 0.52fr) minmax(0, 1fr);
-    min-height: 36px;
-    gap: 20px;
-    padding: 8px 0;
-  }
-
-  .name,
-  .role {
-    font-size: 13px;
-    line-height: 1.2;
-  }
-}
-
-@media (min-width: $breakpoint-md) {
-  .alumni {
-    padding-top: 48px;
-    padding-bottom: 58px;
-  }
-
-  .headline {
-    font-size: 31px;
-  }
-
-  .row {
-    min-height: 35px;
-  }
-
-  .name,
-  .role {
-    font-size: 14px;
-  }
-}
-
-@media (min-width: $breakpoint-lg) {
-  .alumni {
-    padding-top: 52px;
-    padding-bottom: 60px;
-  }
-
-  .headline {
-    margin-bottom: 54px;
-    font-size: 32px;
-  }
-
-  .row {
-    grid-template-columns: minmax(0, 0.52fr) minmax(0, 1fr);
-    gap: 24px;
-    min-height: 36px;
-    padding: 8px 0;
-  }
 }
