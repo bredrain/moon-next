@@ -186,9 +186,7 @@ function PeopleGallery({ block }: GalleryBlockProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const isMobile = useIsMobilePeopleSlider();
   const activeItem = items[activeIndex] ?? items[0];
-  const thumbnailItems = items
-    .map((item, index) => ({ item, index }))
-    .filter(({ index }) => index !== activeIndex);
+
   const sliderSettings = {
     afterChange: setActiveIndex,
     arrows: false,
@@ -231,7 +229,7 @@ function PeopleGallery({ block }: GalleryBlockProps) {
         </article>
 
         <div className={styles.peopleGrid}>
-          {thumbnailItems.map(({ item, index }) => {
+          {items.map((item, index) => {
             return (
               <button
                 className={styles.personThumb}
@@ -284,6 +282,7 @@ function PeopleGallery({ block }: GalleryBlockProps) {
     </>
   );
 }
+
 function EventsGallery({ block, workshops }: EventsGalleryProps) {
   const today = new Date();
   today.setHours(23, 59, 59, 999);
