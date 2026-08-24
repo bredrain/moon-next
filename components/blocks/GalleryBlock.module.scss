@@ -214,6 +214,7 @@
   background: $color-prime;
   align-items: center;
   transition: all 0.3s linear;
+  width: 100% !important;
 
   @media (min-width: $breakpoint-md) {
     height: 100%;
@@ -309,6 +310,7 @@
   position: relative;
   background-color: $color-light;
   color: $color-prime;
+  width: 100% !important;
 }
 
 .openCallSmallImage {

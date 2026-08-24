@@ -311,9 +311,9 @@ function EventsGallery({ block, workshops }: EventsGalleryProps) {
         <div className={styles.events}>
           {events.map((event, index) => {
             return (
-              <a
+              <div
                 className={styles.eventCard}
-                href={event.uri ? normalizeWordpressUrl(event.uri) : "#"}
+
                 key={`${event.databaseId}-${index}`}
               >
                 <GalleryImage
@@ -351,10 +351,13 @@ function EventsGallery({ block, workshops }: EventsGalleryProps) {
                   ) : null}
                 </div>
 
-                <div className={styles.eventArrowWrapper}>
+                <a
+                  href={event.uri ? normalizeWordpressUrl(event.uri) : "#"}
+                  className={styles.eventArrowWrapper}
+                >
                   <div className={styles.eventArrow} aria-hidden="true"></div>
-                </div>
-              </a>
+                </a>
+              </div>
             );
           })}
         </div>
