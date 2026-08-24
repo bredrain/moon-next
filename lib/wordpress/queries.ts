@@ -101,6 +101,84 @@ const IMAGE_ITEM_FIELDS = /* GraphQL */ `
   }
 `;
 
+const INFO_ICON_FIELDS = /* GraphQL */ `
+  fragment InfoIconFields on LayoutBlocksLayoutBlocksIcons {
+    bild {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaItemUrl
+        mediaType
+        mimeType
+        srcSet
+        sizes
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
+  }
+`;
+
+const INFO_LINK_FIELDS = /* GraphQL */ `
+  fragment InfoLinkFields on LayoutBlocksLayoutBlocksLinks {
+    link {
+      title
+      url
+      target
+    }
+  }
+`;
+
+const INFO_BLOCK_FIELDS = /* GraphQL */ `
+  fragment InfoBlockFields on LayoutBlocksLayoutBlocksInfoblockLayout {
+    __typename
+    author
+    headline
+    nobottomspacing
+    subtitle
+    text
+    type
+    button {
+      title
+      url
+      target
+    }
+    link {
+      title
+      url
+      target
+    }
+    links {
+      ...InfoLinkFields
+    }
+    images {
+      ...ImageItemFields
+    }
+    icons {
+      ...InfoIconFields
+    }
+    bild {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaItemUrl
+        mediaType
+        mimeType
+        srcSet
+        sizes
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
+  }
+`;
+
 const GALLERY_BLOCK_FIELDS = /* GraphQL */ `
   fragment GalleryBlockFields on LayoutBlocksLayoutBlocksGalleryLayout {
     __typename
@@ -350,6 +428,9 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${HERO_BLOCK_FIELDS}
   ${LAYOUT_BLOCK_FIELDS}
   ${IMAGE_ITEM_FIELDS}
+  ${INFO_ICON_FIELDS}
+  ${INFO_LINK_FIELDS}
+  ${INFO_BLOCK_FIELDS}
   ${GALLERY_BLOCK_FIELDS}
   ${TEAM_BLOCK_FIELDS}
   ${TEAM_IMAGE_FIELDS}
@@ -377,6 +458,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             __typename
             ...HeroBlockFields
             ...LayoutBlockFields
+            ...InfoBlockFields
             ...GalleryBlockFields
             ...TeamBlockFields
             ...AlumniBlockFields

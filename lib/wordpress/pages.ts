@@ -72,6 +72,36 @@ export type GalleryImageData = {
   desc: string | null;
 };
 
+export type InfoBlockImageData = {
+  author: string | null;
+  bild: AcfImage;
+  desc: string | null;
+};
+
+export type InfoBlockIconData = {
+  bild: AcfImage;
+};
+
+export type InfoBlockLinkData = {
+  link: AcfLink | null;
+};
+
+export type InfoBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksInfoblockLayout";
+  author: string | null;
+  bild: AcfImage;
+  button: AcfLink | null;
+  headline: string | null;
+  icons: InfoBlockIconData[] | null;
+  images: InfoBlockImageData[] | null;
+  link: AcfLink | null;
+  links: InfoBlockLinkData[] | null;
+  nobottomspacing: string[] | null;
+  subtitle: string | null;
+  text: string | null;
+  type: string[] | null;
+};
+
 export type WorkshopData = {
   databaseId: number;
   title: string | null;
@@ -210,6 +240,7 @@ export type UnknownLayoutBlock = {
 export type LayoutBlock =
   | HeroBlockData
   | LayoutBlockData
+  | InfoBlockData
   | GalleryBlockData
   | TeamBlockData
   | AlumniBlockData

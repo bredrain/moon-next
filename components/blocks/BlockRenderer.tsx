@@ -4,6 +4,7 @@ import type {
   BlogBlockData,
   GalleryBlockData,
   HeroBlockData,
+  InfoBlockData,
   LayoutBlock,
   LayoutBlockData,
   TeamBlockData,
@@ -15,6 +16,7 @@ import { AccordionBlock } from "./AccordionBlock";
 import { BlogBlock } from "./BlogBlock";
 import { GalleryBlock } from "./GalleryBlock";
 import { HeroBlock } from "./HeroBlock";
+import { InfoBlock } from "./InfoBlock";
 import { LayoutBlock as LayoutBlockComponent } from "./LayoutBlock";
 import { TeamBlock } from "./TeamBlock";
 import { TimelineBlock } from "./TimelineBlock";
@@ -42,6 +44,13 @@ function isGalleryBlock(block: LayoutBlock): block is GalleryBlockData {
   return (
     block.__typename === "LayoutBlocksLayoutBlocksGalleryLayout" &&
     "headline" in block
+  );
+}
+
+function isInfoBlock(block: LayoutBlock): block is InfoBlockData {
+  return (
+    block.__typename === "LayoutBlocksLayoutBlocksInfoblockLayout" &&
+    "type" in block
   );
 }
 
@@ -105,6 +114,12 @@ export function BlockRenderer({ blocks, workshops }: BlockRendererProps) {
               workshops={workshops}
               key={`${block.__typename}-${index}`}
             />
+          );
+        }
+
+        if (isInfoBlock(block)) {
+          return (
+            <InfoBlock block={block} key={`${block.__typename}-${index}`} />
           );
         }
 
