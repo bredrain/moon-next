@@ -554,3 +554,25 @@ export const GET_LATEST_BLOG_POSTS = /* GraphQL */ `
     }
   }
 `;
+
+export const GET_PRIMARY_NAVIGATION = /* GraphQL */ `
+  query GetPrimaryNavigation {
+    menus(where: { location: PRIMARY }) {
+      nodes {
+        menuItems(first: 50) {
+          nodes {
+            id
+            databaseId
+            parentDatabaseId
+            order
+            label
+            path
+            uri
+            url
+            target
+          }
+        }
+      }
+    }
+  }
+`;

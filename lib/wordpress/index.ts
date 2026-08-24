@@ -1,4 +1,5 @@
 export { wordpressGraphQL } from "./graphql";
+export { getPrimaryNavigation, type NavigationItem } from "./navigation";
 export { getBlogPosts, getLatestBlogPosts, type BlogSortOrder } from "./posts";
 export {
   formatSlugAsUri,
@@ -40,4 +41,5 @@ export {
   GET_PAGE_BY_DATABASE_ID,
   GET_PAGE_BY_URI,
   GET_PAGES,
+  GET_PRIMARY_NAVIGATION,
 } from "./queries";
