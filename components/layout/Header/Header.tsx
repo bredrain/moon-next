@@ -30,14 +30,14 @@ function NavigationLink({
 }) {
   if (!item.href) {
     return (
-     <span
-  className={`${styles.navLabel} ${
-    isExpanded ? styles.navLabelOpen : ""
-  }`}
-  onClick={onClick}
->
-  {item.label}
-</span>
+      <span
+        className={`${styles.navLabel} ${
+          isExpanded ? styles.navLabelOpen : ""
+        }`}
+        onClick={onClick}
+      >
+        {item.label}
+      </span>
     );
   }
 
@@ -207,18 +207,16 @@ export function Header({ navigation }: HeaderProps) {
                   <li className={styles.navItem} key={item.id}>
                     <div className={styles.navRow}>
                       <NavigationLink
-  item={item}
-  onNavigate={closeMenu}
-  isExpanded={isExpanded}
-  onClick={
-    hasChildren
-      ? () =>
-          setExpandedItemId(
-            isExpanded ? null : item.id
-          )
-      : undefined
-  }
-/>
+                        item={item}
+                        onNavigate={closeMenu}
+                        isExpanded={isExpanded}
+                        onClick={
+                          hasChildren
+                            ? () =>
+                                setExpandedItemId(isExpanded ? null : item.id)
+                            : undefined
+                        }
+                      />
                     </div>
 
                     {hasChildren && (
@@ -227,14 +225,16 @@ export function Header({ navigation }: HeaderProps) {
                           isExpanded ? styles.subNavOpen : ""
                         }`}
                       >
-                        {item.children.map((child) => (
-                          <li key={child.id}>
-                            <NavigationLink
-                              item={child}
-                              onNavigate={closeMenu}
-                            />
-                          </li>
-                        ))}
+                        <div className={styles.subNavInner}>
+                          {item.children.map((child) => (
+                            <li key={child.id}>
+                              <NavigationLink
+                                item={child}
+                                onNavigate={closeMenu}
+                              />
+                            </li>
+                          ))}
+                        </div>
                       </ul>
                     )}
                   </li>
