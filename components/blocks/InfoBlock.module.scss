@@ -19,6 +19,7 @@
 
 .inner {
   @include container;
+  overflow: hidden;
 }
 
 .artistHeadline {
@@ -36,6 +37,11 @@
     gap: 30px;
     padding: 38px 56px;
   }
+}
+
+.artistMedia {
+  min-width: 0;
+  width: 100%;
 }
 
 .artistSlider {
@@ -119,7 +125,7 @@
   position: relative;
   z-index: 1;
   aspect-ratio: 1 / 1;
-  width: calc(100% - 24px);
+  width: 100%;
   object-fit: cover;
   background: #d8d8d8;
 }
@@ -177,127 +183,69 @@
 }
 
 .panel {
-  display: grid;
-  gap: 30px;
-  padding: 28px 22px;
+  border-radius: 15px;
+  padding: 30px 20px;
   background: $color-light-purple;
 
-  @media (min-width: $breakpoint-md) {
-    padding: 34px 42px;
-  }
-
   @media (min-width: $breakpoint-xl) {
-    padding: 52px 70px;
-  }
-}
-
-.partnersPanel {
-  grid-template-columns: 1fr;
-
-  @media (min-width: $breakpoint-lg) {
-    grid-template-columns: minmax(18rem, 0.82fr) minmax(0, 1.18fr);
-    column-gap: clamp(48px, 8vw, 120px);
-    row-gap: 36px;
+    padding: 38px 56px;
   }
 }
 
 .withMainImage {
   @media (min-width: $breakpoint-lg) {
-    .partnersHeader {
-      grid-column: 1 / -1;
-    }
-
-    .partnersText {
-      grid-column: 1;
-    }
-
-    .partnersFigure {
-      grid-column: 1;
-    }
-
-    .icons {
-      align-self: end;
-      grid-column: 2;
-      grid-row: 2 / span 2;
-    }
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    .partnersHeader {
-      grid-column: 1 / -1;
-    }
+    padding: 38px 56px;
   }
 }
 
 .withoutMainImage {
-  @media (min-width: $breakpoint-lg) {
-    grid-template-columns: 1fr;
-
-    .partnersText {
-      max-width: 58rem;
+  .icons {
+    row-gap: 30px;
+    column-gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    justify-items: center;
+    margin: 0;
+    padding: 0;
+    padding-top: 30px;
+    filter: grayscale(1);
+    @media (min-width: $breakpoint-md) {
+      grid-template-columns: repeat(8, 1fr);
+    }
+    @media (min-width: $breakpoint-xl) {
+      gap: 40px 30px;
     }
   }
 }
 
-.partnersHeader {
-  display: grid;
-  gap: 20px;
-  align-items: start;
-
-  @media (min-width: $breakpoint-md) {
-    grid-template-columns: 1fr auto;
-  }
-}
-
-.panelHeadline {
-  margin: 0;
-  color: $color-prime;
-  font-size: 2rem;
-  font-weight: 400;
-
-  @media (min-width: $breakpoint-md) {
-    font-size: 2.6rem;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    font-size: 3.65rem;
+.withMainImage {
+  .withimagegrid {
+    display: grid;
+    gap: 30px;
+    padding-top: 30px;
+    @media (min-width: $breakpoint-lg) {
+      grid-template-columns: 1fr 1.4fr;
+    }
   }
 }
 
 .partnerButton {
-  justify-self: start;
-  width: max-content;
-  min-width: 170px;
-  padding: 8px 22px;
-  color: $color-light;
-  font-size: 0.78rem;
-  font-weight: 500;
+  width: fit-content;
+  margin-bottom: 15px;
+}
 
-  @media (min-width: $breakpoint-md) {
-    justify-self: end;
-    margin-top: 6px;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    min-width: 320px;
-    padding: 12px 30px;
-    font-size: 1.25rem;
+.partnersHeader {
+  display: grid;
+  gap: 30px;
+  align-items: start;
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: 1fr auto;
   }
 }
 
 .partnersText {
   max-width: 46rem;
-
-  p,
-  li {
-    @media (min-width: $breakpoint-md) {
-      font-size: 1.25rem;
-    }
-
-    @media (min-width: $breakpoint-xl) {
-      font-size: 1.55rem;
-    }
-  }
 }
 
 .partnersFigure {
@@ -306,39 +254,24 @@
 
 .partnersImage {
   aspect-ratio: 1 / 1;
-  width: 100%;
-  max-width: 380px;
   object-fit: cover;
-  background: #d8d8d8;
-}
-
-.icons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 26px;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @media (min-width: $breakpoint-sm) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  @media (min-width: $breakpoint-lg) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 34px 42px;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 36px 54px;
-  }
+  width: 100%;
+  margin-bottom: 30px;
 }
 
 .withMainImage .icons {
-  @media (min-width: $breakpoint-lg) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid;
+  margin: 0;
+  padding: 0;
+  row-gap: 30px;
+  column-gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  justify-items: center;
+  filter: grayscale(1);
+  @media (min-width: $breakpoint-xl) {
+    gap: 40px 30px;
   }
 }
 
@@ -351,15 +284,8 @@
 
 .iconImage {
   width: 100%;
-  max-width: 128px;
-  max-height: 64px;
+  height: 50px;
   object-fit: contain;
-  mix-blend-mode: multiply;
-
-  @media (min-width: $breakpoint-xl) {
-    max-width: 154px;
-    max-height: 78px;
-  }
 }
 
 .anbiPanel {

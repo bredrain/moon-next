@@ -227,12 +227,15 @@ function PartnersInfo({ block }: InfoBlockProps) {
         .join(" ")}
     >
       <div className={styles.partnersHeader}>
-        {block.headline ? (
-          <h2
-            className={styles.panelHeadline}
-            dangerouslySetInnerHTML={{ __html: block.headline }}
-          />
-        ) : null}
+        <div>
+          {block.headline ? (
+            <h2
+              className={styles.panelHeadline}
+              dangerouslySetInnerHTML={{ __html: block.headline }}
+            />
+          ) : null}
+          <RichText className={styles.partnersText} value={block.text} />
+        </div>
         {block.button ? (
           <Button
             className={styles.partnerButton}
@@ -242,15 +245,15 @@ function PartnersInfo({ block }: InfoBlockProps) {
         ) : null}
       </div>
 
-      <RichText className={styles.partnersText} value={block.text} />
+      <div className={styles.withimagegrid}>
+        {showImage && image ? (
+          <figure className={styles.partnersFigure}>
+            <BlockImage className={styles.partnersImage} image={image} />
+          </figure>
+        ) : null}
 
-      {showImage && image ? (
-        <figure className={styles.partnersFigure}>
-          <BlockImage className={styles.partnersImage} image={image} />
-        </figure>
-      ) : null}
-
-      <IconGrid block={block} />
+        <IconGrid block={block} />
+      </div>
     </div>
   );
 }
