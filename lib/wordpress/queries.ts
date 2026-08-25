@@ -424,6 +424,19 @@ const ACCORDION_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const FORM_BLOCK_FIELDS = /* GraphQL */ `
+  fragment FormBlockFields on LayoutBlocksLayoutBlocksFormblockLayout {
+    __typename
+    id
+    mode
+    nestedColorMode
+    nobottomspacing
+    shortcode
+    text
+    title
+  }
+`;
+
 const PAGE_FIELDS = /* GraphQL */ `
   ${HERO_BLOCK_FIELDS}
   ${LAYOUT_BLOCK_FIELDS}
@@ -438,6 +451,7 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${BLOG_BLOCK_FIELDS}
   ${TIMELINE_BLOCK_FIELDS}
   ${ACCORDION_BLOCK_FIELDS}
+  ${FORM_BLOCK_FIELDS}
   ${WORKSHOP_FIELDS}
 
   fragment PageFields on Page {
@@ -465,6 +479,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             ...BlogBlockFields
             ...TimelineBlockFields
             ...AccordionBlockFields
+            ...FormBlockFields
           }
         }
       }

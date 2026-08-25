@@ -2,6 +2,7 @@ import type {
   AlumniBlockData,
   AccordionBlockData,
   BlogBlockData,
+  FormBlockData,
   GalleryBlockData,
   HeroBlockData,
   InfoBlockData,
@@ -15,6 +16,7 @@ import { AlumniBlock } from "./AlumniBlock";
 import { AccordionBlock } from "./AccordionBlock";
 import { BlogBlock } from "./BlogBlock";
 import { GalleryBlock } from "./GalleryBlock";
+import { FormBlock } from "./FormBlock";
 import { HeroBlock } from "./HeroBlock";
 import { InfoBlock } from "./InfoBlock";
 import { LayoutBlock as LayoutBlockComponent } from "./LayoutBlock";
@@ -88,6 +90,13 @@ function isAccordionBlock(block: LayoutBlock): block is AccordionBlockData {
   );
 }
 
+function isFormBlock(block: LayoutBlock): block is FormBlockData {
+  return (
+    block.__typename === "LayoutBlocksLayoutBlocksFormblockLayout" &&
+    "shortcode" in block
+  );
+}
+
 export function BlockRenderer({ blocks, workshops }: BlockRendererProps) {
   return (
     <>
@@ -153,6 +162,12 @@ export function BlockRenderer({ blocks, workshops }: BlockRendererProps) {
               block={block}
               key={`${block.__typename}-${index}`}
             />
+          );
+        }
+
+        if (isFormBlock(block)) {
+          return (
+            <FormBlock block={block} key={`${block.__typename}-${index}`} />
           );
         }
 

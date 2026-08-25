@@ -1,0 +1,179 @@
+@use "../../styles" as *;
+@use "../../styles/breakpoints" as *;
+
+.formBlock {
+  padding-top: 24px;
+  padding-bottom: 52px;
+  color: $color-light;
+
+  @media (min-width: $breakpoint-md) {
+    padding-top: 0;
+    padding-bottom: 72px;
+  }
+
+  @media (min-width: $breakpoint-xl) {
+    padding-bottom: 108px;
+  }
+
+  &.dark {
+    background: linear-gradient(
+      to bottom,
+      #efefef 0%,
+      #efefef 100px,
+      #333333 100px,
+      #333333 100%
+    );
+  }
+}
+
+.light {
+  background: $color-light;
+  color: $color-prime;
+}
+
+.noBottomSpacing {
+  padding-bottom: 0;
+}
+
+.inner {
+  @include container;
+}
+
+.grid {
+  display: grid;
+  gap: 95px;
+  align-items: start;
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.formShell {
+  width: 100%;
+  border: 1px solid $color-light;
+  padding: 30px 20px 30px 20px;
+
+  @media (min-width: $breakpoint-sm) {
+    padding: 20px 15px 20px 15px;
+  }
+
+  @media (min-width: $breakpoint-xl) {
+    padding: 40px;
+  }
+
+  &.dark {
+    background-color: $color-prime;
+  }
+}
+
+.formDark {
+  background: $color-prime;
+}
+
+.formLight {
+  background: $color-light;
+  border-color: rgba($color-prime, 0.42);
+  .label {
+    color: $color-prime;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  color: $color-light;
+  font-family: canada-type-gibson, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 1rem !important;
+  line-height: 1.2 !important;
+  @media (min-width: $breakpoint-sm) {
+    font-size: 20px;
+  }
+  @media (min-width: $breakpoint-lg) {
+    font-size: 22px;
+  }
+  @media (min-width: $breakpoint-xl) {
+    font-size: 1.3rem;
+    line-height: 1.2;
+  }
+}
+
+.input,
+.textarea {
+  font-family: canada-type-gibson, sans-serif !important;
+  font-weight: 200 !important;
+  font-size: 1rem;
+  line-height: 100%;
+  padding: 12px;
+  border: 0 !important;
+  border: 1px solid #aaa !important;
+}
+
+.textarea {
+  width: 100%;
+  resize: none;
+  height: 89px;
+  @media (min-width: $breakpoint-lg) {
+    height: 145px;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  padding-top: 0;
+
+  @media (min-width: $breakpoint-lg) {
+    justify-content: flex-end;
+  }
+}
+
+.submit {
+  font-size: 1rem;
+  display: inline-block;
+  text-align: center;
+  text-transform: uppercase;
+  border-radius: 50px;
+  font-family: canada-type-gibson, sans-serif;
+  font-weight: 300 !important;
+  padding: 10px 20px;
+  line-height: 1 !important;
+  background-color: $color-light-purple;
+  color: $color-prime;
+  border: none !important;
+  min-width: 254px;
+  margin: auto;
+  float: none;
+  display: block;
+  @media (min-width: $breakpoint-lg) {
+    margin: 0 0 0 auto;
+  }
+  @media (min-width: $breakpoint-xl) {
+    font-size: 1.2rem;
+  }
+}
+
+.content {
+  padding-top: 20px;
+  @media (min-width: $breakpoint-lg) {
+    padding-top: 180px;
+  }
+}
+
+.title {
+  color: $color-light;
+}
+
+.text {
+  p {
+    color: $color-light;
+  }
+}

@@ -2,6 +2,7 @@ export { AlumniBlock } from "./AlumniBlock";
 export { AccordionBlock } from "./AccordionBlock";
 export { BlogBlock } from "./BlogBlock";
 export { BlockRenderer } from "./BlockRenderer";
+export { FormBlock } from "./FormBlock";
 export { GalleryBlock } from "./GalleryBlock";
 export { HeroBlock } from "./HeroBlock";
 export { InfoBlock } from "./InfoBlock";

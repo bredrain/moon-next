@@ -233,6 +233,17 @@ export type AccordionBlockData = {
   type: string[] | null;
 };
 
+export type FormBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksFormblockLayout";
+  id: string | null;
+  mode: string[] | null;
+  nestedColorMode: string[] | null;
+  nobottomspacing: string[] | null;
+  shortcode: string | null;
+  text: string | null;
+  title: string | null;
+};
+
 export type UnknownLayoutBlock = {
   __typename: string;
 };
@@ -247,6 +258,7 @@ export type LayoutBlock =
   | BlogBlockData
   | TimelineBlockData
   | AccordionBlockData
+  | FormBlockData
   | UnknownLayoutBlock;
 
 export type WordpressPage = {

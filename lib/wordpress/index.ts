@@ -19,6 +19,7 @@ export {
   type AcfImage,
   type AcfLink,
   type DownloadLinkData,
+  type FormBlockData,
   type GalleryBlockData,
   type GalleryImageData,
   type InfoBlockData,
