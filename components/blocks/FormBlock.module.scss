@@ -41,10 +41,17 @@
 
 .grid {
   display: grid;
-  gap: 95px;
+  gap: 30px;
   align-items: start;
+  padding: 45px 20px;
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: 1fr 1fr;
+    padding: 45px;
+  }
+  @media (min-width: $breakpoint-xl) {
+    gap: 95px;
   }
 }
 
@@ -176,4 +183,29 @@
   p {
     color: $color-light;
   }
+}
+
+.error {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.invalid {
+  border-color: #d63638 !important;
+}
+
+.formMessage {
+  margin-top: 20px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.success {
+  color: #2e7d32;
+}
+
+.failure {
+  color: #d63638;
 }
