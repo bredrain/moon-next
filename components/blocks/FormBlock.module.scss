@@ -48,6 +48,7 @@
   padding-bottom: 0.25rem !important;
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: 1fr 1fr;
+    padding: 0;
   }
   @media (min-width: $breakpoint-xl) {
     gap: 95px;

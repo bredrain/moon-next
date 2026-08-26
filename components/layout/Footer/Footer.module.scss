@@ -25,13 +25,6 @@
 
 .inner {
   @include container;
-  padding-top: 44px;
-  padding-bottom: 44px;
-
-  @media (min-width: $breakpoint-lg) {
-    padding-top: 64px;
-    padding-bottom: 62px;
-  }
 }
 
 .top {
@@ -44,7 +37,6 @@
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: minmax(0, 1fr) minmax(420px, 0.78fr);
     gap: clamp(56px, 9vw, 148px);
-    min-height: 296px;
   }
   @media (min-width: $breakpoint-xl) {
     padding: 50px 40px;
@@ -54,7 +46,6 @@
 .topNavigation {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px clamp(38px, 8vw, 128px);
   max-width: 610px;
 }
 
@@ -115,60 +106,44 @@
 }
 
 .emailInput {
+  display: block;
   width: 100%;
-  min-height: 58px;
-  padding: 0 21px;
-  border: 1px solid $color-light-purple;
+  padding: 8px 0;
+  text-indent: 2%;
+  padding: 10px;
   border-radius: 0;
-  appearance: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 18px;
+  outline: none;
+  margin: 0;
+  background-color: transparent;
+  font-family: canada-type-gibson, sans-serif;
   font-weight: 200;
-  line-height: 1;
-
-  &::placeholder {
-    color: currentColor;
-    opacity: 0.42;
-  }
-
-  &:focus {
-    outline: 2px solid $color-light-purple;
-    outline-offset: 2px;
+  font-size: 1rem;
+  border: 1px solid $color-light-purple;
+  font-size: 13px;
+  @media (min-width: $breakpoint-xl) {
+    font-size: 16px;
   }
 }
 
 .submitButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 149px;
-  min-height: 57px;
-  padding: 0 29px;
-  border: 0;
-  border-radius: 999px;
-  background: $color-light-purple;
-  color: $color-prime;
+  border: 1px solid $color-light-purple;
+  padding: 7px 25px;
+  height: 100%;
+  border-radius: 50px;
   cursor: pointer;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1;
+  background-color: $color-light-purple;
+  color: $color-prime;
   text-transform: uppercase;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
-
-  &:hover,
-  &:focus-visible {
-    background: $color-white;
-    color: $color-prime;
+  font-family: canada-type-gibson, sans-serif;
+  font-weight: 300;
+  font-size: 13px;
+  line-height: 100%;
+  width: fit-content;
+  @media (min-width: $breakpoint-md) {
+    padding: 7px 30px;
   }
-
-  &:focus-visible {
-    outline: 2px solid $color-white;
-    outline-offset: 3px;
+  @media (min-width: $breakpoint-xl) {
+    font-size: 16px;
   }
 }
 
@@ -189,7 +164,7 @@
   margin: 0;
   border: 0;
   border-radius: 0;
-  accent-color: $color-light-purple;
+  accent-color: $color-light;
 }
 
 .consentText {
@@ -209,7 +184,7 @@
 }
 
 .bottom {
-  padding-top: 55px;
+  padding: 45px 0;
 }
 
 .bottomList {
@@ -241,11 +216,14 @@
 }
 
 .bottomList a {
-  font-size: 18px;
+  font-size: 1rem;
   font-weight: 200;
   line-height: 1.2;
-
+  margin-bottom: 0;
   @media (min-width: $breakpoint-md) {
-    font-size: 22px;
+    font-size: 20px;
+  }
+  @media (min-width: $breakpoint-lg) {
+    font-size: 1.3rem;
   }
 }
