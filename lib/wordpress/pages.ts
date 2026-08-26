@@ -107,9 +107,14 @@ export type WorkshopData = {
   title: string | null;
   uri: string | null;
   date: string | null;
+  content: string | null;
+  featuredImage: AcfImage;
   workshop: {
     date: string | null;
     aboutEvent: string | null;
+    location: string | null;
+    time: string | null;
+    featuredImage: AcfImage;
     workshopImage: AcfImage | null;
   } | null;
 };
@@ -173,6 +178,10 @@ export type BlogBlockData = {
   headline: string | null;
   text: string | null;
   type: string[] | null;
+};
+
+export type EventsListBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksEventsListLayout";
 };
 
 export type BlogPostData = {
@@ -256,6 +265,7 @@ export type LayoutBlock =
   | TeamBlockData
   | AlumniBlockData
   | BlogBlockData
+  | EventsListBlockData
   | TimelineBlockData
   | AccordionBlockData
   | FormBlockData

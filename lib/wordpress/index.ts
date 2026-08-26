@@ -5,7 +5,14 @@ export {
   getPrimaryNavigation,
   type NavigationItem,
 } from "./navigation";
-export { getBlogPosts, getLatestBlogPosts, type BlogSortOrder } from "./posts";
+export {
+  getBlogPosts,
+  getEvents,
+  getLatestBlogPosts,
+  type BlogSortOrder,
+  type EventsData,
+  type EventSortOrder,
+} from "./posts";
 export {
   formatSlugAsUri,
   getLayoutBlocks,
@@ -18,6 +25,7 @@ export {
   type BlogPostData,
   type BlogPostsData,
   type BlogPostsPageInfo,
+  type EventsListBlockData,
   type AccordionBlockData,
   type AccordionCardData,
   type AccordionItemData,
@@ -49,4 +57,5 @@ export {
   GET_PAGE_BY_URI,
   GET_PAGES,
   GET_PRIMARY_NAVIGATION,
+  GET_WORKSHOP_EVENTS,
 } from "./queries";

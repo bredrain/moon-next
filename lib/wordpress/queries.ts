@@ -331,6 +331,12 @@ const BLOG_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const EVENTS_LIST_BLOCK_FIELDS = /* GraphQL */ `
+  fragment EventsListBlockFields on LayoutBlocksLayoutBlocksEventsListLayout {
+    __typename
+  }
+`;
+
 const BLOG_POST_FIELDS = /* GraphQL */ `
   fragment BlogPostFields on Post {
     databaseId
@@ -357,10 +363,36 @@ const WORKSHOP_FIELDS = /* GraphQL */ `
   fragment WorkshopFields on WorkshopItem {
     databaseId
     title
+    date
+    content
     uri
+    featuredImage {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
     workshop {
       date
       aboutEvent
+      location
+      time
+      featuredImage {
+        node {
+          sourceUrl
+          altText
+          title
+          mediaDetails {
+            width
+            height
+          }
+        }
+      }
       workshopImage {
         node {
           sourceUrl
@@ -449,6 +481,7 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${TEAM_IMAGE_FIELDS}
   ${ALUMNI_BLOCK_FIELDS}
   ${BLOG_BLOCK_FIELDS}
+  ${EVENTS_LIST_BLOCK_FIELDS}
   ${TIMELINE_BLOCK_FIELDS}
   ${ACCORDION_BLOCK_FIELDS}
   ${FORM_BLOCK_FIELDS}
@@ -477,6 +510,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             ...TeamBlockFields
             ...AlumniBlockFields
             ...BlogBlockFields
+            ...EventsListBlockFields
             ...TimelineBlockFields
             ...AccordionBlockFields
             ...FormBlockFields
@@ -561,6 +595,22 @@ export const GET_LATEST_BLOG_POSTS = /* GraphQL */ `
     posts(first: $first, where: { orderby: [{ field: DATE, order: DESC }] }) {
       nodes {
         ...BlogPostFields
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+    }
+  }
+`;
+
+export const GET_WORKSHOP_EVENTS = /* GraphQL */ `
+  ${WORKSHOP_FIELDS}
+
+  query GetWorkshopEvents($first: Int!, $after: String) {
+    workshop(first: $first, after: $after) {
+      nodes {
+        ...WorkshopFields
       }
       pageInfo {
         endCursor
