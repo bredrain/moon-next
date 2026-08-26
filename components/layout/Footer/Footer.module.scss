@@ -1,0 +1,251 @@
+@use "../../../styles" as *;
+@use "../../../styles/breakpoints" as *;
+
+.footer {
+  width: 100%;
+  color: $color-white;
+  a {
+    text-decoration: none;
+  }
+}
+
+.darkmode {
+  background: $color-prime;
+  a {
+    color: $color-light;
+  }
+}
+
+.lightmode {
+  background: $color-light;
+  a {
+    color: $color-prime;
+  }
+}
+
+.inner {
+  @include container;
+  padding-top: 44px;
+  padding-bottom: 44px;
+
+  @media (min-width: $breakpoint-lg) {
+    padding-top: 64px;
+    padding-bottom: 62px;
+  }
+}
+
+.top {
+  display: grid;
+  gap: 42px;
+  padding: 26px 0;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(420px, 0.78fr);
+    gap: clamp(56px, 9vw, 148px);
+    min-height: 296px;
+  }
+  @media (min-width: $breakpoint-xl) {
+    padding: 50px 40px;
+  }
+}
+
+.topNavigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(38px, 8vw, 128px);
+  max-width: 610px;
+}
+
+.topList,
+.bottomList {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.topList {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  margin-bottom: 19px;
+
+  @media (min-width: $breakpoint-sm) {
+    grid-template-columns: none;
+    gap: 19px;
+  }
+
+  li {
+    list-style: none;
+    margin-bottom: 0;
+  }
+}
+
+.newsletter {
+  align-self: start;
+}
+
+.signupRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+
+  @media (min-width: $breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 24px;
+    align-items: center;
+  }
+
+  @media (min-width: $breakpoint-xxl) {
+    grid-template-columns: minmax(0, 1fr) 149px;
+  }
+}
+
+.emailLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.emailInput {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 21px;
+  border: 1px solid $color-light-purple;
+  border-radius: 0;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 200;
+  line-height: 1;
+
+  &::placeholder {
+    color: currentColor;
+    opacity: 0.42;
+  }
+
+  &:focus {
+    outline: 2px solid $color-light-purple;
+    outline-offset: 2px;
+  }
+}
+
+.submitButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 149px;
+  min-height: 57px;
+  padding: 0 29px;
+  border: 0;
+  border-radius: 999px;
+  background: $color-light-purple;
+  color: $color-prime;
+  cursor: pointer;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+
+  &:hover,
+  &:focus-visible {
+    background: $color-white;
+    color: $color-prime;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-white;
+    outline-offset: 3px;
+  }
+}
+
+.consent {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 22px;
+  margin-bottom: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.consentInput {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  accent-color: $color-light-purple;
+}
+
+.consentText {
+  color: inherit;
+  font-size: 16px;
+  font-weight: 200;
+  line-height: 1.25;
+
+  @media (min-width: $breakpoint-md) {
+    font-size: 18px;
+  }
+}
+
+.honeypot {
+  position: absolute;
+  left: -5000px;
+}
+
+.bottom {
+  padding-top: 55px;
+}
+
+.bottomList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 0;
+  justify-content: flex-start;
+
+  @media (min-width: $breakpoint-md) {
+    justify-content: flex-end;
+  }
+}
+
+.bottomList li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bottomList li + li::before {
+  width: 1px;
+  height: 30px;
+  margin-inline: 16px;
+  background: currentColor;
+  content: "";
+
+  @media (min-width: $breakpoint-lg) {
+    margin-inline: 18px;
+  }
+}
+
+.bottomList a {
+  font-size: 18px;
+  font-weight: 200;
+  line-height: 1.2;
+
+  @media (min-width: $breakpoint-md) {
+    font-size: 22px;
+  }
+}

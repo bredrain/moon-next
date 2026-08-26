@@ -1,5 +1,10 @@
 export { wordpressGraphQL } from "./graphql";
-export { getPrimaryNavigation, type NavigationItem } from "./navigation";
+export {
+  getFooterBottomNavigation,
+  getNavigationByMenuSlug,
+  getPrimaryNavigation,
+  type NavigationItem,
+} from "./navigation";
 export { getBlogPosts, getLatestBlogPosts, type BlogSortOrder } from "./posts";
 export {
   formatSlugAsUri,
@@ -39,6 +44,7 @@ export {
   GET_BLOG_POSTS,
   GET_FRONT_PAGE_SETTINGS,
   GET_LATEST_BLOG_POSTS,
+  GET_NAVIGATION_BY_MENU_SLUG,
   GET_PAGE_BY_DATABASE_ID,
   GET_PAGE_BY_URI,
   GET_PAGES,

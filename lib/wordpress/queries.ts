@@ -591,3 +591,25 @@ export const GET_PRIMARY_NAVIGATION = /* GraphQL */ `
     }
   }
 `;
+
+export const GET_NAVIGATION_BY_MENU_SLUG = /* GraphQL */ `
+  query GetNavigationByMenuSlug($slug: String!) {
+    menus(where: { slug: $slug }) {
+      nodes {
+        menuItems(first: 50) {
+          nodes {
+            id
+            databaseId
+            parentDatabaseId
+            order
+            label
+            path
+            uri
+            url
+            target
+          }
+        }
+      }
+    }
+  }
+`;

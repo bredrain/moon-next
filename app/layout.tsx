@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { Footer } from "@/components/layout/Footer/Footer";
 import { Header } from "@/components/layout/Header/Header";
-import { getPrimaryNavigation } from "@/lib/wordpress";
+import {
+  getFooterBottomNavigation,
+  getPrimaryNavigation,
+} from "@/lib/wordpress";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import "./globals.scss";
@@ -15,7 +19,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const navigation = await getPrimaryNavigation();
+  const [navigation, footerBottomNavigation] = await Promise.all([
+    getPrimaryNavigation(),
+    getFooterBottomNavigation(),
+  ]);
 
   return (
     <html lang="en">
@@ -25,6 +32,7 @@ export default async function RootLayout({
       <body>
         <Header navigation={navigation} />
         {children}
+        <Footer bottomNavigation={footerBottomNavigation} />
       </body>
     </html>
   );

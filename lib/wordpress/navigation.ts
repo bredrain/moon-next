@@ -1,5 +1,5 @@
 import { wordpressGraphQL } from "./graphql";
-import { GET_PRIMARY_NAVIGATION } from "./queries";
+import { GET_NAVIGATION_BY_MENU_SLUG, GET_PRIMARY_NAVIGATION } from "./queries";
 
 export type NavigationItem = {
   id: string;
@@ -32,6 +32,8 @@ type PrimaryNavigationResponse = {
   } | null;
 };
 
+type NavigationByMenuSlugResponse = PrimaryNavigationResponse;
+
 function normalizeWordpressHref(item: WordpressMenuItem): string | null {
   if (item.path) {
     return item.path;
@@ -62,7 +64,26 @@ export async function getPrimaryNavigation(): Promise<NavigationItem[]> {
   const data = await wordpressGraphQL<PrimaryNavigationResponse>(
     GET_PRIMARY_NAVIGATION,
   );
-  const menuItems = data.menus?.nodes[0]?.menuItems?.nodes ?? [];
+
+  return buildNavigationTree(data.menus?.nodes[0]?.menuItems?.nodes ?? []);
+}
+
+export async function getNavigationByMenuSlug(
+  slug: string,
+): Promise<NavigationItem[]> {
+  const data = await wordpressGraphQL<NavigationByMenuSlugResponse>(
+    GET_NAVIGATION_BY_MENU_SLUG,
+    { slug },
+  );
+
+  return buildNavigationTree(data.menus?.nodes[0]?.menuItems?.nodes ?? []);
+}
+
+export async function getFooterBottomNavigation(): Promise<NavigationItem[]> {
+  return getNavigationByMenuSlug("footer-navigation-bottom");
+}
+
+function buildNavigationTree(menuItems: WordpressMenuItem[]): NavigationItem[] {
   const sortedItems = [...menuItems].sort(
     (a, b) => (a.order ?? 0) - (b.order ?? 0),
   );
