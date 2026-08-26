@@ -48,7 +48,6 @@
   padding-bottom: 0.25rem !important;
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: 1fr 1fr;
-    padding: 45px;
   }
   @media (min-width: $breakpoint-xl) {
     gap: 95px;
@@ -101,6 +100,7 @@
   font-weight: 400 !important;
   font-size: 1rem !important;
   line-height: 1.2 !important;
+  margin-bottom: 0;
   @media (min-width: $breakpoint-sm) {
     font-size: 20px;
   }
@@ -122,6 +122,9 @@
   padding: 12px;
   border: 0 !important;
   border: 1px solid #aaa !important;
+  &:focus {
+    outline: none;
+  }
 }
 
 .textarea {
@@ -160,6 +163,7 @@
   margin: auto;
   float: none;
   display: block;
+  cursor: pointer;
   @media (min-width: $breakpoint-lg) {
     margin: 0 0 0 auto;
   }
