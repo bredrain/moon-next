@@ -21,6 +21,8 @@ export {
   isBlockPageTemplate,
   type AlumniBlockData,
   type AlumniData,
+  type BoardBlockData,
+  type BoardImageData,
   type BlogBlockData,
   type BlogPostData,
   type BlogPostsData,

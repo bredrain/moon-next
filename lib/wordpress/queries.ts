@@ -268,6 +268,23 @@ const GALLERY_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const BOARD_BLOCK_FIELDS = /* GraphQL */ `
+  fragment BoardBlockFields on LayoutBlocksLayoutBlocksBoardLayout {
+    __typename
+    btn {
+      title
+      url
+      target
+    }
+    headline
+    images {
+      ...ImageItemFields
+    }
+    nobottomspacing
+    text
+  }
+`;
+
 const TEAM_BLOCK_FIELDS = /* GraphQL */ `
   fragment TeamBlockFields on LayoutBlocksLayoutBlocksTeamLayout {
     __typename
@@ -477,6 +494,7 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${INFO_LINK_FIELDS}
   ${INFO_BLOCK_FIELDS}
   ${GALLERY_BLOCK_FIELDS}
+  ${BOARD_BLOCK_FIELDS}
   ${TEAM_BLOCK_FIELDS}
   ${TEAM_IMAGE_FIELDS}
   ${ALUMNI_BLOCK_FIELDS}
@@ -507,6 +525,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             ...LayoutBlockFields
             ...InfoBlockFields
             ...GalleryBlockFields
+            ...BoardBlockFields
             ...TeamBlockFields
             ...AlumniBlockFields
             ...BlogBlockFields
