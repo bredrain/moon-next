@@ -7,8 +7,13 @@ export {
 } from "./navigation";
 export {
   getBlogPosts,
+  getArtists,
   getEvents,
   getLatestBlogPosts,
+  type ArtistData,
+  type ArtistsData,
+  type ArtistsPageInfo,
+  type ArtistSortOrder,
   type BlogSortOrder,
   type EventsData,
   type EventSortOrder,
@@ -21,6 +26,7 @@ export {
   isBlockPageTemplate,
   type AlumniBlockData,
   type AlumniData,
+  type ArtistsListBlockData,
   type BoardBlockData,
   type BoardImageData,
   type BlogBlockData,

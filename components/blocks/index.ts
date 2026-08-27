@@ -1,5 +1,6 @@
 export { AlumniBlock } from "./AlumniBlock";
 export { AccordionBlock } from "./AccordionBlock";
+export { ArtistsListBlock } from "./ArtistsListBlock";
 export { BlogBlock } from "./BlogBlock";
 export { BoardBlock } from "./BoardBlock";
 export { BlockRenderer } from "./BlockRenderer";

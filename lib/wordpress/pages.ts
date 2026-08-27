@@ -199,6 +199,11 @@ export type EventsListBlockData = {
   __typename: "LayoutBlocksLayoutBlocksEventsListLayout";
 };
 
+export type ArtistsListBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksArtistsListLayout";
+  nobottomspacing: string[] | null;
+};
+
 export type BlogPostData = {
   databaseId: number;
   title: string | null;
@@ -282,6 +287,7 @@ export type LayoutBlock =
   | AlumniBlockData
   | BlogBlockData
   | EventsListBlockData
+  | ArtistsListBlockData
   | TimelineBlockData
   | AccordionBlockData
   | FormBlockData

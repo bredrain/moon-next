@@ -7,10 +7,136 @@ import {
 import type { BlogPostsData, WorkshopData } from "./pages";
 
 export type BlogSortOrder = "ASC" | "DESC";
+export type ArtistSortOrder = "ASC" | "DESC";
+
+export type ArtistData = {
+  id: string;
+  title: string;
+  uri: string;
+  excerpt: string;
+  image: {
+    sourceUrl: string;
+    altText: string;
+    title: string;
+  } | null;
+};
+
+export type ArtistsPageInfo = {
+  currentPage: number;
+  hasNextPage: boolean;
+  totalPages: number;
+};
+
+export type ArtistsData = {
+  nodes: ArtistData[];
+  pageInfo: ArtistsPageInfo;
+};
 
 type BlogPostsResponse = {
   posts: BlogPostsData;
 };
+
+const WORDPRESS_ORIGIN = "https://iota.lizaland.de";
+const ARTIST_PAGE_SIZE = 10;
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&#(\d+);/g, (_match, codePoint: string) =>
+      String.fromCodePoint(Number(codePoint)),
+    )
+    .replace(/&#x([0-9a-f]+);/gi, (_match, codePoint: string) =>
+      String.fromCodePoint(Number.parseInt(codePoint, 16)),
+    )
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#8211;/g, "-")
+    .replace(/&#8220;/g, '"')
+    .replace(/&#8221;/g, '"')
+    .replace(/&nbsp;/g, " ");
+}
+
+function stripTags(value: string): string {
+  return decodeHtmlEntities(value.replace(/<[^>]*>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeWordpressUrl(url: string): string {
+  try {
+    const parsedUrl = new URL(url);
+
+    if (parsedUrl.hostname === "iota.lizaland.de") {
+      return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+    }
+  } catch {
+    return url;
+  }
+
+  return url;
+}
+
+function getAttribute(markup: string, attribute: string): string | null {
+  const match = markup.match(new RegExp(`${attribute}=["']([^"']*)["']`, "i"));
+
+  return match ? decodeHtmlEntities(match[1]) : null;
+}
+
+function parseArtistCards(markup: string): ArtistData[] {
+  const cards = markup.match(
+    /<div class="artist-block">[\s\S]*?<\/a>\s*<\/div>/g,
+  );
+
+  if (!cards) {
+    return [];
+  }
+
+  return cards.flatMap((card) => {
+    const title = stripTags(card.match(/<h5>([\s\S]*?)<\/h5>/i)?.[1] ?? "");
+    const excerpt = stripTags(
+      card.match(/<div class="text">([\s\S]*?)<\/div>/i)?.[1] ?? "",
+    );
+    const href = getAttribute(card.match(/<a\s+[^>]*>/i)?.[0] ?? "", "href");
+    const imageTag = card.match(/<img\s+[^>]*>/i)?.[0] ?? "";
+    const sourceUrl = getAttribute(imageTag, "src");
+
+    if (!title || !href) {
+      return [];
+    }
+
+    return [
+      {
+        id: normalizeWordpressUrl(href),
+        title,
+        uri: normalizeWordpressUrl(href),
+        excerpt,
+        image: sourceUrl
+          ? {
+              sourceUrl,
+              altText: getAttribute(imageTag, "alt") ?? title,
+              title: getAttribute(imageTag, "title") ?? title,
+            }
+          : null,
+      },
+    ];
+  });
+}
+
+function parseArtistPageInfo(
+  markup: string,
+  currentPage: number,
+): ArtistsPageInfo {
+  const pages = Array.from(markup.matchAll(/data-page="(\d+)"/g), (match) =>
+    Number(match[1]),
+  ).filter((page) => Number.isFinite(page));
+  const totalPages = Math.max(currentPage, ...pages, 1);
+
+  return {
+    currentPage,
+    hasNextPage: currentPage < totalPages,
+    totalPages,
+  };
+}
 
 export async function getBlogPosts({
   after,
@@ -57,6 +183,55 @@ export async function getLatestBlogPosts(
   );
 
   return data.posts;
+}
+
+export async function getArtists({
+  first,
+  letter,
+  order,
+  page,
+  search,
+}: {
+  first: number;
+  letter?: string | null;
+  order: ArtistSortOrder;
+  page: number;
+  search?: string | null;
+}): Promise<ArtistsData> {
+  const currentPage = Math.max(1, Math.floor(page));
+  const pageSize = Math.min(Math.max(1, first), ARTIST_PAGE_SIZE);
+  const formData = new URLSearchParams({
+    action: "filter_artists",
+    paged: String(currentPage),
+    sort: order === "ASC" ? "oldest" : "latest",
+  });
+
+  if (letter?.trim()) {
+    formData.set("letter", letter.trim().slice(0, 1).toUpperCase());
+  }
+
+  if (search?.trim()) {
+    formData.set("search", search.trim());
+  }
+
+  const response = await fetch(`${WORDPRESS_ORIGIN}/wp-admin/admin-ajax.php`, {
+    method: "POST",
+    body: formData,
+    next: {
+      revalidate: 60,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Artist request failed with status ${response.status}`);
+  }
+
+  const markup = await response.text();
+
+  return {
+    nodes: parseArtistCards(markup).slice(0, pageSize),
+    pageInfo: parseArtistPageInfo(markup, currentPage),
+  };
 }
 
 export type EventSortOrder = "ASC" | "DESC";

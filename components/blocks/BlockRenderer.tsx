@@ -1,6 +1,7 @@
 import type {
   AlumniBlockData,
   AccordionBlockData,
+  ArtistsListBlockData,
   BoardBlockData,
   BlogBlockData,
   EventsListBlockData,
@@ -16,6 +17,7 @@ import type {
 } from "@/lib/wordpress";
 import { AlumniBlock } from "./AlumniBlock";
 import { AccordionBlock } from "./AccordionBlock";
+import { ArtistsListBlock } from "./ArtistsListBlock";
 import { BoardBlock } from "./BoardBlock";
 import { BlogBlock } from "./BlogBlock";
 import { EventsListBlock } from "./EventsListBlock";
@@ -96,6 +98,10 @@ function isBlogBlock(block: LayoutBlock): block is BlogBlockData {
 
 function isEventsListBlock(block: LayoutBlock): block is EventsListBlockData {
   return block.__typename === "LayoutBlocksLayoutBlocksEventsListLayout";
+}
+
+function isArtistsListBlock(block: LayoutBlock): block is ArtistsListBlockData {
+  return block.__typename === "LayoutBlocksLayoutBlocksArtistsListLayout";
 }
 
 function isAccordionBlock(block: LayoutBlock): block is AccordionBlockData {
@@ -180,6 +186,15 @@ export function BlockRenderer({ blocks, workshops }: BlockRendererProps) {
         if (isEventsListBlock(block)) {
           return (
             <EventsListBlock
+              block={block}
+              key={`${block.__typename}-${index}`}
+            />
+          );
+        }
+
+        if (isArtistsListBlock(block)) {
+          return (
+            <ArtistsListBlock
               block={block}
               key={`${block.__typename}-${index}`}
             />

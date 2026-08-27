@@ -354,6 +354,13 @@ const EVENTS_LIST_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const ARTISTS_LIST_BLOCK_FIELDS = /* GraphQL */ `
+  fragment ArtistsListBlockFields on LayoutBlocksLayoutBlocksArtistsListLayout {
+    __typename
+    nobottomspacing
+  }
+`;
+
 const BLOG_POST_FIELDS = /* GraphQL */ `
   fragment BlogPostFields on Post {
     databaseId
@@ -500,6 +507,7 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${ALUMNI_BLOCK_FIELDS}
   ${BLOG_BLOCK_FIELDS}
   ${EVENTS_LIST_BLOCK_FIELDS}
+  ${ARTISTS_LIST_BLOCK_FIELDS}
   ${TIMELINE_BLOCK_FIELDS}
   ${ACCORDION_BLOCK_FIELDS}
   ${FORM_BLOCK_FIELDS}
@@ -530,6 +538,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             ...AlumniBlockFields
             ...BlogBlockFields
             ...EventsListBlockFields
+            ...ArtistsListBlockFields
             ...TimelineBlockFields
             ...AccordionBlockFields
             ...FormBlockFields
