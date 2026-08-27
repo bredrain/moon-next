@@ -158,6 +158,13 @@ export type GalleryBlockData = {
   type: string[] | null;
 };
 
+export type ImageBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksImageLayout";
+  image: AcfImage;
+  mode: string[] | null;
+  nobottomspacing: string[] | null;
+};
+
 export type TeamBlockData = {
   __typename: "LayoutBlocksLayoutBlocksTeamLayout";
   btn: AcfLink | null;
@@ -282,6 +289,7 @@ export type LayoutBlock =
   | LayoutBlockData
   | InfoBlockData
   | GalleryBlockData
+  | ImageBlockData
   | BoardBlockData
   | TeamBlockData
   | AlumniBlockData

@@ -8,6 +8,7 @@ export { EventsListBlock } from "./EventsListBlock";
 export { FormBlock } from "./FormBlock";
 export { GalleryBlock } from "./GalleryBlock";
 export { HeroBlock } from "./HeroBlock";
+export { ImageBlock } from "./ImageBlock";
 export { InfoBlock } from "./InfoBlock";
 export { LayoutBlock } from "./LayoutBlock";
 export { TeamBlock } from "./TeamBlock";

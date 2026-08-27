@@ -1,0 +1,46 @@
+@use "../../styles" as *;
+@use "../../styles/breakpoints" as *;
+
+.imageBlock {
+  padding-top: 40px;
+  padding-bottom: 10px;
+}
+
+.light {
+  background: $color-light;
+}
+
+.dark {
+  background: $color-prime;
+}
+
+.noBottomSpacing {
+  padding-bottom: 0;
+}
+
+.inner {
+  @include container;
+}
+
+.figure {
+  margin: 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #d8d8d8;
+}
+
+@media (min-width: $breakpoint-md) {
+  .imageBlock {
+    padding-top: 64px;
+  }
+}
+
+@media (min-width: $breakpoint-xl) {
+  .imageBlock {
+    padding-top: 85px;
+  }
+}

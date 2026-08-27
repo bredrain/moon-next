@@ -43,6 +43,7 @@ export {
   type FormBlockData,
   type GalleryBlockData,
   type GalleryImageData,
+  type ImageBlockData,
   type InfoBlockData,
   type InfoBlockIconData,
   type InfoBlockImageData,
