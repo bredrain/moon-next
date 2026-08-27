@@ -5,6 +5,7 @@ import type {
   BoardBlockData,
   BlogBlockData,
   EventsListBlockData,
+  FeaturedProjectsBlockData,
   FormBlockData,
   GalleryBlockData,
   HeroBlockData,
@@ -22,6 +23,7 @@ import { ArtistsListBlock } from "./ArtistsListBlock";
 import { BoardBlock } from "./BoardBlock";
 import { BlogBlock } from "./BlogBlock";
 import { EventsListBlock } from "./EventsListBlock";
+import { FeaturedProjectsBlock } from "./FeaturedProjectsBlock";
 import { GalleryBlock } from "./GalleryBlock";
 import { FormBlock } from "./FormBlock";
 import { HeroBlock } from "./HeroBlock";
@@ -47,6 +49,15 @@ function isLayoutBlock(block: LayoutBlock): block is LayoutBlockData {
   return (
     block.__typename === "LayoutBlocksLayoutBlocksLayoutLayout" &&
     "text" in block
+  );
+}
+
+function isFeaturedProjectsBlock(
+  block: LayoutBlock,
+): block is FeaturedProjectsBlockData {
+  return (
+    block.__typename === "LayoutBlocksLayoutBlocksFeaturedProjectsLayout" &&
+    "items" in block
   );
 }
 
@@ -140,6 +151,15 @@ export function BlockRenderer({ blocks, workshops }: BlockRendererProps) {
         if (isLayoutBlock(block)) {
           return (
             <LayoutBlockComponent
+              block={block}
+              key={`${block.__typename}-${index}`}
+            />
+          );
+        }
+
+        if (isFeaturedProjectsBlock(block)) {
+          return (
+            <FeaturedProjectsBlock
               block={block}
               key={`${block.__typename}-${index}`}
             />

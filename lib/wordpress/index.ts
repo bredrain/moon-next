@@ -40,6 +40,8 @@ export {
   type AcfImage,
   type AcfLink,
   type DownloadLinkData,
+  type FeaturedProjectItemData,
+  type FeaturedProjectsBlockData,
   type FormBlockData,
   type GalleryBlockData,
   type GalleryImageData,

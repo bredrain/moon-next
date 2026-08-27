@@ -78,6 +78,40 @@ const LAYOUT_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
+const FEATURED_PROJECTS_BLOCK_FIELDS = /* GraphQL */ `
+  fragment FeaturedProjectsBlockFields on LayoutBlocksLayoutBlocksFeaturedProjectsLayout {
+    __typename
+    headline
+    nobottomspacing
+    items {
+      headline
+      text
+      imageText
+      button {
+        title
+        url
+        target
+      }
+      image {
+        node {
+          sourceUrl
+          altText
+          title
+          mediaItemUrl
+          mediaType
+          mimeType
+          srcSet
+          sizes
+          mediaDetails {
+            width
+            height
+          }
+        }
+      }
+    }
+  }
+`;
+
 const IMAGE_ITEM_FIELDS = /* GraphQL */ `
   fragment ImageItemFields on LayoutBlocksLayoutBlocksImages {
     author
@@ -520,6 +554,7 @@ const FORM_BLOCK_FIELDS = /* GraphQL */ `
 const PAGE_FIELDS = /* GraphQL */ `
   ${HERO_BLOCK_FIELDS}
   ${LAYOUT_BLOCK_FIELDS}
+  ${FEATURED_PROJECTS_BLOCK_FIELDS}
   ${IMAGE_ITEM_FIELDS}
   ${INFO_ICON_FIELDS}
   ${INFO_LINK_FIELDS}
@@ -556,6 +591,7 @@ const PAGE_FIELDS = /* GraphQL */ `
             __typename
             ...HeroBlockFields
             ...LayoutBlockFields
+            ...FeaturedProjectsBlockFields
             ...InfoBlockFields
             ...GalleryBlockFields
             ...ImageBlockFields

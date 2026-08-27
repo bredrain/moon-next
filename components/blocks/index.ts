@@ -5,6 +5,7 @@ export { BlogBlock } from "./BlogBlock";
 export { BoardBlock } from "./BoardBlock";
 export { BlockRenderer } from "./BlockRenderer";
 export { EventsListBlock } from "./EventsListBlock";
+export { FeaturedProjectsBlock } from "./FeaturedProjectsBlock";
 export { FormBlock } from "./FormBlock";
 export { GalleryBlock } from "./GalleryBlock";
 export { HeroBlock } from "./HeroBlock";

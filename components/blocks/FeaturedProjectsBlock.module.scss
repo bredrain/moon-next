@@ -1,0 +1,160 @@
+@use "../../styles" as *;
+@use "../../styles/breakpoints" as *;
+
+.featuredProjects {
+  padding: 30px 0 64px;
+  background: $color-light;
+  color: $color-prime;
+
+  @media (min-width: $breakpoint-lg) {
+    padding-top: 28px;
+    padding-bottom: 54px;
+  }
+}
+
+.noBottomSpacing {
+  padding-bottom: 0;
+}
+
+.inner {
+  @include container;
+
+  padding-inline: 33px;
+
+  @media (min-width: $breakpoint-sm) {
+    padding-inline: $container-padding-inline;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    padding-inline: 32px;
+  }
+}
+
+.headline {
+  margin: 0 0 34px;
+  color: inherit;
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 1.15;
+
+  @media (min-width: $breakpoint-lg) {
+    margin-bottom: 68px;
+  }
+}
+
+.items {
+  display: grid;
+  gap: 42px;
+
+  @media (min-width: $breakpoint-lg) {
+    gap: 72px;
+  }
+}
+
+.item {
+  display: grid;
+  gap: 36px;
+
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+  }
+
+  @media (min-width: $breakpoint-xl) {
+    gap: 42px;
+  }
+}
+
+.copy {
+  display: grid;
+  gap: 25px;
+
+  @media (max-width: ($breakpoint-lg - 1px)) {
+    &::after {
+      display: block;
+      width: 100%;
+      height: 2px;
+      margin-top: 16px;
+      background: rgba($color-prime, 0.42);
+      content: "";
+    }
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    min-height: 242px;
+    align-content: start;
+    border-right: 2px solid rgba($color-prime, 0.34);
+    padding-right: 28px;
+  }
+}
+
+.itemHeadline {
+  margin: 0;
+  color: inherit;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.12;
+
+  @media (min-width: $breakpoint-lg) {
+    font-size: 30px;
+  }
+}
+
+.text {
+  color: inherit;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.18;
+
+  p {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit !important;
+  }
+
+  a {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit !important;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.button.button {
+  width: max-content;
+  min-width: 0;
+  min-height: 25px;
+  margin-top: 12px;
+  margin-bottom: 0;
+  padding: 6px 16px 5px;
+  color: $color-white;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: normal;
+}
+
+.figure {
+  margin: 0;
+}
+
+.image {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  height: auto;
+  background: #d8d8d8;
+  object-fit: cover;
+}
+
+.caption {
+  margin-top: 10px;
+  color: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}

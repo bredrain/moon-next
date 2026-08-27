@@ -66,6 +66,21 @@ export type LayoutBlockData = {
   sectionClass: string[] | null;
 };
 
+export type FeaturedProjectItemData = {
+  headline: string | null;
+  text: string | null;
+  button: AcfLink | null;
+  image: AcfImage;
+  imageText: string | null;
+};
+
+export type FeaturedProjectsBlockData = {
+  __typename: "LayoutBlocksLayoutBlocksFeaturedProjectsLayout";
+  headline: string | null;
+  items: FeaturedProjectItemData[] | null;
+  nobottomspacing: string[] | null;
+};
+
 export type GalleryImageData = {
   author: string | null;
   bild: AcfImage;
@@ -287,6 +302,7 @@ export type UnknownLayoutBlock = {
 export type LayoutBlock =
   | HeroBlockData
   | LayoutBlockData
+  | FeaturedProjectsBlockData
   | InfoBlockData
   | GalleryBlockData
   | ImageBlockData
