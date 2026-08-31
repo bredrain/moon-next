@@ -24,6 +24,7 @@ export type ArtistData = {
 export type ArtistsPageInfo = {
   currentPage: number;
   hasNextPage: boolean;
+  hasPreviousPage: boolean;
   totalPages: number;
 };
 
@@ -133,6 +134,7 @@ function parseArtistPageInfo(
 
   return {
     currentPage,
+    hasPreviousPage: currentPage > 1,
     hasNextPage: currentPage < totalPages,
     totalPages,
   };

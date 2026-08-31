@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { ArtistData, ArtistsData, ArtistSortOrder } from "@/lib/wordpress";
 import styles from "./ArtistsListBlock.module.scss";
+import { Button } from "@/components/ui/Button/Button";
 
 type ArtistsListProps = {
   initialArtists: ArtistsData;
@@ -54,7 +55,7 @@ async function fetchArtists({
 
 function ArtistCard({ artist }: { artist: ArtistData }) {
   return (
-    <Link className={styles.card} href={artist.uri}>
+    <div className={styles.card}>
       <span className={styles.imageFrame}>
         {artist.image?.sourceUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -67,18 +68,22 @@ function ArtistCard({ artist }: { artist: ArtistData }) {
         ) : null}
       </span>
 
-      <span className={styles.name}>
-        <span>{artist.title}</span>
-      </span>
+      <div className={styles.name}>
+        <h5>{artist.title}</h5>
+      </div>
 
-      <span className={styles.excerpt}>{artist.excerpt}</span>
+      <div className={styles.excerpt}>
+        <div className={styles.text}>{artist.excerpt}</div>
+      </div>
 
-      <span className={styles.arrowPanel}>
-        <span aria-hidden="true" className={styles.arrow}>
-          &rarr;
-        </span>
-      </span>
-    </Link>
+      <Link
+        className={styles.arrow}
+        href={artist.uri}
+        aria-label={`View ${artist.title}`}
+      >
+        <span className={styles.arrowPanel}></span>
+      </Link>
+    </div>
   );
 }
 
@@ -215,18 +220,14 @@ export function ArtistsList({ initialArtists, pageSize }: ArtistsListProps) {
     <>
       <div className={styles.controlsBand}>
         <div className={styles.controls}>
-          <label className={styles.searchLabel}>
-            <span className={styles.visuallyHidden}>Search artists</span>
-            <input
-              className={styles.search}
-              onChange={(event) => setSearchInput(event.target.value)}
-              type="search"
-              value={searchInput}
-            />
-          </label>
+          <input
+            className={styles.search}
+            onChange={(event) => setSearchInput(event.target.value)}
+            type="search"
+            value={searchInput}
+          />
 
-          <label className={styles.sortLabel}>
-            <span className={styles.visuallyHidden}>Sort artists</span>
+          <div className={styles.sortLabel}>
             <select
               className={styles.sort}
               onChange={(event) =>
@@ -237,7 +238,7 @@ export function ArtistsList({ initialArtists, pageSize }: ArtistsListProps) {
               <option value="DESC">Latest</option>
               <option value="ASC">Oldest</option>
             </select>
-          </label>
+          </div>
         </div>
       </div>
 
@@ -260,14 +261,13 @@ export function ArtistsList({ initialArtists, pageSize }: ArtistsListProps) {
             ))}
           </div>
 
-          <button
+          <Button
+            label="Clear"
+            variant="secondary"
             className={styles.clearButton}
             disabled={!letter}
             onClick={() => handleLetterChange("")}
-            type="button"
-          >
-            Clear
-          </button>
+          />
         </div>
 
         {error ? <p className={styles.status}>{error}</p> : null}
@@ -287,6 +287,17 @@ export function ArtistsList({ initialArtists, pageSize }: ArtistsListProps) {
 
         {pageNumbers.length > 1 ? (
           <nav className={styles.pagination} aria-label="Artist pagination">
+            {currentArtists?.pageInfo.hasPreviousPage ? (
+              <button
+                className={styles.pageButton}
+                disabled={isLoading}
+                onClick={() => handlePageChange(currentPage - 1)}
+                type="button"
+                aria-label="Previous page"
+              >
+                &lt;
+              </button>
+            ) : null}
             {pageNumbers.map((pageNumber) => (
               <button
                 aria-current={pageNumber === currentPage ? "page" : undefined}

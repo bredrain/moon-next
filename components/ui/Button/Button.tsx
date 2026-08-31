@@ -2,9 +2,13 @@ import type { AcfLink } from "@/lib/wordpress";
 import styles from "./Button.module.scss";
 
 type ButtonProps = {
-  link: AcfLink;
+  link?: AcfLink;
+  label?: string;
   variant?: "primary" | "secondary";
   className?: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  type?: "button" | "submit" | "reset";
 };
 
 function normalizeWordpressUrl(url: string): string {
@@ -21,8 +25,32 @@ function normalizeWordpressUrl(url: string): string {
   return url;
 }
 
-export function Button({ link, variant = "primary", className }: ButtonProps) {
-  if (!link.url || !link.title) {
+export function Button({
+  link,
+  label,
+  variant = "primary",
+  className,
+  onClick,
+  disabled = false,
+  type = "button",
+}: ButtonProps) {
+  const classNames = `${styles.button} ${styles[variant]} ${className || ""}`;
+  const content = label || link?.title;
+
+  if (onClick) {
+    return (
+      <button
+        className={classNames}
+        disabled={disabled}
+        onClick={onClick}
+        type={type}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  if (!link?.url || !link.title) {
     return null;
   }
 
@@ -30,12 +58,12 @@ export function Button({ link, variant = "primary", className }: ButtonProps) {
 
   return (
     <a
-      className={`${styles.button} ${styles[variant]} ${className || ""}`}
+      className={classNames}
       href={normalizeWordpressUrl(link.url)}
       rel={target === "_blank" ? "noreferrer" : undefined}
       target={target}
     >
-      {link.title}
+      {content}
     </a>
   );
 }
