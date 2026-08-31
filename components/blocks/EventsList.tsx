@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { EventsData, EventSortOrder, WorkshopData } from "@/lib/wordpress";
 import styles from "./EventsListBlock.module.scss";
@@ -107,7 +107,7 @@ function EventCard({ event }: { event: WorkshopData }) {
   const formattedDate = formatDate(eventDate);
 
   return (
-    <a className={styles.card} href={eventUrl}>
+    <div className={styles.card}>
       <span className={styles.imageFrame}>
         {image?.sourceUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -121,36 +121,40 @@ function EventCard({ event }: { event: WorkshopData }) {
         ) : null}
       </span>
 
-      <span className={styles.dateColumn}>
+      <div className={styles.dateColumn}>
         {formattedDate ? (
-          <time className={styles.date} dateTime={eventDate || undefined}>
-            {formattedDate}
-          </time>
+          <h5 className={styles.date}>
+            <span>{formattedDate}</span>
+          </h5>
         ) : null}
-      </span>
+      </div>
 
-      <span className={styles.body}>
+      <div className={styles.body}>
         {event.title ? (
-          <span
+          <h5
             className={styles.title}
             dangerouslySetInnerHTML={{ __html: event.title }}
           />
         ) : null}
 
         {event.workshop?.aboutEvent ? (
-          <span
+          <div
             className={styles.excerpt}
-            dangerouslySetInnerHTML={{ __html: event.workshop.aboutEvent }}
+            dangerouslySetInnerHTML={{
+              __html: event.workshop.aboutEvent,
+            }}
           />
         ) : null}
-      </span>
+      </div>
 
-      <span className={styles.arrowPanel}>
-        <span aria-hidden="true" className={styles.arrow}>
-          &rarr;
-        </span>
-      </span>
-    </a>
+      <Link
+        className={styles.arrow}
+        href={eventUrl}
+        aria-label={`View ${event.title}`}
+      >
+        <span className={styles.arrowPanel} />
+      </Link>
+    </div>
   );
 }
 
@@ -303,18 +307,14 @@ export function EventsList({ initialEvents, pageSize }: EventsListProps) {
     <section className={styles.eventsList}>
       <div className={styles.controlsBand}>
         <div className={styles.controls}>
-          <label className={styles.searchLabel}>
-            <span className={styles.visuallyHidden}>Search events</span>
-            <input
-              className={styles.search}
-              onChange={(event) => setSearchInput(event.target.value)}
-              type="search"
-              value={searchInput}
-            />
-          </label>
+          <input
+            className={styles.search}
+            onChange={(event) => setSearchInput(event.target.value)}
+            type="search"
+            value={searchInput}
+          />
 
-          <label className={styles.sortLabel}>
-            <span className={styles.visuallyHidden}>Sort events</span>
+          <div className={styles.sortLabel}>
             <select
               className={styles.sort}
               onChange={(event) =>
@@ -325,7 +325,7 @@ export function EventsList({ initialEvents, pageSize }: EventsListProps) {
               <option value="DESC">Latest</option>
               <option value="ASC">Oldest</option>
             </select>
-          </label>
+          </div>
         </div>
       </div>
 
@@ -343,6 +343,17 @@ export function EventsList({ initialEvents, pageSize }: EventsListProps) {
 
         {pageNumbers.length > 1 ? (
           <nav className={styles.pagination} aria-label="Event pagination">
+            {currentEvents?.pageInfo.hasPreviousPage ? (
+              <button
+                className={styles.pageButton}
+                disabled={isLoading}
+                onClick={() => handlePageChange(currentPage - 1)}
+                type="button"
+                aria-label="Previous page"
+              >
+                &lt;
+              </button>
+            ) : null}
             {pageNumbers.map((pageNumber) => (
               <button
                 aria-current={pageNumber === currentPage ? "page" : undefined}

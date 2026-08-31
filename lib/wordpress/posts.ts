@@ -241,6 +241,7 @@ export type EventSortOrder = "ASC" | "DESC";
 export type EventsPageInfo = {
   currentPage: number;
   hasNextPage: boolean;
+  hasPreviousPage: boolean;
   totalPages: number;
 };
 
@@ -363,6 +364,7 @@ export async function getEvents({
     pageInfo: {
       currentPage: pageIndex + 1,
       hasNextPage: pageIndex + 1 < totalPages,
+      hasPreviousPage: pageIndex > 0,
       totalPages,
     },
   };

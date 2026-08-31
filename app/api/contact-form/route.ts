@@ -39,8 +39,6 @@ export async function POST(request: Request) {
 
     const data = await response.json();
 
-    console.log("CF7 RESPONSE:", data);
-
     return NextResponse.json(data, {
       status: response.status,
     });
