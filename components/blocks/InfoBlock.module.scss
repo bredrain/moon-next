@@ -289,34 +289,28 @@
 }
 
 .anbiPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  border-radius: 15px;
+  padding: 30px 20px;
   @media (min-width: $breakpoint-lg) {
-    gap: 46px;
+    padding: 38px 56px;
+  }
+  h2 {
+    margin-bottom: 30px;
   }
 }
 
 .anbiBody {
   display: grid;
   gap: 32px;
-
   @media (min-width: $breakpoint-lg) {
-    grid-template-columns: minmax(14rem, 0.55fr) minmax(0, 1fr);
-    gap: clamp(42px, 8vw, 110px);
+    grid-template-columns: 1fr 2fr;
     align-items: start;
   }
 }
 
 .anbiImage {
-  width: min(100%, 360px);
-  object-fit: contain;
-}
-
-.anbiText {
-  max-width: 56rem;
-
-  p,
-  li {
-    @media (min-width: $breakpoint-md) {
-      font-size: 1.25rem;
-    }
-  }
+  max-width: 300px;
 }
