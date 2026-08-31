@@ -335,11 +335,34 @@ const BOARD_BLOCK_FIELDS = /* GraphQL */ `
       target
     }
     headline
-    images {
-      ...ImageItemFields
+    imagesBoard {
+      ...BoardImageFields
     }
     nobottomspacing
     text
+  }
+`;
+
+const BOARD_IMAGE_FIELDS = /* GraphQL */ `
+  fragment BoardImageFields on LayoutBlocksLayoutBlocksImagesBoard {
+    author
+    text
+    bild {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaItemUrl
+        mediaType
+        mimeType
+        srcSet
+        sizes
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
   }
 `;
 
@@ -562,6 +585,7 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${GALLERY_BLOCK_FIELDS}
   ${IMAGE_BLOCK_FIELDS}
   ${BOARD_BLOCK_FIELDS}
+  ${BOARD_IMAGE_FIELDS}
   ${TEAM_BLOCK_FIELDS}
   ${TEAM_IMAGE_FIELDS}
   ${ALUMNI_BLOCK_FIELDS}

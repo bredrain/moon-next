@@ -78,7 +78,7 @@ function isImageBlock(block: LayoutBlock): block is ImageBlockData {
 function isBoardBlock(block: LayoutBlock): block is BoardBlockData {
   return (
     block.__typename === "LayoutBlocksLayoutBlocksBoardLayout" &&
-    "images" in block
+    "imagesBoard" in block
   );
 }
 

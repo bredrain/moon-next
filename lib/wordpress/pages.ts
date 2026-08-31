@@ -90,14 +90,14 @@ export type GalleryImageData = {
 export type BoardImageData = {
   author: string | null;
   bild: AcfImage;
-  desc: string | null;
+  text: string | null;
 };
 
 export type BoardBlockData = {
   __typename: "LayoutBlocksLayoutBlocksBoardLayout";
   btn: AcfLink | null;
   headline: string | null;
-  images: BoardImageData[] | null;
+  imagesBoard: BoardImageData[] | null;
   nobottomspacing: string[] | null;
   text: string | null;
 };

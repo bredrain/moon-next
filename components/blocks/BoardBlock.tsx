@@ -9,36 +9,33 @@ type BoardBlockProps = {
 function BoardMember({ member }: { member: BoardImageData }) {
   const image = member.bild?.node;
 
-  if (!member.author && !member.desc && !image?.sourceUrl) {
+  if (!member.author && !member.text && !image?.sourceUrl) {
     return null;
   }
 
   return (
     <article className={styles.member}>
       {image?.sourceUrl ? (
-        <figure className={styles.figure}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            alt={image.altText || member.author || image.title || ""}
-            className={styles.image}
-            height={image.mediaDetails?.height ?? undefined}
-            src={image.sourceUrl}
-            width={image.mediaDetails?.width ?? undefined}
-          />
-        </figure>
+        <img
+          alt={image.altText || member.author || image.title || ""}
+          className={styles.image}
+          height={image.mediaDetails?.height ?? undefined}
+          src={image.sourceUrl}
+          width={image.mediaDetails?.width ?? undefined}
+        />
       ) : null}
 
       {member.author ? (
-        <h3
+        <h5
           className={styles.name}
           dangerouslySetInnerHTML={{ __html: member.author }}
         />
       ) : null}
 
-      {member.desc ? (
+      {member.text ? (
         <div
-          className={styles.description}
-          dangerouslySetInnerHTML={{ __html: member.desc }}
+          className={styles.text}
+          dangerouslySetInnerHTML={{ __html: member.text }}
         />
       ) : null}
     </article>
@@ -47,8 +44,8 @@ function BoardMember({ member }: { member: BoardImageData }) {
 
 export function BoardBlock({ block }: BoardBlockProps) {
   const members =
-    block.images?.filter(
-      (member) => member.author || member.desc || member.bild?.node?.sourceUrl,
+    block.imagesBoard?.filter(
+      (member) => member.author || member.text || member.bild?.node?.sourceUrl,
     ) ?? [];
 
   const className = [
