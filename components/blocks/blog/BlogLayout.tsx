@@ -1,4 +1,5 @@
 import type { BlogLayoutData, BlogNestedImageData } from "@/lib/wordpress";
+import { Heading } from "@/components/ui/Heading/Heading";
 import { BlogPostImageFigure } from "./BlogPostImageFigure";
 import { BlogPostRichText } from "./BlogPostRichText";
 import styles from "./BlogLayout.module.scss";
@@ -11,6 +12,14 @@ function hasOption(options: string[] | null, value: string): boolean {
   return (
     options?.some((option) => option.toLowerCase().includes(value)) ?? false
   );
+}
+
+function hasExactOption(options: string[] | null, value: string): boolean {
+  return options?.some((option) => option === value) ?? false;
+}
+
+function isSimpleLayout(type: string[] | null): boolean {
+  return !type?.length || hasExactOption(type, "Simple Layout");
 }
 
 function NestedImage({ item }: { item: BlogNestedImageData | null }) {
@@ -28,6 +37,45 @@ function NestedImage({ item }: { item: BlogNestedImageData | null }) {
 }
 
 export function BlogLayout({ block }: BlogLayoutProps) {
+  if (isSimpleLayout(block.type)) {
+    const isDark = hasExactOption(block.sectionBackground, "dark");
+    const simpleClassName = [
+      styles.simpleLayout,
+      isDark ? styles.dark : styles.light,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return (
+      <section
+        className={simpleClassName}
+        data-section-background={
+          block.sectionBackground?.join(" ") || undefined
+        }
+        data-type={block.type?.join(" ") || undefined}
+      >
+        <div className={styles.blogContainer}>
+          <div className={styles.simpleContent}>
+            {block.title ? (
+              <Heading
+                as="h2"
+                className={styles.simpleTitle}
+                dangerouslySetInnerHTML={{ __html: block.title }}
+              />
+            ) : null}
+
+            {block.text ? (
+              <BlogPostRichText
+                className={styles.simpleText}
+                value={block.text}
+              />
+            ) : null}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const isDark = hasOption(block.sectionBackground, "dark");
   const isTwoColumn = hasOption(block.type, "two");
   const isLeftTextRightImage = hasOption(block.type, "left text right image");

@@ -9,6 +9,10 @@
   }
 }
 
+.simpleLayout {
+  padding: 40px 0;
+}
+
 .light {
   background: $color-light;
   color: $color-prime;
@@ -17,6 +21,18 @@
 .dark {
   background: $color-prime;
   color: $color-light;
+}
+
+.blogContainer {
+  composes: container from "./BlogImage.module.scss";
+}
+
+.simpleContent {
+  color: inherit;
+}
+
+.simpleTitle {
+  color: inherit;
 }
 
 .inner {
