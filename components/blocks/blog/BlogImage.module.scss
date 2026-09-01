@@ -4,13 +4,54 @@
 .imageBlock {
   background: $color-light;
   color: $color-prime;
-  padding: 34px 0;
+  padding: 40px 0;
+}
+
+.container {
+  width: 100%;
+  max-width: 540px;
+  padding-inline: $container-padding-inline;
+  margin-inline: auto;
+
+  @media (min-width: $breakpoint-md) {
+    max-width: 740px;
+  }
 
   @media (min-width: $breakpoint-lg) {
-    padding: 64px 0;
+    max-width: 900px;
+  }
+
+  @media (min-width: $breakpoint-xxl) {
+    max-width: 990px;
   }
 }
 
 .inner {
-  @include container;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0 auto;
+
+  @media (min-width: $breakpoint-lg) {
+    align-items: flex-start;
+  }
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.caption {
+  display: inline-block;
+  margin-top: 10px;
+  margin-bottom: 15px;
+  color: #8c8c8c;
+  font-family: $font-family-base;
+  font-size: 16px;
+  font-weight: 200;
+  line-height: 1.3;
 }
