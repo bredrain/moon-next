@@ -10,10 +10,20 @@ type BlogPostRendererProps = {
   post: BlogPostDetailData;
 };
 
-function renderBlogTemplateBlock(block: BlogTemplateLayout, index: number) {
+function renderBlogTemplateBlock(
+  block: BlogTemplateLayout,
+  index: number,
+  post: BlogPostDetailData,
+) {
   switch (block.__typename) {
     case "BlogTemplateBlogTemplateBlogHeroLayout":
-      return <BlogHero block={block} key={`${block.__typename}-${index}`} />;
+      return (
+        <BlogHero
+          block={block}
+          key={`${block.__typename}-${index}`}
+          post={post}
+        />
+      );
     case "BlogTemplateBlogTemplateBlogLayoutLayout":
       return <BlogLayout block={block} key={`${block.__typename}-${index}`} />;
     case "BlogTemplateBlogTemplateBlogImageLayout":
@@ -33,7 +43,9 @@ export function BlogPostRenderer({ post }: BlogPostRendererProps) {
   return (
     <article className={styles.post} data-post-id={post.databaseId}>
       {blocks.length ? (
-        blocks.map(renderBlogTemplateBlock)
+        blocks.map((block, index) =>
+          renderBlogTemplateBlock(block, index, post),
+        )
       ) : (
         <section className={styles.fallback}>
           <div className={styles.inner}>

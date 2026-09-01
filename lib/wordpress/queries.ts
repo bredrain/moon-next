@@ -450,6 +450,12 @@ const BLOG_POST_FIELDS = /* GraphQL */ `
     uri
     excerpt
     content
+    categories {
+      nodes {
+        name
+        slug
+      }
+    }
     featuredImage {
       node {
         sourceUrl

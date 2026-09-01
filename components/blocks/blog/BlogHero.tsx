@@ -1,23 +1,30 @@
-import type { BlogHeroData } from "@/lib/wordpress";
+import type { CSSProperties } from "react";
+import type { BlogHeroData, BlogPostDetailData } from "@/lib/wordpress";
 import { Heading } from "@/components/ui/Heading/Heading";
-import { BlogPostMedia } from "./BlogPostMedia";
 import styles from "./BlogHero.module.scss";
 
 type BlogHeroProps = {
   block: BlogHeroData;
+  post: BlogPostDetailData;
 };
 
-export function BlogHero({ block }: BlogHeroProps) {
+export function BlogHero({ block, post }: BlogHeroProps) {
   const image = block.image?.node;
+  const category = post.categories?.nodes?.[0];
   const keywords =
     block.keyWords?.filter((keyword) => Boolean(keyword.title)) ?? [];
+  const imageStyle = image?.sourceUrl
+    ? ({
+        backgroundImage: `url("${image.sourceUrl}")`,
+      } satisfies CSSProperties)
+    : undefined;
 
   return (
     <section className={styles.hero}>
       <div className={styles.content}>
         <div className={styles.copy}>
-          {block.publishedDate ? (
-            <time className={styles.date}>{block.publishedDate}</time>
+          {category?.name ? (
+            <span className={styles.category}>{category.name}</span>
           ) : null}
 
           {block.title ? (
@@ -48,8 +55,31 @@ export function BlogHero({ block }: BlogHeroProps) {
           aria-label={image.altText || image.title || undefined}
           className={styles.image}
           role={image.altText || image.title ? "img" : undefined}
-        >
-          <BlogPostMedia className={styles.imageMedia} image={block.image} />
+          style={imageStyle}
+        />
+      ) : null}
+
+      {block.writtenBy || block.publishedDate ? (
+        <div className={styles.bottom}>
+          <div className={styles.bottomInner}>
+            <div className={styles.bottomInfo}>
+              {block.writtenBy ? (
+                <div className={styles.bottomInfoItem}>
+                  <span>WRITTEN BY</span>
+                  <span>{block.writtenBy}</span>
+                </div>
+              ) : null}
+
+              {block.publishedDate ? (
+                <div className={styles.bottomInfoItem}>
+                  <span>PUBLISHED</span>
+                  <time dateTime={block.publishedDate}>
+                    {block.publishedDate}
+                  </time>
+                </div>
+              ) : null}
+            </div>
+          </div>
         </div>
       ) : null}
     </section>

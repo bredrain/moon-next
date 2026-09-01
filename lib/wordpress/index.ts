@@ -37,6 +37,7 @@ export {
   type BlogKeywordData,
   type BlogLayoutData,
   type BlogNestedImageData,
+  type BlogPostCategoryData,
   type BlogPostData,
   type BlogPostDetailData,
   type BlogPostsData,

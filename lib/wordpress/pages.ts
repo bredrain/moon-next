@@ -233,7 +233,15 @@ export type BlogPostData = {
   uri: string | null;
   excerpt: string | null;
   content: string | null;
+  categories?: {
+    nodes: BlogPostCategoryData[];
+  } | null;
   featuredImage: AcfImage;
+};
+
+export type BlogPostCategoryData = {
+  name: string | null;
+  slug: string | null;
 };
 
 export type BlogKeywordData = {
@@ -268,6 +276,7 @@ export type BlogHeroData = {
   keyWords: BlogKeywordData[] | null;
   publishedDate: string | null;
   title: string | null;
+  writtenBy: string | null;
 };
 
 export type BlogLayoutData = {
