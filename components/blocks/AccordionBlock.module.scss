@@ -63,6 +63,12 @@
     grid-template-columns: minmax(0, 1fr) 44px;
     padding: 16px 0 13px;
   }
+
+  &[aria-expanded="true"] {
+    .icon {
+      background-image: url("/accordion_minus.svg");
+    }
+  }
 }
 
 .secondary {
@@ -124,6 +130,10 @@
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.4s ease;
 
+  &.open {
+    grid-template-rows: 1fr;
+  }
+
   .content {
     padding: 1rem 0;
     display: grid;
@@ -139,14 +149,6 @@
       grid-template-columns: 1fr 3fr;
     }
   }
-}
-
-.panel.open {
-  grid-template-rows: 1fr;
-}
-
-.trigger[aria-expanded="true"] .icon {
-  background-image: url("/accordion_minus.svg");
 }
 
 .panelInner {
@@ -165,8 +167,10 @@
   object-fit: contain;
 }
 
-.text p {
-  color: $color-light-purple;
+.text {
+  p {
+    color: $color-light-purple;
+  }
 }
 
 .withoutLines {

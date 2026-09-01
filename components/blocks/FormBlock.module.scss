@@ -46,10 +46,12 @@
   padding: 45px 20px;
   padding-top: 0.25rem !important;
   padding-bottom: 0.25rem !important;
+
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: 1fr 1fr;
     padding: 0;
   }
+
   @media (min-width: $breakpoint-xl) {
     gap: 95px;
   }
@@ -80,6 +82,7 @@
 .formLight {
   background: $color-light;
   border-color: rgba($color-prime, 0.42);
+
   .label {
     color: $color-prime;
   }
@@ -102,12 +105,15 @@
   font-size: 1rem !important;
   line-height: 1.2 !important;
   margin-bottom: 0;
+
   @media (min-width: $breakpoint-sm) {
     font-size: 20px;
   }
+
   @media (min-width: $breakpoint-lg) {
     font-size: 22px;
   }
+
   @media (min-width: $breakpoint-xl) {
     font-size: 1.3rem;
     line-height: 1.2;
@@ -121,8 +127,8 @@
   font-size: 1rem;
   line-height: 100%;
   padding: 12px;
-  border: 0 !important;
   border: 1px solid #aaa !important;
+
   &:focus {
     outline: none;
   }
@@ -132,6 +138,7 @@
   width: 100%;
   resize: none;
   height: 89px;
+
   @media (min-width: $breakpoint-lg) {
     height: 145px;
   }
@@ -165,9 +172,11 @@
   float: none;
   display: block;
   cursor: pointer;
+
   @media (min-width: $breakpoint-lg) {
     margin: 0 0 0 auto;
   }
+
   @media (min-width: $breakpoint-xl) {
     font-size: 1.2rem;
   }
@@ -175,6 +184,7 @@
 
 .content {
   padding-top: 20px;
+
   @media (min-width: $breakpoint-lg) {
     padding-top: 180px;
   }

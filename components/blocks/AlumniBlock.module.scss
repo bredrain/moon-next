@@ -61,10 +61,16 @@
   }
 }
 
-.name,
-.role p {
+.name {
   color: $color-light;
   margin-bottom: 0;
+}
+
+.role {
+  p {
+    color: $color-light;
+    margin-bottom: 0;
+  }
 }
 
 .link {

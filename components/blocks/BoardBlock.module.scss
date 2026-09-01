@@ -28,6 +28,7 @@
 .members {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 25px;
@@ -36,6 +37,7 @@
 
 .member {
   min-width: 0;
+
   .name {
     margin-bottom: 0.5rem;
   }

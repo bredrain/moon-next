@@ -31,6 +31,7 @@
 
 .dark {
   background-color: $color-prime;
+
   .headline,
   p {
     color: $color-light !important;
@@ -63,6 +64,7 @@
   grid-template-columns: 100%;
   gap: 3rem;
   align-items: start;
+
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: 1fr 1fr;
     gap: 100px;
@@ -178,6 +180,7 @@
 
 .btn {
   margin-top: 46px;
+
   @media (min-width: $breakpoint-xl) {
     margin-top: 87px;
   }
@@ -206,22 +209,25 @@
 .downloadInner {
   .grid {
     gap: 0;
+
     @media (min-width: $breakpoint-lg) {
       gap: 30px;
     }
   }
+
   .downloads {
     margin: 0 auto;
     border: 1px solid $color-prime;
     padding: 30px;
     width: fit-content;
+
     a {
       text-decoration: none;
       text-decoration-line: none !important;
-
       display: flex;
       gap: 15px;
       align-items: center;
+
       &::before {
         content: "";
         background-image: url("/download_icon.svg");

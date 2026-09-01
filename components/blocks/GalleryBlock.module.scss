@@ -6,15 +6,18 @@
   background-color: $color-light;
   padding-top: 60px;
   padding-bottom: 60px;
+
   @media (min-width: $breakpoint-xl) {
     padding-top: 120px;
     padding-bottom: 160px;
   }
+
   a {
     width: fit-content;
     margin-left: auto;
     text-decoration: unset;
   }
+
   .btn {
     @media (min-width: $breakpoint-lg) {
       margin-bottom: 30px;
@@ -33,6 +36,7 @@
 .intro {
   display: block;
   margin-bottom: 60px;
+
   @media (min-width: $breakpoint-lg) {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -92,11 +96,13 @@
 
 .peopleGrid {
   display: none;
+
   @media (min-width: $breakpoint-md) {
     grid-template-columns: 1fr 1fr 1fr;
     display: grid;
     gap: 72px 1.5rem;
   }
+
   @media (min-width: $breakpoint-xl) {
     grid-template-columns: 1fr 1fr 1fr 1fr;
     display: grid;
@@ -131,6 +137,7 @@
   display: flex;
   gap: 80px;
   flex-direction: column;
+
   @media (min-width: $breakpoint-sm) {
     gap: 20px;
   }
@@ -140,10 +147,12 @@
   display: grid;
   grid-template-columns: 100%;
   position: relative;
+
   @media (min-width: $breakpoint-md) {
     grid-template-columns: 2fr 1fr 4fr 1fr;
     grid-template-rows: none;
   }
+
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: 1fr 1fr 4fr 1fr;
   }
@@ -158,11 +167,10 @@
   padding: 20px 10px 20px 10px;
   display: flex;
   align-items: flex-start;
+
   @media (min-width: $breakpoint-md) {
     grid-row: inherit;
     grid-column: inherit;
-    border-top: 0;
-    border-bottom: 0;
     padding: 0px 25px 10px 25px;
     border-top: 1px solid $color-prime;
     border-bottom: 1px solid $color-prime;
@@ -173,11 +181,11 @@
 .eventBody {
   padding: 20px 10px 20px 10px;
   display: flex;
-  align-items: flex-start;
   overflow: hidden;
   flex-direction: column;
   align-items: flex-start !important;
   justify-content: center;
+
   @media (min-width: $breakpoint-md) {
     grid-row: inherit;
     grid-column: inherit;
@@ -191,14 +199,17 @@
 .eventText {
   width: 100%;
   font-weight: 300;
+
   @media (min-width: $breakpoint-lg) {
     display: block;
   }
+
   p {
     -webkit-line-clamp: 1;
     display: none;
     -webkit-box-orient: vertical;
     overflow: hidden;
+
     &:first-of-type {
       display: block !important;
       overflow: hidden;
@@ -221,6 +232,7 @@
     height: 100%;
     aspect-ratio: auto;
   }
+
   .eventArrow {
     background-image: url("/mg_arrow_light.svg");
     display: inline-block;
@@ -230,6 +242,7 @@
     background-size: contain;
     background-position: center;
     margin-bottom: 0;
+
     @media (min-width: $breakpoint-lg) {
       width: 20px;
       height: 26px;
@@ -243,11 +256,14 @@
   background: $color-prime;
   padding-top: 60px;
   padding-bottom: 0px;
+
   @media (min-width: $breakpoint-xl) {
     padding-top: 120px;
   }
+
   .intro {
     margin-bottom: 4rem;
+
     h2,
     p {
       color: $color-light;
@@ -263,6 +279,7 @@
   display: grid;
   grid-template-columns: 100%;
   gap: 1.5rem;
+
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: 3.15fr 1fr;
   }
@@ -300,6 +317,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
+
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: 100%;
   }
@@ -343,6 +361,7 @@
   object-fit: cover;
   margin-bottom: 10px;
 }
+
 .peopleSlider {
   :global(.slick-slide) {
     @media (min-width: $breakpoint-sm) {

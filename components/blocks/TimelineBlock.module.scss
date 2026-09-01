@@ -221,16 +221,24 @@
   }
 }
 
-.next::before {
-  transform: translate(-65%, -50%) rotate(45deg);
+.prev {
+  &::before {
+    transform: translate(-35%, -50%) rotate(-135deg);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
 }
 
-.prev::before {
-  transform: translate(-35%, -50%) rotate(-135deg);
-}
+.next {
+  &::before {
+    transform: translate(-65%, -50%) rotate(45deg);
+  }
 
-.prev:disabled,
-.next:disabled {
-  opacity: 0.35;
-  cursor: default;
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
 }

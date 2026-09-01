@@ -10,6 +10,7 @@
   color: $color-light;
   padding: 120px 0 40px 0;
   background: $color-prime;
+
   @media (min-width: $breakpoint-md) {
     padding: 160px 0 60px 0;
   }
@@ -26,16 +27,20 @@
   font-size: 2.4rem;
   font-weight: 400;
   line-height: 1.1;
+
   @media (min-width: $breakpoint-sm) {
     font-size: 40px;
   }
+
   @media (min-width: $breakpoint-md) {
     font-size: 42px;
     width: 66.66666667%;
   }
+
   @media (min-width: $breakpoint-lg) {
     font-size: 52px;
   }
+
   @media (min-width: $breakpoint-xl) {
     font-size: 64px;
   }
@@ -46,9 +51,11 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 40px;
+
   @media (min-width: $breakpoint-sm) {
     gap: 25px;
   }
+
   @media (min-width: $breakpoint-xl) {
     margin-top: 60px;
     gap: 30px;
@@ -62,6 +69,7 @@
   position: relative;
   overflow: hidden;
   height: 100vh;
+
   @media (min-width: $breakpoint-xl) {
     max-height: 717px;
   }

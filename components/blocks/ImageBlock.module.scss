@@ -4,21 +4,14 @@
 .imageBlock {
   padding-top: 60px;
   padding-bottom: 0px;
-  @media (min-width: $breakpoint-xl) {
-    padding-top: 120px;
+
+  @media (min-width: $breakpoint-md) {
+    padding-top: 64px;
   }
-}
 
-.light {
-  background: $color-light;
-}
-
-.dark {
-  background: $color-prime;
-}
-
-.noBottomSpacing {
-  padding-bottom: 0;
+  @media (min-width: $breakpoint-xl) {
+    padding-top: 85px;
+  }
 }
 
 .inner {
@@ -36,14 +29,14 @@
   max-height: 500px;
 }
 
-@media (min-width: $breakpoint-md) {
-  .imageBlock {
-    padding-top: 64px;
-  }
+.light {
+  background: $color-light;
 }
 
-@media (min-width: $breakpoint-xl) {
-  .imageBlock {
-    padding-top: 85px;
-  }
+.dark {
+  background: $color-prime;
+}
+
+.noBottomSpacing {
+  padding-bottom: 0;
 }

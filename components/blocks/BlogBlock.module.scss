@@ -9,10 +9,18 @@
 
 .blogPage {
   padding-bottom: 64px;
+
+  @media (min-width: $breakpoint-lg) {
+    padding-bottom: 72px;
+  }
 }
 
 .teaser {
   padding: 24px 0 58px;
+
+  @media (min-width: $breakpoint-md) {
+    padding: 22px 0 58px;
+  }
 }
 
 .inner,
@@ -24,12 +32,28 @@
   margin-bottom: 38px;
   padding: 18px 0 20px;
   background: $color-light-purple;
+
+  @media (min-width: $breakpoint-md) {
+    margin-bottom: 76px;
+    padding: 28px 0 56px;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    margin-bottom: 92px;
+    padding-top: 48px;
+  }
 }
 
 .controls {
   display: grid;
   gap: 20px;
   justify-items: center;
+
+  @media (min-width: $breakpoint-md) {
+    grid-template-columns: minmax(0, 335px) minmax(56px, auto);
+    justify-content: space-between;
+    align-items: start;
+  }
 }
 
 .searchLabel,
@@ -40,11 +64,19 @@
 
 .searchLabel {
   max-width: 335px;
+
+  @media (min-width: $breakpoint-md) {
+    max-width: none;
+  }
 }
 
 .sortLabel {
   max-width: 56px;
   justify-self: center;
+
+  @media (min-width: $breakpoint-md) {
+    max-width: none;
+  }
 }
 
 .search,
@@ -87,6 +119,13 @@
   display: grid;
   gap: 18px;
   margin-bottom: 48px;
+
+  @media (min-width: $breakpoint-md) {
+    grid-template-columns: minmax(0, 560px) minmax(160px, 1fr);
+    align-items: end;
+    gap: 48px;
+    margin-bottom: 58px;
+  }
 }
 
 .copy {
@@ -99,6 +138,10 @@
   font-size: 29px;
   font-weight: 400;
   line-height: 1.15;
+
+  @media (min-width: $breakpoint-lg) {
+    font-size: 30px;
+  }
 }
 
 .text {
@@ -137,11 +180,34 @@
   text-align: center;
   text-decoration: none;
   text-transform: uppercase;
+
+  @media (min-width: $breakpoint-md) {
+    justify-self: end;
+    min-width: 160px;
+  }
 }
 
 .posts {
   display: grid;
   gap: 20px;
+
+  @media (min-width: $breakpoint-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  @media (min-width: $breakpoint-md) {
+    gap: 22px 20px;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  @media (min-width: $breakpoint-xl) {
+    gap: 20px;
+  }
 }
 
 .card {
@@ -253,76 +319,5 @@
   &:disabled {
     cursor: default;
     opacity: 0.5;
-  }
-}
-
-@media (min-width: $breakpoint-sm) {
-  .posts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
-}
-
-@media (min-width: $breakpoint-md) {
-  .controlsBand {
-    margin-bottom: 76px;
-    padding: 28px 0 56px;
-  }
-
-  .controls {
-    grid-template-columns: minmax(0, 335px) minmax(56px, auto);
-    justify-content: space-between;
-    align-items: start;
-  }
-
-  .searchLabel,
-  .sortLabel {
-    max-width: none;
-  }
-
-  .posts {
-    gap: 22px 20px;
-  }
-
-  .teaser {
-    padding: 22px 0 58px;
-  }
-
-  .teaserIntro {
-    grid-template-columns: minmax(0, 560px) minmax(160px, 1fr);
-    align-items: end;
-    gap: 48px;
-    margin-bottom: 58px;
-  }
-
-  .button {
-    justify-self: end;
-    min-width: 160px;
-  }
-}
-
-@media (min-width: $breakpoint-lg) {
-  .blogPage {
-    padding-bottom: 72px;
-  }
-
-  .controlsBand {
-    margin-bottom: 92px;
-    padding-top: 48px;
-  }
-
-  .posts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  .headline {
-    font-size: 30px;
-  }
-}
-
-@media (min-width: $breakpoint-xl) {
-  .posts {
-    gap: 20px;
   }
 }

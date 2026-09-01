@@ -6,6 +6,7 @@
   color: $color-prime;
   padding-top: 60px;
   padding-bottom: 60px;
+
   @media (min-width: $breakpoint-xl) {
     padding-top: 120px;
     padding-bottom: 160px;
@@ -19,8 +20,10 @@
 .inner {
   @include container;
 }
+
 .headline {
   margin-bottom: 60px;
+
   @media (min-width: $breakpoint-lg) {
     margin-bottom: 120px;
   }
@@ -48,6 +51,7 @@
 
 .text {
   margin-bottom: 30px;
+
   @media (min-width: $breakpoint-md) {
     margin-bottom: 40px;
   }
@@ -55,6 +59,7 @@
   @media (min-width: $breakpoint-lg) {
     margin-bottom: 45px;
   }
+
   @media (min-width: $breakpoint-xl) {
     margin-bottom: 60px;
   }
@@ -65,6 +70,7 @@
   position: relative;
   border-top: 1px solid $color-prime;
   padding-top: 60px;
+
   @media (min-width: $breakpoint-lg) {
     border-left: 1px solid $color-prime;
     padding-left: 25px;
