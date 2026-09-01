@@ -4,23 +4,88 @@
 .sliderBlock {
   background: $color-light;
   color: $color-prime;
-  padding: 34px 0 58px;
-
-  @media (min-width: $breakpoint-lg) {
-    padding: 64px 0 90px;
-  }
+  padding: 40px 0;
 }
 
 .inner {
-  @include container;
+  composes: container from "./BlogImage.module.scss";
 }
 
 .slider {
+  position: relative;
+  margin-bottom: 50px;
+
+  @media (min-width: $breakpoint-md) {
+    padding: 0 64px;
+  }
+
+  :global(.slick-list) {
+    overflow: hidden;
+  }
+
+  :global(.slick-slide) {
+    margin: 0;
+  }
+
+  :global(.slick-arrow) {
+    position: absolute;
+    top: 50%;
+    z-index: 55;
+    display: none !important;
+    width: 34px;
+    height: 34px;
+    border: 1px solid $color-prime;
+    border-radius: 50%;
+    background: transparent;
+    transform: translateY(-50%);
+
+    @media (min-width: $breakpoint-md) {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &::before {
+      content: "";
+      display: block;
+      width: 10px;
+      height: 10px;
+      border-top: 1px solid $color-prime;
+      border-right: 1px solid $color-prime;
+      opacity: 1;
+    }
+
+    &:hover,
+    &:focus {
+      background: $color-prime;
+
+      &::before {
+        border-color: $color-light;
+      }
+    }
+  }
+
+  :global(.slick-prev) {
+    left: 0;
+
+    &::before {
+      transform: translateX(2px) rotate(-135deg);
+    }
+  }
+
+  :global(.slick-next) {
+    right: 0;
+
+    &::before {
+      transform: translateX(-2px) rotate(45deg);
+    }
+  }
+
   :global(.slick-dots) {
     position: static;
     display: flex !important;
     justify-content: center;
-    gap: 10px;
+    gap: 9px;
     margin: 24px 0 0;
     padding: 0;
 
@@ -30,12 +95,12 @@
       margin: 0;
 
       button {
-        width: 10px;
-        height: 10px;
+        width: 8px;
+        height: 8px;
         padding: 0;
         border: 0;
         border-radius: 50%;
-        background: rgba($color-prime, 0.35);
+        background: $color-light-purple;
         cursor: pointer;
 
         &::before {
@@ -53,5 +118,11 @@
 }
 
 .slide {
-  padding: 0 1px;
+  margin: 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
 }

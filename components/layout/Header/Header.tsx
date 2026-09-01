@@ -169,6 +169,7 @@ export function Header({ navigation }: HeaderProps) {
             alt="Moon Gallery"
             width={150}
             height={50}
+            loading="eager"
           />
         </Link>
 

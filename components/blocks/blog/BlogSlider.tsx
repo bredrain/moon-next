@@ -2,7 +2,7 @@
 
 import type { BlogSliderData } from "@/lib/wordpress";
 import Slider from "react-slick";
-import { BlogPostImageFigure } from "./BlogPostImageFigure";
+import { BlogPostMedia } from "./BlogPostMedia";
 import styles from "./BlogSlider.module.scss";
 
 type BlogSliderProps = {
@@ -18,9 +18,11 @@ export function BlogSlider({ block }: BlogSliderProps) {
   }
 
   const sliderSettings = {
-    arrows: false,
-    dots: items.length > 1,
-    infinite: false,
+    adaptiveHeight: true,
+    arrows: true,
+    dots: true,
+    fade: true,
+    infinite: true,
     slidesToScroll: 1,
     slidesToShow: 1,
     swipe: true,
@@ -36,11 +38,7 @@ export function BlogSlider({ block }: BlogSliderProps) {
               className={styles.slide}
               key={`${item.image?.node?.sourceUrl}-${index}`}
             >
-              <BlogPostImageFigure
-                image={item.image}
-                imageBottomText={item.imageCaption}
-                imageMaxWidth={null}
-              />
+              <BlogPostMedia className={styles.image} image={item.image} />
             </div>
           ))}
         </Slider>
