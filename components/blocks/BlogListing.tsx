@@ -205,10 +205,10 @@ export function BlogListing({ initialPosts, pageSize }: BlogListingProps) {
           ariaLabel="Blog pagination"
           currentPage={currentPage}
           hasNextPage={hasNextPage}
+          hasPreviousPage={currentPage > 1}
           isLoading={isLoading}
           onPageChange={handlePageChange}
           pages={pageNumbers}
-          variant="compact"
         />
       </div>
     </section>
