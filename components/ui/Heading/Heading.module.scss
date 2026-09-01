@@ -1,0 +1,55 @@
+@use "../../../styles" as *;
+@use "../../../styles/breakpoints" as *;
+
+.heading {
+  margin-top: 0;
+  font-weight: 400;
+}
+
+.section {
+  margin-bottom: 12px;
+  color: $color-prime;
+  font-size: 2.1rem;
+  line-height: 1.2;
+
+  @media (min-width: $breakpoint-sm) {
+    font-size: 2.6rem;
+  }
+
+  @media (min-width: $breakpoint-md) {
+    margin-bottom: 2.6rem;
+    font-size: 2.9rem;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    margin-bottom: 35px;
+  }
+
+  @media (min-width: $breakpoint-xl) {
+    margin-bottom: 42px;
+    font-size: 50px;
+  }
+}
+
+.hero {
+  margin-bottom: 0;
+  color: inherit;
+  font-size: 2.4rem;
+  line-height: 1.1;
+
+  @media (min-width: $breakpoint-sm) {
+    font-size: 40px;
+  }
+
+  @media (min-width: $breakpoint-md) {
+    font-size: 42px;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    font-size: 52px;
+  }
+
+  @media (min-width: $breakpoint-xl) {
+    font-size: 64px;
+  }
+}

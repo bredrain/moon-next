@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button/Button";
+import { Heading } from "@/components/ui/Heading/Heading";
 import type { AcfLink, LayoutBlockData } from "@/lib/wordpress";
 import styles from "./LayoutBlock.module.scss";
 
@@ -131,7 +132,8 @@ function TextLeftLayout({ block }: LayoutBlockProps) {
     >
       <div className={styles.copy}>
         {block.headline ? (
-          <h2
+          <Heading
+            as="h2"
             className={styles.headline}
             dangerouslySetInnerHTML={{ __html: block.headline }}
           />
@@ -169,7 +171,8 @@ function ImageLeftLayout({ block }: LayoutBlockProps) {
 
       <div className={styles.copy}>
         {block.headline ? (
-          <h2
+          <Heading
+            as="h2"
             className={styles.headline}
             dangerouslySetInnerHTML={{ __html: block.headline }}
           />
@@ -193,7 +196,8 @@ function TextBothSidesLayout({ block }: LayoutBlockProps) {
     <div className={[styles.grid, styles.textBothSidesLayout].join(" ")}>
       <div className={styles.copy}>
         {block.headline ? (
-          <h2
+          <Heading
+            as="h2"
             className={styles.headline}
             dangerouslySetInnerHTML={{ __html: block.headline }}
           />
@@ -225,7 +229,8 @@ function DownloadLayout({ block }: LayoutBlockProps) {
   return (
     <div className={styles.downloadInner}>
       {block.headline ? (
-        <h2
+        <Heading
+          as="h2"
           className={styles.headline}
           dangerouslySetInnerHTML={{ __html: block.headline }}
         />

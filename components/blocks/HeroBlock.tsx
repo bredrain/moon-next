@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { AcfLink, HeroBlockData } from "@/lib/wordpress";
 import styles from "./HeroBlock.module.scss";
 import { Button } from "@/components/ui/Button/Button";
+import { Heading } from "@/components/ui/Heading/Heading";
 type HeroBlockProps = {
   block: HeroBlockData;
 };
@@ -42,8 +43,10 @@ export function HeroBlock({ block }: HeroBlockProps) {
       <div className={styles.content}>
         <div className={styles.inner}>
           {block.headline ? (
-            <h1
+            <Heading
+              as="h1"
               className={styles.headline}
+              variant="hero"
               dangerouslySetInnerHTML={{ __html: block.headline }}
             />
           ) : null}

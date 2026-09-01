@@ -142,29 +142,7 @@
 }
 
 .headline {
-  margin-top: 0;
-  margin-bottom: 12px;
   color: $color-prime;
-  font-size: 2.1rem;
-  font-weight: 400;
-
-  @media (min-width: $breakpoint-sm) {
-    font-size: 2.6rem;
-  }
-
-  @media (min-width: $breakpoint-md) {
-    margin-bottom: 2.6rem;
-    font-size: 2.9rem;
-  }
-
-  @media (min-width: $breakpoint-lg) {
-    margin-bottom: 35px;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    margin-bottom: 42px;
-    font-size: 50px;
-  }
 }
 
 .actions {
