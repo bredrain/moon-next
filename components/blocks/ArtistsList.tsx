@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { ArtistData, ArtistsData, ArtistSortOrder } from "@/lib/wordpress";
 import styles from "./ArtistsListBlock.module.scss";
+import { ArchiveFilters } from "@/components/ui/ArchiveFilters/ArchiveFilters";
 import { Button } from "@/components/ui/Button/Button";
 import { Pagination } from "@/components/ui/Pagination/Pagination";
 
@@ -219,29 +220,12 @@ export function ArtistsList({ initialArtists, pageSize }: ArtistsListProps) {
 
   return (
     <>
-      <div className={styles.controlsBand}>
-        <div className={styles.controls}>
-          <input
-            className={styles.search}
-            onChange={(event) => setSearchInput(event.target.value)}
-            type="search"
-            value={searchInput}
-          />
-
-          <div className={styles.sortLabel}>
-            <select
-              className={styles.sort}
-              onChange={(event) =>
-                handleOrderChange(event.target.value as ArtistSortOrder)
-              }
-              value={order}
-            >
-              <option value="DESC">Latest</option>
-              <option value="ASC">Oldest</option>
-            </select>
-          </div>
-        </div>
-      </div>
+      <ArchiveFilters
+        onSearchChange={setSearchInput}
+        onSortChange={handleOrderChange}
+        searchValue={searchInput}
+        sortValue={order}
+      />
 
       <div className={styles.inner}>
         <div className={styles.alphabetTools}>

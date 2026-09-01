@@ -33,6 +33,33 @@
   @include container;
 }
 
+.excerpt {
+  h2,
+  h3,
+  video,
+  iframe,
+  h1,
+  h5,
+  h4,
+  h6,
+  span,
+  p,
+  p br {
+    display: none !important;
+  }
+  p + ul {
+    display: none !important;
+  }
+  ul {
+    padding-left: 0;
+    li {
+      list-style: none;
+      padding-left: 0;
+      margin-left: 0;
+    }
+  }
+}
+
 .intro {
   display: block;
   margin-bottom: 60px;
@@ -204,7 +231,8 @@
     display: block;
   }
 
-  p,div {
+  p,
+  div {
     -webkit-line-clamp: 1;
     display: none;
     -webkit-box-orient: vertical;
