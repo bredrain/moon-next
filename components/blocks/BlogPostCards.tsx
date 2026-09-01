@@ -1,4 +1,5 @@
 import type { BlogPostData } from "@/lib/wordpress";
+import Link from "next/link";
 import styles from "./BlogBlock.module.scss";
 
 function normalizeWordpressUrl(url: string): string {
@@ -39,7 +40,7 @@ function PostCard({ post }: { post: BlogPostData }) {
   const formattedDate = formatDate(post.date);
 
   return (
-    <a className={styles.card} href={postUrl}>
+    <Link className={styles.card} href={postUrl}>
       <span className={styles.imageWrap}>
         {image?.sourceUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -78,7 +79,7 @@ function PostCard({ post }: { post: BlogPostData }) {
           +
         </span>
       </span>
-    </a>
+    </Link>
   );
 }
 

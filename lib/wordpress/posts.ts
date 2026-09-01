@@ -1,10 +1,11 @@
 import { wordpressGraphQL } from "./graphql";
 import {
+  GET_BLOG_POST_BY_URI,
   GET_BLOG_POSTS,
   GET_LATEST_BLOG_POSTS,
   GET_WORKSHOP_EVENTS,
 } from "./queries";
-import type { BlogPostsData, WorkshopData } from "./pages";
+import type { BlogPostDetailData, BlogPostsData, WorkshopData } from "./pages";
 
 export type BlogSortOrder = "ASC" | "DESC";
 export type ArtistSortOrder = "ASC" | "DESC";
@@ -35,6 +36,10 @@ export type ArtistsData = {
 
 type BlogPostsResponse = {
   posts: BlogPostsData;
+};
+
+type BlogPostByUriResponse = {
+  nodeByUri: BlogPostDetailData | { __typename: string } | null;
 };
 
 const WORDPRESS_ORIGIN = "https://iota.lizaland.de";
@@ -185,6 +190,28 @@ export async function getLatestBlogPosts(
   );
 
   return data.posts;
+}
+
+export async function getBlogPostByUri(
+  uri: string,
+): Promise<BlogPostDetailData | null> {
+  const data = await wordpressGraphQL<BlogPostByUriResponse>(
+    GET_BLOG_POST_BY_URI,
+    {
+      uri,
+    },
+    {
+      next: {
+        revalidate: 60,
+      },
+    },
+  );
+
+  if (data.nodeByUri?.__typename !== "Post" || !("id" in data.nodeByUri)) {
+    return null;
+  }
+
+  return data.nodeByUri;
 }
 
 export async function getArtists({

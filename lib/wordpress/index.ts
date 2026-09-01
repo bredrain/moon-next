@@ -6,6 +6,7 @@ export {
   type NavigationItem,
 } from "./navigation";
 export {
+  getBlogPostByUri,
   getBlogPosts,
   getArtists,
   getEvents,
@@ -30,9 +31,22 @@ export {
   type BoardBlockData,
   type BoardImageData,
   type BlogBlockData,
+  type BlogHeroData,
+  type BlogImageData,
+  type BlogImagesData,
+  type BlogKeywordData,
+  type BlogLayoutData,
+  type BlogNestedImageData,
   type BlogPostData,
+  type BlogPostDetailData,
   type BlogPostsData,
   type BlogPostsPageInfo,
+  type BlogQuoteData,
+  type BlogSliderData,
+  type BlogSliderItemData,
+  type BlogTemplateData,
+  type BlogTemplateLayout,
+  type BlogTwoColumnData,
   type EventsListBlockData,
   type AccordionBlockData,
   type AccordionCardData,
@@ -61,6 +75,7 @@ export {
 } from "./pages";
 export {
   GET_BLOG_POSTS,
+  GET_BLOG_POST_BY_URI,
   GET_FRONT_PAGE_SETTINGS,
   GET_LATEST_BLOG_POSTS,
   GET_NAVIGATION_BY_MENU_SLUG,

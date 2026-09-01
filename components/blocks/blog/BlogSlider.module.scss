@@ -1,0 +1,57 @@
+@use "../../../styles" as *;
+@use "../../../styles/breakpoints" as *;
+
+.sliderBlock {
+  background: $color-light;
+  color: $color-prime;
+  padding: 34px 0 58px;
+
+  @media (min-width: $breakpoint-lg) {
+    padding: 64px 0 90px;
+  }
+}
+
+.inner {
+  @include container;
+}
+
+.slider {
+  :global(.slick-dots) {
+    position: static;
+    display: flex !important;
+    justify-content: center;
+    gap: 10px;
+    margin: 24px 0 0;
+    padding: 0;
+
+    :global(li) {
+      width: auto;
+      height: auto;
+      margin: 0;
+
+      button {
+        width: 10px;
+        height: 10px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: rgba($color-prime, 0.35);
+        cursor: pointer;
+
+        &::before {
+          display: none;
+        }
+      }
+
+      &:global(.slick-active) {
+        button {
+          background: $color-prime;
+        }
+      }
+    }
+  }
+}
+
+.slide {
+  padding: 0 1px;
+}

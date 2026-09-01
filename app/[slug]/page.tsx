@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { BlockRenderer } from "@/components/blocks";
+import { BlogPostRenderer } from "@/components/blocks/blog";
 import {
   formatSlugAsUri,
+  getBlogPostByUri,
   getLayoutBlocks,
   getWordpressPageByUri,
   isBlockPageTemplate,
@@ -15,10 +17,21 @@ type SlugPageProps = {
 
 export default async function SlugPage({ params }: SlugPageProps) {
   const { slug } = await params;
-  const page = await getWordpressPageByUri(formatSlugAsUri(slug));
+  const uri = formatSlugAsUri(slug);
+  const page = await getWordpressPageByUri(uri);
 
   if (!page) {
-    notFound();
+    const post = await getBlogPostByUri(uri);
+
+    if (!post) {
+      notFound();
+    }
+
+    return (
+      <main data-page-template="blog-post">
+        <BlogPostRenderer post={post} />
+      </main>
+    );
   }
 
   if (isBlockPageTemplate(page)) {

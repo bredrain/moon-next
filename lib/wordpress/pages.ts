@@ -236,6 +236,94 @@ export type BlogPostData = {
   featuredImage: AcfImage;
 };
 
+export type BlogKeywordData = {
+  title: string | null;
+};
+
+export type BlogTwoColumnData = {
+  leftText: string | null;
+  rightText: string | null;
+};
+
+export type BlogNestedImageData = {
+  image: AcfImage;
+  imageBottomText: string | null;
+  imageMaxWidth: string | null;
+};
+
+export type BlogImagesData = {
+  image1: BlogNestedImageData | null;
+  image2: BlogNestedImageData | null;
+} | null;
+
+export type BlogSliderItemData = {
+  image: AcfImage;
+  imageCaption: string | null;
+};
+
+export type BlogHeroData = {
+  __typename: "BlogTemplateBlogTemplateBlogHeroLayout";
+  fieldGroupName: string | null;
+  image: AcfImage;
+  keyWords: BlogKeywordData[] | null;
+  publishedDate: string | null;
+  title: string | null;
+  writtenBy: string | null;
+};
+
+export type BlogLayoutData = {
+  __typename: "BlogTemplateBlogTemplateBlogLayoutLayout";
+  fieldGroupName: string | null;
+  image: AcfImage;
+  imageBottomText: string | null;
+  imageMaxWidth: string | null;
+  images: BlogImagesData;
+  sectionBackground: string[] | null;
+  text: string | null;
+  title: string | null;
+  twoColumn: BlogTwoColumnData | null;
+  type: string[] | null;
+};
+
+export type BlogImageData = {
+  __typename: "BlogTemplateBlogTemplateBlogImageLayout";
+  fieldGroupName: string | null;
+  image: AcfImage;
+  imageBottomText: string | null;
+  imageMaxWidth: string | null;
+};
+
+export type BlogQuoteData = {
+  __typename: "BlogTemplateBlogTemplateBlogQuoteLayout";
+  author: string | null;
+  fieldGroupName: string | null;
+  text: string | null;
+};
+
+export type BlogSliderData = {
+  __typename: "BlogTemplateBlogTemplateBlogSliderLayout";
+  fieldGroupName: string | null;
+  items: BlogSliderItemData[] | null;
+};
+
+export type BlogTemplateLayout =
+  | BlogHeroData
+  | BlogLayoutData
+  | BlogImageData
+  | BlogQuoteData
+  | BlogSliderData;
+
+export type BlogTemplateData = {
+  blogTemplate: BlogTemplateLayout[] | null;
+} | null;
+
+export type BlogPostDetailData = BlogPostData & {
+  __typename: "Post";
+  id: string;
+  slug: string | null;
+  blogTemplate: BlogTemplateData;
+};
+
 export type BlogPostsPageInfo = {
   endCursor: string | null;
   hasNextPage: boolean;

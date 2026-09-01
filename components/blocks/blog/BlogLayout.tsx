@@ -1,0 +1,105 @@
+import type { BlogLayoutData, BlogNestedImageData } from "@/lib/wordpress";
+import { BlogPostImageFigure } from "./BlogPostImageFigure";
+import { BlogPostRichText } from "./BlogPostRichText";
+import styles from "./BlogLayout.module.scss";
+
+type BlogLayoutProps = {
+  block: BlogLayoutData;
+};
+
+function hasOption(options: string[] | null, value: string): boolean {
+  return (
+    options?.some((option) => option.toLowerCase().includes(value)) ?? false
+  );
+}
+
+function NestedImage({ item }: { item: BlogNestedImageData | null }) {
+  if (!item?.image?.node?.sourceUrl) {
+    return null;
+  }
+
+  return (
+    <BlogPostImageFigure
+      image={item.image}
+      imageBottomText={item.imageBottomText}
+      imageMaxWidth={item.imageMaxWidth}
+    />
+  );
+}
+
+export function BlogLayout({ block }: BlogLayoutProps) {
+  const isDark = hasOption(block.sectionBackground, "dark");
+  const isTwoColumn = hasOption(block.type, "two");
+  const isLeftTextRightImage = hasOption(block.type, "left text right image");
+  const hasMainImage = Boolean(block.image?.node?.sourceUrl);
+  const hasNestedImages = Boolean(
+    block.images?.image1?.image?.node?.sourceUrl ||
+    block.images?.image2?.image?.node?.sourceUrl,
+  );
+  const hasTwoColumn = Boolean(
+    block.twoColumn?.leftText || block.twoColumn?.rightText,
+  );
+
+  const className = [
+    styles.layout,
+    isDark ? styles.dark : styles.light,
+    isLeftTextRightImage ? styles.leftTextRightImage : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <section
+      className={className}
+      data-section-background={block.sectionBackground?.join(" ") || undefined}
+      data-type={block.type?.join(" ") || undefined}
+    >
+      <div className={styles.inner}>
+        <div className={styles.content}>
+          <div className={styles.copy}>
+            {block.title ? (
+              <h2
+                className={styles.title}
+                dangerouslySetInnerHTML={{ __html: block.title }}
+              />
+            ) : null}
+
+            <BlogPostRichText className={styles.text} value={block.text} />
+          </div>
+
+          {hasMainImage ? (
+            <BlogPostImageFigure
+              image={block.image}
+              imageBottomText={block.imageBottomText}
+              imageMaxWidth={block.imageMaxWidth}
+            />
+          ) : null}
+        </div>
+
+        {hasNestedImages ? (
+          <div className={styles.images}>
+            <NestedImage item={block.images?.image1 ?? null} />
+            <NestedImage item={block.images?.image2 ?? null} />
+          </div>
+        ) : null}
+
+        {hasTwoColumn ? (
+          <div
+            className={`${styles.twoColumn} ${
+              isTwoColumn ? styles.twoColumnLayout : ""
+            }`}
+          >
+            <BlogPostRichText
+              className={styles.columnText}
+              value={block.twoColumn?.leftText ?? null}
+            />
+            <BlogPostRichText
+              className={styles.columnText}
+              value={block.twoColumn?.rightText ?? null}
+            />
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}

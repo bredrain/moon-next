@@ -1,0 +1,16 @@
+@use "../../../styles" as *;
+@use "../../../styles/breakpoints" as *;
+
+.imageBlock {
+  background: $color-light;
+  color: $color-prime;
+  padding: 34px 0;
+
+  @media (min-width: $breakpoint-lg) {
+    padding: 64px 0;
+  }
+}
+
+.inner {
+  @include container;
+}

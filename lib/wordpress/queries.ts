@@ -464,6 +464,104 @@ const BLOG_POST_FIELDS = /* GraphQL */ `
   }
 `;
 
+const BLOG_TEMPLATE_IMAGE_FIELDS = /* GraphQL */ `
+  fragment BlogTemplateImageFields on AcfMediaItemConnectionEdge {
+    node {
+      sourceUrl
+      altText
+      title
+      mediaItemUrl
+      mediaType
+      mimeType
+      srcSet
+      sizes
+      mediaDetails {
+        width
+        height
+      }
+    }
+  }
+`;
+
+const BLOG_POST_DETAIL_FIELDS = /* GraphQL */ `
+  ${BLOG_POST_FIELDS}
+  ${BLOG_TEMPLATE_IMAGE_FIELDS}
+
+  fragment BlogPostDetailFields on Post {
+    __typename
+    id
+    slug
+    ...BlogPostFields
+    blogTemplate {
+      blogTemplate {
+        __typename
+        fieldGroupName
+        ... on BlogTemplateBlogTemplateBlogHeroLayout {
+          title
+          publishedDate
+          writtenBy
+          keyWords {
+            title
+          }
+          image {
+            ...BlogTemplateImageFields
+          }
+        }
+        ... on BlogTemplateBlogTemplateBlogLayoutLayout {
+          title
+          text
+          type
+          sectionBackground
+          imageMaxWidth
+          imageBottomText
+          image {
+            ...BlogTemplateImageFields
+          }
+          images {
+            image1 {
+              imageMaxWidth
+              imageBottomText
+              image {
+                ...BlogTemplateImageFields
+              }
+            }
+            image2 {
+              imageMaxWidth
+              imageBottomText
+              image {
+                ...BlogTemplateImageFields
+              }
+            }
+          }
+          twoColumn {
+            leftText
+            rightText
+          }
+        }
+        ... on BlogTemplateBlogTemplateBlogImageLayout {
+          imageMaxWidth
+          imageBottomText
+          image {
+            ...BlogTemplateImageFields
+          }
+        }
+        ... on BlogTemplateBlogTemplateBlogQuoteLayout {
+          text
+          author
+        }
+        ... on BlogTemplateBlogTemplateBlogSliderLayout {
+          items {
+            imageCaption
+            image {
+              ...BlogTemplateImageFields
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
 const WORKSHOP_FIELDS = /* GraphQL */ `
   fragment WorkshopFields on WorkshopItem {
     databaseId
@@ -714,6 +812,17 @@ export const GET_LATEST_BLOG_POSTS = /* GraphQL */ `
         endCursor
         hasNextPage
       }
+    }
+  }
+`;
+
+export const GET_BLOG_POST_BY_URI = /* GraphQL */ `
+  ${BLOG_POST_DETAIL_FIELDS}
+
+  query GetBlogPostByUri($uri: String!) {
+    nodeByUri(uri: $uri) {
+      __typename
+      ...BlogPostDetailFields
     }
   }
 `;
