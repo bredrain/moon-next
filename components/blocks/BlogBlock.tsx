@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type {
   BlogBlockData,
   BlogPostData,
@@ -8,6 +7,7 @@ import { getBlogPosts, getLatestBlogPosts } from "@/lib/wordpress";
 import { BlogListing } from "./BlogListing";
 import { BlogPostsGrid } from "./BlogPostCards";
 import styles from "./BlogBlock.module.scss";
+import { Button } from "@/components/ui/Button/Button";
 
 type BlogBlockProps = {
   block: BlogBlockData;
@@ -41,9 +41,16 @@ function TeaserIntro({ block }: { block: BlogBlockData }) {
         ) : null}
       </div>
 
-      <Link className={styles.button} href="/blog/">
-        To blog
-      </Link>
+      <Button
+        label="To blog"
+        variant="secondary"
+        className={styles.toBlogButton}
+        link={{
+          title: "To blog",
+          url: "/blog/",
+          target: "",
+        }}
+      />
     </div>
   );
 }

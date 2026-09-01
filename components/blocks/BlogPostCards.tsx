@@ -60,25 +60,40 @@ function PostCard({ post }: { post: BlogPostData }) {
         </time>
       ) : null}
 
-      <span className={styles.meta}>
-        {post.title ? (
-          <span
-            className={styles.title}
-            dangerouslySetInnerHTML={{ __html: post.title }}
-          />
-        ) : null}
+      <div className={styles.meta}>
+        <div>
+          {post.title ? (
+            <h2
+              className={styles.title}
+              dangerouslySetInnerHTML={{ __html: post.title }}
+            />
+          ) : null}
 
-        {post.excerpt ? (
-          <span
-            className={styles.excerpt}
-            dangerouslySetInnerHTML={{ __html: post.excerpt }}
-          />
-        ) : null}
+          {post.excerpt ? (
+            <span
+              className={styles.excerpt}
+              dangerouslySetInnerHTML={{ __html: post.excerpt }}
+            />
+          ) : null}
+        </div>
 
-        <span aria-hidden="true" className={styles.plus}>
-          +
+        <span className={styles.plusLink}>
+          <svg
+            className={styles.plus}
+            width="26"
+            height="27"
+            viewBox="0 0 26 27"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M10.552 11.0519V0.491943H15.448V11.0519H26.008V15.9479H15.448V26.5079H10.552V15.9479H-0.00799561V11.0519H10.552Z"
+              fill="#EFEFEF"
+            />
+          </svg>
         </span>
-      </span>
+      </div>
     </Link>
   );
 }

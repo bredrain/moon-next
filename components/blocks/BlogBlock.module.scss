@@ -15,12 +15,18 @@
   }
 }
 
-.teaser {
-  padding: 24px 0 58px;
-
-  @media (min-width: $breakpoint-md) {
-    padding: 22px 0 58px;
+.toBlogButton {
+  width: fit-content;
+  @media (min-width: $breakpoint-lg) {
+    width: fit-content;
+    -webkit-text-decoration: unset;
+    text-decoration: unset;
+    margin-left: auto;
   }
+}
+
+.teaser {
+  padding: 120px 0;
 }
 
 .inner,
@@ -29,37 +35,22 @@
 }
 
 .controlsBand {
-  margin-bottom: 38px;
-  padding: 18px 0 20px;
   background: $color-light-purple;
-
-  @media (min-width: $breakpoint-md) {
-    margin-bottom: 76px;
-    padding: 28px 0 56px;
-  }
-
-  @media (min-width: $breakpoint-lg) {
-    margin-bottom: 92px;
-    padding-top: 48px;
-  }
 }
 
 .controls {
-  display: grid;
-  gap: 20px;
-  justify-items: center;
+  @include container;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 30px;
+  padding-bottom: 30px;
 
-  @media (min-width: $breakpoint-md) {
-    grid-template-columns: minmax(0, 335px) minmax(56px, auto);
-    justify-content: space-between;
-    align-items: start;
+  @media (min-width: $breakpoint-lg) {
+    flex-direction: row;
   }
-}
-
-.searchLabel,
-.sortLabel {
-  display: block;
-  width: 100%;
 }
 
 .searchLabel {
@@ -71,37 +62,40 @@
 }
 
 .sortLabel {
-  max-width: 56px;
-  justify-self: center;
+  margin-bottom: 0;
+  width: 100%;
 
   @media (min-width: $breakpoint-md) {
-    max-width: none;
+    width: auto;
   }
 }
 
-.search,
-.sort {
-  width: 100%;
-  border: 1px solid rgba($color-prime, 0.72);
-  border-radius: 0;
-  background: $color-white;
-  color: $color-text;
-  font: inherit;
-}
-
 .search {
-  min-height: 26px;
-  padding: 4px 8px 4px 24px;
-  background-image: url("data:image/svg+xml,%3Csvg width='14' height='14' viewBox='0 0 14 14' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m12 12-3.2-3.2m1-3.3A4.3 4.3 0 1 1 1.2 5.5a4.3 4.3 0 0 1 8.6 0Z' fill='none' stroke='%23767676' stroke-width='1.2'/%3E%3C/svg%3E");
-  background-position: 6px 50%;
-  background-repeat: no-repeat;
-  font-size: 12px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 300;
+  color: inherit;
+  border-radius: inherit;
+  height: 42px;
+  padding: 9px;
+  background: #fff url("/search-icon.svg") no-repeat 10px center;
+  background-size: 18px;
+  border: 1px solid #555;
+  width: 100%;
+
+  @media (min-width: $breakpoint-md) {
+    width: 536px;
+  }
 }
 
 .sort {
-  min-height: 26px;
-  padding: 4px 6px;
-  font-size: 10px;
+  font-family: canada-type-gibson, sans-serif !important;
+  font-weight: 200 !important;
+  font-size: 1rem;
+  line-height: 100%;
+  padding: 12px;
+  border: 1px solid #aaa !important;
+  height: 41px !important;
 }
 
 .visuallyHidden {
@@ -117,96 +111,24 @@
 
 .teaserIntro {
   display: grid;
-  gap: 18px;
-  margin-bottom: 48px;
-
-  @media (min-width: $breakpoint-md) {
-    grid-template-columns: minmax(0, 560px) minmax(160px, 1fr);
-    align-items: end;
-    gap: 48px;
-    margin-bottom: 58px;
-  }
-}
-
-.copy {
-  max-width: 560px;
-}
-
-.headline {
-  margin: 0 0 26px;
-  color: inherit;
-  font-size: 29px;
-  font-weight: 400;
-  line-height: 1.15;
+  margin-bottom: 60px;
+  gap: 10px;
 
   @media (min-width: $breakpoint-lg) {
-    font-size: 30px;
-  }
-}
-
-.text {
-  color: inherit;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.22;
-
-  p {
-    margin: 0 0 12px;
-    color: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit !important;
-  }
-
-  :last-child {
-    margin-bottom: 0;
-  }
-}
-
-.button {
-  display: inline-flex;
-  min-width: 102px;
-  min-height: 22px;
-  align-items: center;
-  justify-content: center;
-  justify-self: start;
-  border-radius: 999px;
-  background: $color-prime;
-  color: $color-white;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-  padding: 6px 18px;
-  text-align: center;
-  text-decoration: none;
-  text-transform: uppercase;
-
-  @media (min-width: $breakpoint-md) {
-    justify-self: end;
-    min-width: 160px;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: end;
+    gap: 48px;
   }
 }
 
 .posts {
   display: grid;
-  gap: 20px;
-
-  @media (min-width: $breakpoint-sm) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
-
+  gap: 30px;
   @media (min-width: $breakpoint-md) {
-    gap: 22px 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    gap: 20px;
   }
 }
 
@@ -214,79 +136,72 @@
   position: relative;
   display: grid;
   align-content: start;
-  border: 6px solid $color-prime;
   background: $color-prime;
   color: $color-white;
+  margin-bottom: 0;
   text-decoration: none;
 }
 
-.imageWrap {
+.controlsWrap {
   display: block;
-  aspect-ratio: 1;
-  overflow: hidden;
-  background: #d8d8d8;
+  padding-bottom: 60px;
+  @media (min-width: $breakpoint-md) {
+    padding-bottom: 120px;
+  }
+}
+
+.imageWrap {
+  position: relative;
+  background-color: #333;
+  padding: 10px 10px 0 10px;
 }
 
 .image {
-  width: 100%;
-  height: 100%;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
 }
 
 .date {
   position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 88px;
-  padding: 7px 10px 8px;
-  background: $color-light-purple;
+  top: 0px;
+  right: 0px;
+  background-color: $color-light-purple;
   color: $color-prime;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1;
-  text-align: center;
+  padding: 9px 19px;
 }
 
 .meta {
-  position: relative;
-  display: block;
-  min-height: 56px;
-  padding: 13px 52px 12px 12px;
+  background-color: #333333;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 23px 30px;
+  justify-content: space-between;
+  height: 100px;
 }
 
 .title {
-  display: block;
+  font-size: 20px;
+  margin-bottom: 0;
   color: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.12;
 }
 
 .excerpt {
-  display: block;
-  margin-top: 3px;
-  color: inherit;
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 1.2;
-
   p {
-    margin: 0;
-    color: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit !important;
+    color: var(--light);
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 0;
+    max-width: 230px;
+    @media (min-width: $breakpoint-lg) {
+      max-width: 170px;
+    }
+    @media (min-width: $breakpoint-xxl) {
+      max-width: 300px;
+    }
   }
-}
-
-.plus {
-  position: absolute;
-  right: 13px;
-  bottom: 12px;
-  color: inherit;
-  font-size: 34px;
-  font-weight: 300;
-  line-height: 0.7;
 }
 
 .status {

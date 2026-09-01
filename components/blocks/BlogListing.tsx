@@ -163,31 +163,29 @@ export function BlogListing({ initialPosts, pageSize }: BlogListingProps) {
 
   return (
     <section className={styles.blogPage}>
-      <div className={styles.controlsBand}>
-        <div className={styles.controls}>
-          <label className={styles.searchLabel}>
-            <span className={styles.visuallyHidden}>Search posts</span>
+      <div className={styles.controlsWrap}>
+        <div className={styles.controlsBand}>
+          <div className={styles.controls}>
             <input
               className={styles.search}
               onChange={(event) => setSearchInput(event.target.value)}
               type="search"
               value={searchInput}
             />
-          </label>
 
-          <label className={styles.sortLabel}>
-            <span className={styles.visuallyHidden}>Sort posts</span>
-            <select
-              className={styles.sort}
-              onChange={(event) =>
-                handleOrderChange(event.target.value as SortValue)
-              }
-              value={order}
-            >
-              <option value="DESC">Latest</option>
-              <option value="ASC">Oldest</option>
-            </select>
-          </label>
+            <div className={styles.sortLabel}>
+              <select
+                className={styles.sort}
+                onChange={(event) =>
+                  handleOrderChange(event.target.value as SortValue)
+                }
+                value={order}
+              >
+                <option value="DESC">Latest</option>
+                <option value="ASC">Oldest</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
 
