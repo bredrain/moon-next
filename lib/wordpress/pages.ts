@@ -268,7 +268,6 @@ export type BlogHeroData = {
   keyWords: BlogKeywordData[] | null;
   publishedDate: string | null;
   title: string | null;
-  writtenBy: string | null;
 };
 
 export type BlogLayoutData = {
