@@ -24,6 +24,9 @@
   @media (min-width: $breakpoint-xxl) {
     max-width: 990px;
   }
+  @media (min-width: $breakpoint-wide) {
+    max-width: 1390px;
+  }
 }
 
 .inner {
