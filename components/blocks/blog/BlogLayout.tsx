@@ -26,6 +26,10 @@ function isTwoColumnLayout(type: string[] | null): boolean {
   return hasExactOption(type, "Two Column Layout");
 }
 
+function isLeftTextRightImageLayout(type: string[] | null): boolean {
+  return hasExactOption(type, "Left Text Right Image");
+}
+
 function NestedImage({ item }: { item: BlogNestedImageData | null }) {
   if (!item?.image?.node?.sourceUrl) {
     return null;
@@ -118,6 +122,58 @@ export function BlogLayout({ block }: BlogLayoutProps) {
                 {rightText ? (
                   <BlogPostRichText className={styles.text} value={rightText} />
                 ) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (isLeftTextRightImageLayout(block.type)) {
+    const isDark = hasExactOption(block.sectionBackground, "dark");
+    const layoutClassName = [
+      styles.simpleLayout,
+      isDark ? styles.dark : styles.light,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const hasMainImage = Boolean(block.image?.node?.sourceUrl);
+
+    return (
+      <section
+        className={layoutClassName}
+        data-section-background={
+          block.sectionBackground?.join(" ") || undefined
+        }
+        data-type={block.type?.join(" ") || undefined}
+      >
+        <div className={styles.blogContainer}>
+          <div className={styles.leftTextRightImageContent}>
+            <div className={styles.leftTextRightImageText}>
+              {block.title ? (
+                <Heading
+                  as="h2"
+                  className={styles.simpleTitle}
+                  dangerouslySetInnerHTML={{ __html: block.title }}
+                />
+              ) : null}
+
+              {block.text ? (
+                <BlogPostRichText
+                  className={styles.simpleText}
+                  value={block.text}
+                />
+              ) : null}
+            </div>
+
+            {hasMainImage ? (
+              <div className={styles.leftTextRightImageMedia}>
+                <BlogPostImageFigure
+                  image={block.image}
+                  imageBottomText={block.imageBottomText}
+                  imageMaxWidth={block.imageMaxWidth}
+                />
               </div>
             ) : null}
           </div>
