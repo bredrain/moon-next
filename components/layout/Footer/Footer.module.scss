@@ -4,6 +4,12 @@
 .footer {
   width: 100%;
   color: $color-white;
+  padding-top: 60px;
+  padding-bottom: 0px;
+  @media (min-width: $breakpoint-xl) {
+    padding-top: 120px;
+  }
+
   a {
     text-decoration: none;
   }
