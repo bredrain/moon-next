@@ -56,7 +56,7 @@ export function FeaturedProjectsBlock({ block }: FeaturedProjectsBlockProps) {
                 >
                   <div className={styles.copy}>
                     {item.headline ? (
-                      <h3
+                      <h2
                         className={styles.itemHeadline}
                         dangerouslySetInnerHTML={{ __html: item.headline }}
                       />
@@ -89,9 +89,7 @@ export function FeaturedProjectsBlock({ block }: FeaturedProjectsBlockProps) {
                         width={image?.mediaDetails?.width ?? undefined}
                       />
                       {item.imageText ? (
-                        <figcaption className={styles.caption}>
-                          {item.imageText}
-                        </figcaption>
+                        <div className={styles.caption}>{item.imageText}</div>
                       ) : null}
                     </figure>
                   ) : null}

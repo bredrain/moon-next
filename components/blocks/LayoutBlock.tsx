@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button/Button";
 import type { AcfLink, LayoutBlockData } from "@/lib/wordpress";
 import styles from "./LayoutBlock.module.scss";
 
@@ -5,7 +6,9 @@ type LayoutBlockProps = {
   block: LayoutBlockData;
 };
 
-type LinkVariant = "button" | "textLink" | "download";
+type LinkVariant = "textLink" | "download";
+
+type LayoutType = "textLeft" | "imageLeft" | "textBothSides" | "download";
 
 function normalizeWordpressUrl(url: string): string {
   try {
@@ -40,26 +43,226 @@ function BlockLink({ link, variant }: { link: AcfLink; variant: LinkVariant }) {
   );
 }
 
-function hasOption(options: string[] | null, value: string): boolean {
-  return options?.some((option) => option.toLowerCase() === value) ?? false;
+function Actions({ block }: LayoutBlockProps) {
+  if (!block.button && !block.link) {
+    return null;
+  }
+
+  return (
+    <div className={styles.actions}>
+      {block.button ? (
+        <Button link={block.button} variant="primary" className={styles.btn} />
+      ) : null}
+
+      {block.link ? <BlockLink link={block.link} variant="textLink" /> : null}
+    </div>
+  );
 }
 
-function getTypeClass(type: string[] | null): string {
-  const selectedType = type?.[0]?.toLowerCase() ?? "";
+function ImageContent({ block }: LayoutBlockProps) {
+  const image = block.bild?.node;
 
-  if (selectedType.includes("image left")) {
-    return styles.imageLeft;
+  if (!image?.sourceUrl) {
+    return null;
   }
 
-  if (selectedType.includes("text both")) {
-    return styles.textBothSides;
+  const imageClassName = [
+    styles.image,
+    block.imageClass === "moon-img" ? styles.moonImage : "",
+    block.imageClass === "image-70" ? styles.image70 : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <figure className={styles.figure}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        alt={image.altText || ""}
+        className={imageClassName}
+        height={image.mediaDetails?.height ?? undefined}
+        src={image.sourceUrl}
+        width={image.mediaDetails?.width ?? undefined}
+      />
+
+      {block.imageText ? (
+        <figcaption className={styles.caption}>{block.imageText}</figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
+function Downloads({ block }: LayoutBlockProps) {
+  const downloads =
+    block.downloadLink
+      ?.map((download) => download.link)
+      .filter((link): link is AcfLink => Boolean(link?.url && link.title)) ??
+    [];
+
+  if (!downloads.length) {
+    return null;
   }
 
-  if (selectedType.includes("download")) {
-    return styles.textWithDownload;
-  }
+  return (
+    <ul className={styles.downloads}>
+      {downloads.map((download) => (
+        <BlockLink
+          key={`${download.title}-${download.url}`}
+          link={download}
+          variant="download"
+        />
+      ))}
+    </ul>
+  );
+}
 
-  return styles.textLeft;
+function TextLeftLayout({ block }: LayoutBlockProps) {
+  const hasImage = Boolean(block.bild?.node?.sourceUrl);
+
+  return (
+    <div
+      className={[
+        styles.grid,
+        styles.textLeftLayout,
+        !hasImage ? styles.noImage : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <div className={styles.copy}>
+        {block.headline ? (
+          <h2
+            className={styles.headline}
+            dangerouslySetInnerHTML={{ __html: block.headline }}
+          />
+        ) : null}
+
+        {block.text ? (
+          <div
+            className={styles.text}
+            dangerouslySetInnerHTML={{ __html: block.text }}
+          />
+        ) : null}
+
+        <Actions block={block} />
+      </div>
+
+      {hasImage ? <ImageContent block={block} /> : null}
+    </div>
+  );
+}
+
+function ImageLeftLayout({ block }: LayoutBlockProps) {
+  const hasImage = Boolean(block.bild?.node?.sourceUrl);
+
+  return (
+    <div
+      className={[
+        styles.grid,
+        styles.imageLeftLayout,
+        !hasImage ? styles.noImage : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {hasImage ? <ImageContent block={block} /> : null}
+
+      <div className={styles.copy}>
+        {block.headline ? (
+          <h2
+            className={styles.headline}
+            dangerouslySetInnerHTML={{ __html: block.headline }}
+          />
+        ) : null}
+
+        {block.text ? (
+          <div
+            className={styles.text}
+            dangerouslySetInnerHTML={{ __html: block.text }}
+          />
+        ) : null}
+
+        <Actions block={block} />
+      </div>
+    </div>
+  );
+}
+
+function TextBothSidesLayout({ block }: LayoutBlockProps) {
+  return (
+    <div className={[styles.grid, styles.textBothSidesLayout].join(" ")}>
+      <div className={styles.copy}>
+        {block.headline ? (
+          <h2
+            className={styles.headline}
+            dangerouslySetInnerHTML={{ __html: block.headline }}
+          />
+        ) : null}
+
+        {block.text ? (
+          <div
+            className={styles.text}
+            dangerouslySetInnerHTML={{ __html: block.text }}
+          />
+        ) : null}
+
+        <Actions block={block} />
+      </div>
+
+      {block.textRight ? (
+        <div className={styles.copyRight}>
+          <div
+            className={styles.text}
+            dangerouslySetInnerHTML={{ __html: block.textRight }}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function DownloadLayout({ block }: LayoutBlockProps) {
+  return (
+    <div className={styles.downloadInner}>
+      {block.headline ? (
+        <h2
+          className={styles.headline}
+          dangerouslySetInnerHTML={{ __html: block.headline }}
+        />
+      ) : null}
+
+      <div className={[styles.grid, styles.downloadLayout].join(" ")}>
+        <div className={styles.copy}>
+          {block.text ? (
+            <div
+              className={styles.text}
+              dangerouslySetInnerHTML={{ __html: block.text }}
+            />
+          ) : null}
+
+          <Actions block={block} />
+        </div>
+
+        <div className={styles.copyRight}>
+          {block.textRight ? (
+            <div
+              className={styles.text}
+              dangerouslySetInnerHTML={{ __html: block.textRight }}
+            />
+          ) : null}
+
+          <Downloads block={block} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function hasOption(options: string[] | null, value: string): boolean {
+  return (
+    options?.some((option) => option.toLowerCase() === value.toLowerCase()) ??
+    false
+  );
 }
 
 function getSectionClass(sectionClass: string[] | null): string {
@@ -74,28 +277,27 @@ function getSectionClass(sectionClass: string[] | null): string {
   return "";
 }
 
-function getImageClass(imageClass: string | null): string {
-  if (imageClass === "moon-img") {
-    return styles.moonImage;
+function getLayoutType(type: string[] | null): LayoutType {
+  const selectedType = type?.[0]?.toLowerCase() ?? "";
+
+  if (selectedType.includes("image left")) {
+    return "imageLeft";
   }
 
-  if (imageClass === "image-70") {
-    return styles.image70;
+  if (selectedType.includes("text both")) {
+    return "textBothSides";
   }
 
-  return "";
+  if (selectedType.includes("download")) {
+    return "download";
+  }
+
+  return "textLeft";
 }
 
 export function LayoutBlock({ block }: LayoutBlockProps) {
-  const image = block.bild?.node;
-  const imageSource = image?.sourceUrl;
-  const downloads =
-    block.downloadLink
-      ?.map((download) => download.link)
-      .filter((link): link is AcfLink => Boolean(link?.url && link.title)) ??
-    [];
-  const hasImage = Boolean(imageSource);
-  const hasRightColumn = Boolean(block.textRight || downloads.length);
+  const layoutType = getLayoutType(block.type);
+
   const className = [
     styles.layout,
     getSectionClass(block.sectionClass),
@@ -104,16 +306,23 @@ export function LayoutBlock({ block }: LayoutBlockProps) {
   ]
     .filter(Boolean)
     .join(" ");
-  const gridClassName = [
-    styles.grid,
-    getTypeClass(block.type),
-    hasImage ? "" : styles.noImage,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const imageClassName = [styles.image, getImageClass(block.imageClass)]
-    .filter(Boolean)
-    .join(" ");
+
+  function renderLayout() {
+    switch (layoutType) {
+      case "imageLeft":
+        return <ImageLeftLayout block={block} />;
+
+      case "textBothSides":
+        return <TextBothSidesLayout block={block} />;
+
+      case "download":
+        return <DownloadLayout block={block} />;
+
+      case "textLeft":
+      default:
+        return <TextLeftLayout block={block} />;
+    }
+  }
 
   return (
     <section
@@ -122,73 +331,7 @@ export function LayoutBlock({ block }: LayoutBlockProps) {
       data-section-class={block.sectionClass?.join(" ") || undefined}
       data-type={block.type?.join(" ") || undefined}
     >
-      <div className={styles.inner}>
-        <div className={gridClassName}>
-          <div className={styles.copy}>
-            {block.headline ? (
-              <h2
-                className={styles.headline}
-                dangerouslySetInnerHTML={{ __html: block.headline }}
-              />
-            ) : null}
-
-            {block.text ? (
-              <div
-                className={styles.text}
-                dangerouslySetInnerHTML={{ __html: block.text }}
-              />
-            ) : null}
-
-            <div className={styles.actions}>
-              {block.button ? (
-                <BlockLink link={block.button} variant="button" />
-              ) : null}
-              {block.link ? (
-                <BlockLink link={block.link} variant="textLink" />
-              ) : null}
-            </div>
-          </div>
-
-          {hasRightColumn ? (
-            <div className={styles.copyRight}>
-              {block.textRight ? (
-                <div
-                  className={styles.text}
-                  dangerouslySetInnerHTML={{ __html: block.textRight }}
-                />
-              ) : null}
-
-              {downloads.length ? (
-                <ul className={styles.downloads}>
-                  {downloads.map((download) => (
-                    <li key={`${download.title}-${download.url}`}>
-                      <BlockLink link={download} variant="download" />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          ) : null}
-
-          {imageSource ? (
-            <figure className={styles.figure}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                alt={image?.altText || ""}
-                className={imageClassName}
-                height={image?.mediaDetails?.height ?? undefined}
-                src={imageSource}
-                width={image?.mediaDetails?.width ?? undefined}
-              />
-              {block.imageText ? (
-                <figcaption className={styles.caption}>
-                  {block.imageText}
-                </figcaption>
-              ) : null}
-            </figure>
-          ) : null}
-        </div>
-      </div>
+      <div className={styles.inner}>{renderLayout()}</div>
     </section>
   );
 }

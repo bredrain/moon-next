@@ -31,6 +31,10 @@
 
 .dark {
   background-color: $color-prime;
+  .headline,
+  p {
+    color: $color-light !important;
+  }
 }
 
 .noBottomSpacing {
@@ -168,72 +172,19 @@
   margin-top: 1rem;
 }
 
-.button {
-  display: inline-block;
-  min-width: 215px;
-  padding: 10px 20px;
-  color: $color-prime;
-  background: $color-light-purple;
-  border-radius: 50px;
-  font-size: 1rem;
-  font-weight: 300;
-  line-height: 1;
-  text-align: center;
-  text-decoration: none;
-  text-transform: uppercase;
-
-  @media (min-width: $breakpoint-sm) {
-    min-width: 184px;
-    padding: 10px 25px;
-    font-size: 15px;
-  }
-
-  @media (min-width: $breakpoint-lg) {
-    min-width: 264px;
-    padding: 12px 0;
-    font-size: 18px;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    min-width: 315px;
-    padding: 16px 25px;
-    font-size: 1.2rem;
-  }
-}
-
-.textLink,
-.download {
-  display: block;
-  color: #757575;
-  font-size: 0.9rem;
-  font-weight: 400;
-  text-decoration-color: #999999;
-  text-decoration-line: underline !important;
-  text-decoration-thickness: 1px !important;
-
-  @media (min-width: $breakpoint-md) {
-    font-size: 18px;
-  }
-
-  @media (min-width: $breakpoint-lg) {
-    font-size: 21px;
-    text-underline-offset: 8px;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    font-size: 20px;
-  }
-}
-
 .figure {
   margin: 0;
 }
 
-.image {
-  width: 100%;
-  height: auto;
-  background: #e4e4e4;
-  object-fit: cover;
+.btn {
+  margin-top: 46px;
+  @media (min-width: $breakpoint-xl) {
+    margin-top: 87px;
+  }
+}
+
+.primary:first-of-type {
+  padding-top: 120px;
 }
 
 .moonImage {
@@ -252,10 +203,35 @@
   line-height: 1.3;
 }
 
-.downloads {
-  display: grid;
-  gap: 0.875rem;
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
+.downloadInner {
+  .grid {
+    gap: 0;
+    @media (min-width: $breakpoint-lg) {
+      gap: 30px;
+    }
+  }
+  .downloads {
+    margin: 0 auto;
+    border: 1px solid $color-prime;
+    padding: 30px;
+    width: fit-content;
+    a {
+      text-decoration: none;
+      text-decoration-line: none !important;
+
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      &::before {
+        content: "";
+        background-image: url("/download_icon.svg");
+        width: 20px;
+        height: 20px;
+        display: block;
+        background-position: center;
+        background-size: contain;
+        background-repeat: no-repeat;
+      }
+    }
+  }
 }
