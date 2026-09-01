@@ -21,6 +21,7 @@ export {
 } from "./posts";
 export {
   formatSlugAsUri,
+  getFooterBackground,
   getLayoutBlocks,
   getWordpressFrontPage,
   getWordpressPageByUri,

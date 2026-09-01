@@ -8,6 +8,9 @@ import {
 type PageTemplate = {
   __typename: string;
   templateName: string | null;
+  pageOptions?: {
+    footerBackground: string[] | null;
+  } | null;
   layoutBlocks?: {
     layoutBlocks: LayoutBlock[] | null;
   } | null;
@@ -454,6 +457,11 @@ export function isBlockPageTemplate(page: WordpressPage): boolean {
 export function getLayoutBlocks(page: WordpressPage): LayoutBlock[] {
   return page.template?.layoutBlocks?.layoutBlocks ?? [];
 }
+
+export function getFooterBackground(page: WordpressPage): string | null {
+  return page.template?.pageOptions?.footerBackground?.[0] ?? null;
+}
+
 export async function getWordpressFrontPage(): Promise<WordpressPage | null> {
   const settings = await wordpressGraphQL<FrontPageSettingsResponse>(
     GET_FRONT_PAGE_SETTINGS,

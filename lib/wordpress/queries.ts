@@ -714,6 +714,9 @@ const PAGE_FIELDS = /* GraphQL */ `
       __typename
       templateName
       ... on Template_BlockPage {
+        pageOptions {
+          footerBackground
+        }
         layoutBlocks {
           layoutBlocks {
             __typename
