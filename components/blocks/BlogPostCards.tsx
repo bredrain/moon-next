@@ -1,4 +1,5 @@
 import type { BlogPostData } from "@/lib/wordpress";
+import Image from "next/image";
 import Link from "next/link";
 import styles from "./BlogBlock.module.scss";
 
@@ -43,11 +44,12 @@ function PostCard({ post }: { post: BlogPostData }) {
     <Link className={styles.card} href={postUrl}>
       <span className={styles.imageWrap}>
         {image?.sourceUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             alt={image.altText || post.title || image.title || ""}
             className={styles.image}
             height={image.mediaDetails?.height ?? undefined}
+            loading="lazy"
+            sizes="(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw"
             src={image.sourceUrl}
             width={image.mediaDetails?.width ?? undefined}
           />
