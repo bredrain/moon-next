@@ -66,8 +66,20 @@
     border: 1px solid $color-light-purple;
     border-radius: 50px;
     font-size: 18px;
+    line-height: 1.5;
     font-weight: 400;
-    line-height: 1.2;
+  }
+}
+
+.imageWrapper {
+  max-width: 2500px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  height: auto;
+  @media (min-width: $breakpoint-xl) {
+    max-height: 717px;
   }
 }
 
@@ -87,7 +99,6 @@
 .bottom {
   background: $color-light;
   color: $color-prime;
-  padding: 34px 0 48px;
 }
 
 .bottomInner {
@@ -96,27 +107,29 @@
 
 .bottomInfo {
   display: flex;
+  flex-direction: column;
+  padding-top: 79px;
   flex-wrap: wrap;
-  gap: 26px 56px;
+  gap: 45px;
+  padding-bottom: 67px;
+  color: $color-prime;
+  border-bottom: 1px solid $color-prime;
+  @media (min-width: $breakpoint-md) {
+    flex-direction: row;
+    gap: 70px;
+  }
 }
 
 .bottomInfoItem {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 
   span,
   time {
-    color: inherit;
-    font-size: 18px;
-    font-weight: 200;
-    line-height: 1.3;
-  }
-
-  span:first-child {
-    color: $color-light-purple;
-    font-weight: 400;
-    text-transform: uppercase;
+    display: inline-block;
+    font-size: 24px;
+    color: $color-prime;
+    font-weight: 300;
   }
 }

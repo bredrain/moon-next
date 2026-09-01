@@ -50,14 +50,16 @@ export function BlogHero({ block, post }: BlogHeroProps) {
         </div>
       </div>
 
-      {image?.sourceUrl ? (
-        <div
-          aria-label={image.altText || image.title || undefined}
-          className={styles.image}
-          role={image.altText || image.title ? "img" : undefined}
-          style={imageStyle}
-        />
-      ) : null}
+      <div className={styles.imageWrapper}>
+        {image?.sourceUrl ? (
+          <div
+            aria-label={image.altText || image.title || undefined}
+            className={styles.image}
+            role={image.altText || image.title ? "img" : undefined}
+            style={imageStyle}
+          />
+        ) : null}
+      </div>
 
       {block.writtenBy || block.publishedDate ? (
         <div className={styles.bottom}>
