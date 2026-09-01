@@ -6,11 +6,9 @@
 }
 
 .content {
-  min-height: 16.625rem;
   color: $color-light;
   padding: 120px 0 40px 0;
   background: $color-prime;
-
   @media (min-width: $breakpoint-md) {
     padding: 160px 0 60px 0;
   }
@@ -18,12 +16,16 @@
 
 .inner {
   @include container;
+  margin-bottom: 5px;
+  @media (min-width: $breakpoint-xl) {
+    margin-bottom: 28px;
+  }
 }
 
 .headline {
   flex: 0 0 auto;
   width: 100%;
-
+  margin-bottom: 0.5rem;
   @media (min-width: $breakpoint-md) {
     width: 66.66666667%;
   }
