@@ -22,6 +22,10 @@ function isSimpleLayout(type: string[] | null): boolean {
   return !type?.length || hasExactOption(type, "Simple Layout");
 }
 
+function isTwoColumnLayout(type: string[] | null): boolean {
+  return hasExactOption(type, "Two Column Layout");
+}
+
 function NestedImage({ item }: { item: BlogNestedImageData | null }) {
   if (!item?.image?.node?.sourceUrl) {
     return null;
@@ -69,6 +73,52 @@ export function BlogLayout({ block }: BlogLayoutProps) {
                 className={styles.simpleText}
                 value={block.text}
               />
+            ) : null}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (isTwoColumnLayout(block.type)) {
+    const isDark = hasExactOption(block.sectionBackground, "dark");
+    const twoColumnClassName = [
+      styles.simpleLayout,
+      isDark ? styles.dark : styles.light,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const leftText = block.twoColumn?.leftText ?? null;
+    const rightText = block.twoColumn?.rightText ?? null;
+
+    return (
+      <section
+        className={twoColumnClassName}
+        data-section-background={
+          block.sectionBackground?.join(" ") || undefined
+        }
+        data-type={block.type?.join(" ") || undefined}
+      >
+        <div className={styles.blogContainer}>
+          <div className={styles.simpleContent}>
+            {block.title ? (
+              <Heading
+                as="h2"
+                className={styles.simpleTitle}
+                dangerouslySetInnerHTML={{ __html: block.title }}
+              />
+            ) : null}
+
+            {leftText || rightText ? (
+              <div className={styles.twoColumnContent}>
+                {leftText ? (
+                  <BlogPostRichText className={styles.text} value={leftText} />
+                ) : null}
+
+                {rightText ? (
+                  <BlogPostRichText className={styles.text} value={rightText} />
+                ) : null}
+              </div>
             ) : null}
           </div>
         </div>
