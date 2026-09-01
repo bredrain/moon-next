@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { BlogPostsData } from "@/lib/wordpress";
+import { Pagination } from "@/components/ui/Pagination/Pagination";
 import { BlogPostsGrid } from "./BlogPostCards";
 import styles from "./BlogBlock.module.scss";
 
@@ -202,33 +203,15 @@ export function BlogListing({ initialPosts, pageSize }: BlogListingProps) {
           <BlogPostsGrid posts={currentPosts.nodes} />
         ) : null}
 
-        {pageNumbers.length > 1 ? (
-          <nav className={styles.pagination} aria-label="Blog pagination">
-            {pageNumbers.map((pageNumber) => (
-              <button
-                aria-current={pageNumber === currentPage ? "page" : undefined}
-                className={styles.pageButton}
-                disabled={isLoading && pageNumber !== currentPage}
-                key={pageNumber}
-                onClick={() => handlePageChange(pageNumber)}
-                type="button"
-              >
-                {pageNumber}
-              </button>
-            ))}
-
-            {hasNextPage ? (
-              <button
-                className={styles.pageButton}
-                disabled={isLoading}
-                onClick={() => handlePageChange(currentPage + 1)}
-                type="button"
-              >
-                &gt;
-              </button>
-            ) : null}
-          </nav>
-        ) : null}
+        <Pagination
+          ariaLabel="Blog pagination"
+          currentPage={currentPage}
+          hasNextPage={hasNextPage}
+          isLoading={isLoading}
+          onPageChange={handlePageChange}
+          pages={pageNumbers}
+          variant="compact"
+        />
       </div>
     </section>
   );

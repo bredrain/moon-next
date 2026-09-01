@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { EventsData, EventSortOrder, WorkshopData } from "@/lib/wordpress";
+import { Pagination } from "@/components/ui/Pagination/Pagination";
 import styles from "./EventsListBlock.module.scss";
 
 type EventsListProps = {
@@ -341,44 +342,15 @@ export function EventsList({ initialEvents, pageSize }: EventsListProps) {
           <EventGroups events={currentEvents.nodes} />
         ) : null}
 
-        {pageNumbers.length > 1 ? (
-          <nav className={styles.pagination} aria-label="Event pagination">
-            {currentEvents?.pageInfo.hasPreviousPage ? (
-              <button
-                className={styles.pageButton}
-                disabled={isLoading}
-                onClick={() => handlePageChange(currentPage - 1)}
-                type="button"
-                aria-label="Previous page"
-              >
-                &lt;
-              </button>
-            ) : null}
-            {pageNumbers.map((pageNumber) => (
-              <button
-                aria-current={pageNumber === currentPage ? "page" : undefined}
-                className={styles.pageButton}
-                disabled={isLoading && pageNumber !== currentPage}
-                key={pageNumber}
-                onClick={() => handlePageChange(pageNumber)}
-                type="button"
-              >
-                {pageNumber}
-              </button>
-            ))}
-
-            {currentEvents?.pageInfo.hasNextPage ? (
-              <button
-                className={styles.pageButton}
-                disabled={isLoading}
-                onClick={() => handlePageChange(currentPage + 1)}
-                type="button"
-              >
-                &gt;
-              </button>
-            ) : null}
-          </nav>
-        ) : null}
+        <Pagination
+          ariaLabel="Event pagination"
+          currentPage={currentPage}
+          hasNextPage={currentEvents?.pageInfo.hasNextPage}
+          hasPreviousPage={currentEvents?.pageInfo.hasPreviousPage}
+          isLoading={isLoading}
+          onPageChange={handlePageChange}
+          pages={pageNumbers}
+        />
       </div>
     </section>
   );

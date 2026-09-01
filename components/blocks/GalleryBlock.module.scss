@@ -204,7 +204,7 @@
     display: block;
   }
 
-  p {
+  p,div {
     -webkit-line-clamp: 1;
     display: none;
     -webkit-box-orient: vertical;

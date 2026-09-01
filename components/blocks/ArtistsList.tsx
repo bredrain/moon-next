@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ArtistData, ArtistsData, ArtistSortOrder } from "@/lib/wordpress";
 import styles from "./ArtistsListBlock.module.scss";
 import { Button } from "@/components/ui/Button/Button";
+import { Pagination } from "@/components/ui/Pagination/Pagination";
 
 type ArtistsListProps = {
   initialArtists: ArtistsData;
@@ -285,44 +286,15 @@ export function ArtistsList({ initialArtists, pageSize }: ArtistsListProps) {
           </div>
         ) : null}
 
-        {pageNumbers.length > 1 ? (
-          <nav className={styles.pagination} aria-label="Artist pagination">
-            {currentArtists?.pageInfo.hasPreviousPage ? (
-              <button
-                className={styles.pageButton}
-                disabled={isLoading}
-                onClick={() => handlePageChange(currentPage - 1)}
-                type="button"
-                aria-label="Previous page"
-              >
-                &lt;
-              </button>
-            ) : null}
-            {pageNumbers.map((pageNumber) => (
-              <button
-                aria-current={pageNumber === currentPage ? "page" : undefined}
-                className={styles.pageButton}
-                disabled={isLoading && pageNumber !== currentPage}
-                key={pageNumber}
-                onClick={() => handlePageChange(pageNumber)}
-                type="button"
-              >
-                {pageNumber}
-              </button>
-            ))}
-
-            {currentArtists?.pageInfo.hasNextPage ? (
-              <button
-                className={styles.pageButton}
-                disabled={isLoading}
-                onClick={() => handlePageChange(currentPage + 1)}
-                type="button"
-              >
-                &gt;
-              </button>
-            ) : null}
-          </nav>
-        ) : null}
+        <Pagination
+          ariaLabel="Artist pagination"
+          currentPage={currentPage}
+          hasNextPage={currentArtists?.pageInfo.hasNextPage}
+          hasPreviousPage={currentArtists?.pageInfo.hasPreviousPage}
+          isLoading={isLoading}
+          onPageChange={handlePageChange}
+          pages={pageNumbers}
+        />
       </div>
     </>
   );
