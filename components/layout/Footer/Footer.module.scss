@@ -20,12 +20,18 @@
   a {
     color: $color-light;
   }
+  .bottomList li + li::before {
+    background: $color-light;
+  }
 }
 
 .lightmode {
   background: $color-light;
   a {
     color: $color-prime;
+  }
+  .bottomList li + li::before {
+    background: $color-prime;
   }
   .top,
   .emailInput,
@@ -53,7 +59,6 @@
 
   @media (min-width: $breakpoint-lg) {
     grid-template-columns: minmax(0, 1fr) minmax(420px, 0.78fr);
-    gap: clamp(56px, 9vw, 148px);
   }
   @media (min-width: $breakpoint-xl) {
     padding: 50px 40px;
@@ -62,8 +67,11 @@
 
 .topNavigation {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr 1fr;
   max-width: 610px;
+  @media (min-width: $breakpoint-md) {
+    grid-template-columns: 0.7fr 1fr;
+  }
 }
 
 .topList,
@@ -189,10 +197,6 @@
   font-size: 16px;
   font-weight: 200;
   line-height: 1.25;
-
-  @media (min-width: $breakpoint-md) {
-    font-size: 18px;
-  }
 }
 
 .honeypot {
@@ -224,7 +228,7 @@
   width: 1px;
   height: 30px;
   margin-inline: 16px;
-  background: currentColor;
+
   content: "";
 
   @media (min-width: $breakpoint-lg) {
