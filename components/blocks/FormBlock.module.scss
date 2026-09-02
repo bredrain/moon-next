@@ -90,7 +90,7 @@
 
 .form {
   display: grid;
-  gap: 18px;
+  gap: 35px;
 }
 
 .field {
@@ -151,6 +151,23 @@
 
   @media (min-width: $breakpoint-lg) {
     justify-content: flex-end;
+  }
+}
+
+.roleSelect {
+  height: 41px;
+  width: fit-content;
+}
+
+.roleFile {
+  padding: 10px;
+
+  width: 100%;
+  display: block;
+  color: $color-prime;
+  background-color: #fff;
+  &[type="file"]::file-selector-button {
+    display: none;
   }
 }
 

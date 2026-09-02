@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 import type { FormBlockData } from "@/lib/wordpress/pages";
 import styles from "./FormBlock.module.scss";
 
@@ -12,6 +12,8 @@ type FormValues = {
   name: string;
   email: string;
   subject: string;
+  role: string;
+  file: File | null;
   message: string;
 };
 
@@ -30,8 +32,21 @@ const initialValues: FormValues = {
   name: "",
   email: "",
   subject: "",
+  role: "Team member",
+  file: null,
   message: "",
 };
+
+const aboutUsRoleOptions = [
+  "Team member",
+  "Intern",
+  "Volunteer",
+  "Ambassador",
+  "Partner",
+];
+
+const aboutUsFileTypes = [".jpg", ".png", ".pdf", ".doc", ".zip", ".txt"];
+const maxAboutUsFileSize = 5 * 1024 * 1024;
 
 function hasOption(options: string[] | null, value: string): boolean {
   return (
@@ -49,23 +64,61 @@ function getModeClass(mode: string[] | null): string {
   return styles.dark;
 }
 
+function isAboutUsShortcode(shortcode: string | null): boolean {
+  return shortcode?.includes('contact-form-7 id="6269305"') ?? false;
+}
+
+function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function validateAboutUsForm(
+  values: FormValues,
+): Partial<Record<keyof FormValues, string>> {
+  const fieldErrors: Partial<Record<keyof FormValues, string>> = {};
+
+  if (!values.name.trim()) {
+    fieldErrors.name = "Please fill out this field.";
+  }
+
+  if (!values.email.trim()) {
+    fieldErrors.email = "Please fill out this field.";
+  } else if (!isValidEmail(values.email)) {
+    fieldErrors.email = "Please enter a valid email address.";
+  }
+
+  if (values.file && values.file.size > maxAboutUsFileSize) {
+    fieldErrors.file = "Please upload a file no larger than 5 MB.";
+  }
+
+  return fieldErrors;
+}
+
 async function submitFormBlock(
   values: FormValues,
-  context: Pick<FormBlockData, "id" | "shortcode">,
+  context: Pick<FormBlockData, "id" | "shortcode"> & { isAboutUs: boolean },
 ): Promise<SubmitResponse> {
+  const formData = new FormData();
+
+  formData.append("id", context.id ?? "");
+  formData.append("shortcode", context.shortcode ?? "");
+  formData.append("your-name", values.name);
+  formData.append("your-email", values.email);
+  formData.append("your-message", values.message);
+
+  if (context.isAboutUs) {
+    formData.append("your-role", values.role);
+
+    if (values.file) {
+      formData.append("file-291", values.file);
+    }
+  } else {
+    formData.append("your-subject", values.subject);
+  }
+
   const response = await fetch("/api/contact-form", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      name: values.name,
-      email: values.email,
-      subject: values.subject,
-      message: values.message,
-      id: context.id,
-      shortcode: context.shortcode,
-    }),
+    body: formData,
   });
 
   const data = (await response.json()) as SubmitResponse;
@@ -85,8 +138,10 @@ export function FormBlock({ block }: FormBlockProps) {
   const [formMessage, setFormMessage] = useState("");
   const [formStatus, setFormStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const hasContent = Boolean(block.title || block.text);
+  const isAboutUs = isAboutUsShortcode(block.shortcode);
 
   const className = [
     styles.formBlock,
@@ -97,7 +152,9 @@ export function FormBlock({ block }: FormBlockProps) {
     .join(" ");
 
   function handleChange(
-    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    event: ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >,
   ) {
     const { name, value } = event.target;
 
@@ -117,6 +174,25 @@ export function FormBlock({ block }: FormBlockProps) {
     setFormStatus("");
   }
 
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null;
+
+    setValues((currentValues) => ({
+      ...currentValues,
+      file,
+    }));
+
+    if (errors.file) {
+      setErrors((currentErrors) => ({
+        ...currentErrors,
+        file: undefined,
+      }));
+    }
+
+    setFormMessage("");
+    setFormStatus("");
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -126,9 +202,20 @@ export function FormBlock({ block }: FormBlockProps) {
     setIsSubmitting(true);
 
     try {
+      if (isAboutUs) {
+        const fieldErrors = validateAboutUsForm(values);
+
+        if (Object.keys(fieldErrors).length > 0) {
+          setErrors(fieldErrors);
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
       const data = await submitFormBlock(values, {
         id: block.id,
         shortcode: block.shortcode,
+        isAboutUs,
       });
 
       const fieldErrors: Partial<Record<keyof FormValues, string>> = {};
@@ -146,6 +233,14 @@ export function FormBlock({ block }: FormBlockProps) {
           fieldErrors.subject = invalidField.message;
         }
 
+        if (invalidField.field === "your-role") {
+          fieldErrors.role = invalidField.message;
+        }
+
+        if (invalidField.field === "file-291") {
+          fieldErrors.file = invalidField.message;
+        }
+
         if (invalidField.field === "your-message") {
           fieldErrors.message = invalidField.message;
         }
@@ -159,6 +254,9 @@ export function FormBlock({ block }: FormBlockProps) {
       }
 
       setValues(initialValues);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
       setFormMessage(data.message || "");
       setFormStatus(data.status || "mail_sent");
     } catch (error) {
@@ -245,36 +343,117 @@ export function FormBlock({ block }: FormBlockProps) {
                 ) : null}
               </div>
 
-              <div className={styles.field}>
-                <label className={styles.label} htmlFor={`${block.id}-subject`}>
-                  Subject *
-                </label>
+              {isAboutUs ? (
+                <>
+                  <div className={styles.field}>
+                    <label
+                      className={styles.label}
+                      htmlFor={`${block.id}-role`}
+                    >
+                      Your Role
+                    </label>
 
-                <input
-                  className={`${styles.input} ${
-                    errors.subject ? styles.invalid : ""
-                  }`}
-                  id={`${block.id}-subject`}
-                  name="subject"
-                  onChange={handleChange}
-                  type="text"
-                  value={values.subject}
-                  aria-invalid={Boolean(errors.subject)}
-                  aria-describedby={
-                    errors.subject ? `${block.id}-subject-error` : undefined
-                  }
-                />
+                    <select
+                      className={`${styles.input} ${styles.roleSelect} ${
+                        errors.role ? styles.invalid : ""
+                      }`}
+                      id={`${block.id}-role`}
+                      name="role"
+                      onChange={handleChange}
+                      value={values.role}
+                      aria-invalid={Boolean(errors.role)}
+                      aria-describedby={
+                        errors.role ? `${block.id}-role-error` : undefined
+                      }
+                    >
+                      {aboutUsRoleOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
 
-                {errors.subject ? (
-                  <span
-                    className={styles.error}
-                    id={`${block.id}-subject-error`}
-                    role="alert"
+                    {errors.role ? (
+                      <span
+                        className={styles.error}
+                        id={`${block.id}-role-error`}
+                        role="alert"
+                      >
+                        {errors.role}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className={styles.field}>
+                    <label
+                      className={styles.label}
+                      htmlFor={`${block.id}-file`}
+                    >
+                      Upload (CV/Portfolio/other)
+                    </label>
+
+                    <input
+                      accept={aboutUsFileTypes.join(",")}
+                      className={`${styles.input} ${styles.roleFile} ${
+                        errors.file ? styles.invalid : ""
+                      }`}
+                      id={`${block.id}-file`}
+                      name="file"
+                      onChange={handleFileChange}
+                      ref={fileInputRef}
+                      type="file"
+                      aria-invalid={Boolean(errors.file)}
+                      aria-describedby={
+                        errors.file ? `${block.id}-file-error` : undefined
+                      }
+                    />
+
+                    {errors.file ? (
+                      <span
+                        className={styles.error}
+                        id={`${block.id}-file-error`}
+                        role="alert"
+                      >
+                        {errors.file}
+                      </span>
+                    ) : null}
+                  </div>
+                </>
+              ) : (
+                <div className={styles.field}>
+                  <label
+                    className={styles.label}
+                    htmlFor={`${block.id}-subject`}
                   >
-                    {errors.subject}
-                  </span>
-                ) : null}
-              </div>
+                    Subject *
+                  </label>
+
+                  <input
+                    className={`${styles.input} ${
+                      errors.subject ? styles.invalid : ""
+                    }`}
+                    id={`${block.id}-subject`}
+                    name="subject"
+                    onChange={handleChange}
+                    type="text"
+                    value={values.subject}
+                    aria-invalid={Boolean(errors.subject)}
+                    aria-describedby={
+                      errors.subject ? `${block.id}-subject-error` : undefined
+                    }
+                  />
+
+                  {errors.subject ? (
+                    <span
+                      className={styles.error}
+                      id={`${block.id}-subject-error`}
+                      role="alert"
+                    >
+                      {errors.subject}
+                    </span>
+                  ) : null}
+                </div>
+              )}
 
               <div className={styles.field}>
                 <label className={styles.label} htmlFor={`${block.id}-message`}>
@@ -324,7 +503,7 @@ export function FormBlock({ block }: FormBlockProps) {
                   disabled={isSubmitting}
                   type="submit"
                 >
-                  {isSubmitting ? "Sending..." : "Send"}
+                  {isSubmitting ? "Sending..." : isAboutUs ? "SEND" : "Send"}
                 </button>
               </div>
             </form>

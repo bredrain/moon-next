@@ -1,33 +1,104 @@
 import { NextResponse } from "next/server";
 
-type RequestBody = {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
+type ContactFormConfig = {
+  contactFormId: string;
+  unitTag: string;
+};
+
+type LegacyRequestBody = {
+  name?: string;
+  email?: string;
+  subject?: string;
+  message?: string;
   id?: string;
   shortcode?: string | null;
 };
 
+const generalFormConfig: ContactFormConfig = {
+  contactFormId: "3758",
+  unitTag: "wpcf7-f3758-p0-o1",
+};
+
+const aboutUsFormConfig: ContactFormConfig = {
+  contactFormId: "6269305",
+  unitTag: "wpcf7-f6269305-p0-o1",
+};
+
+function getValue(formData: FormData, name: string): string {
+  const value = formData.get(name);
+
+  return typeof value === "string" ? value : "";
+}
+
+function isAboutUsShortcode(shortcode: string): boolean {
+  return shortcode.includes('contact-form-7 id="6269305"');
+}
+
+function getLegacyValue(
+  body: LegacyRequestBody,
+  name: keyof LegacyRequestBody,
+): string {
+  const value = body[name];
+
+  return typeof value === "string" ? value : "";
+}
+
+async function getRequestFormData(request: Request): Promise<FormData> {
+  const contentType = request.headers.get("content-type") ?? "";
+
+  if (contentType.includes("application/json")) {
+    const body = (await request.json()) as LegacyRequestBody;
+    const formData = new FormData();
+
+    formData.append("id", getLegacyValue(body, "id"));
+    formData.append("shortcode", getLegacyValue(body, "shortcode"));
+    formData.append("your-name", getLegacyValue(body, "name"));
+    formData.append("your-email", getLegacyValue(body, "email"));
+    formData.append("your-subject", getLegacyValue(body, "subject"));
+    formData.append("your-message", getLegacyValue(body, "message"));
+
+    return formData;
+  }
+
+  return request.formData();
+}
+
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as RequestBody;
+    const requestFormData = await getRequestFormData(request);
+    const shortcode = getValue(requestFormData, "shortcode");
+    const isAboutUs = isAboutUsShortcode(shortcode);
+    const config = isAboutUs ? aboutUsFormConfig : generalFormConfig;
 
     const formData = new FormData();
 
-    formData.append("_wpcf7", "3758");
+    formData.append("_wpcf7", config.contactFormId);
     formData.append("_wpcf7_version", "6.1.2");
     formData.append("_wpcf7_locale", "en_US");
-    formData.append("_wpcf7_unit_tag", "wpcf7-f3758-p0-o1");
+    formData.append("_wpcf7_unit_tag", config.unitTag);
     formData.append("_wpcf7_container_post", "0");
 
-    formData.append("your-name", body.name);
-    formData.append("your-email", body.email);
-    formData.append("your-subject", body.subject);
-    formData.append("your-message", body.message);
+    formData.append("your-name", getValue(requestFormData, "your-name"));
+    formData.append("your-email", getValue(requestFormData, "your-email"));
+    formData.append("your-message", getValue(requestFormData, "your-message"));
+
+    if (isAboutUs) {
+      const upload = requestFormData.get("file-291");
+
+      formData.append("your-role", getValue(requestFormData, "your-role"));
+
+      if (upload instanceof File && upload.size > 0) {
+        formData.append("file-291", upload);
+      }
+    } else {
+      formData.append(
+        "your-subject",
+        getValue(requestFormData, "your-subject"),
+      );
+    }
 
     const response = await fetch(
-      `${process.env.WORDPRESS_URL}/wp-json/contact-form-7/v1/contact-forms/3758/feedback`,
+      `${process.env.WORDPRESS_URL}/wp-json/contact-form-7/v1/contact-forms/${config.contactFormId}/feedback`,
       {
         method: "POST",
         body: formData,
