@@ -2,6 +2,8 @@
 
 import type { BlogSliderData } from "@/lib/wordpress";
 import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 import { BlogPostMedia } from "./BlogPostMedia";
 import styles from "./BlogSlider.module.scss";
 

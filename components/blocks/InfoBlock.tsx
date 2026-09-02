@@ -8,6 +8,8 @@ import type {
   InfoBlockImageData,
 } from "@/lib/wordpress";
 import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 import styles from "./InfoBlock.module.scss";
 
 type InfoBlockProps = {

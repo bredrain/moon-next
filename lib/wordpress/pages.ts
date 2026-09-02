@@ -2,6 +2,7 @@ import { wordpressGraphQL } from "./graphql";
 import {
   GET_FRONT_PAGE_SETTINGS,
   GET_PAGE_BY_DATABASE_ID,
+  GET_PAGE_WORKSHOPS,
   GET_PAGE_BY_URI,
 } from "./queries";
 
@@ -235,7 +236,7 @@ export type BlogPostData = {
   date: string | null;
   uri: string | null;
   excerpt: string | null;
-  content: string | null;
+  content?: string | null;
   categories?: {
     nodes: BlogPostCategoryData[];
   } | null;
@@ -438,13 +439,13 @@ type FrontPageSettingsResponse = {
 
 type PageByDatabaseIdResponse = {
   page: WordpressPage | null;
-  workshop: {
-    nodes: WorkshopData[];
-  };
 };
 
 type PageByUriResponse = {
   nodeByUri: WordpressPage | { __typename: string } | null;
+};
+
+type PageWorkshopsResponse = {
   workshop: {
     nodes: WorkshopData[];
   };
@@ -460,6 +461,42 @@ export function getLayoutBlocks(page: WordpressPage): LayoutBlock[] {
 
 export function getFooterBackground(page: WordpressPage): string | null {
   return page.template?.pageOptions?.footerBackground?.[0] ?? null;
+}
+
+function isEventsGalleryBlock(block: LayoutBlock): block is GalleryBlockData {
+  return (
+    block.__typename === "LayoutBlocksLayoutBlocksGalleryLayout" &&
+    "type" in block &&
+    Boolean(block.type?.some((type) => type.toLowerCase().includes("events")))
+  );
+}
+
+function needsPageWorkshops(page: WordpressPage): boolean {
+  return getLayoutBlocks(page).some(isEventsGalleryBlock);
+}
+
+async function getPageWorkshops(): Promise<WorkshopData[]> {
+  const data = await wordpressGraphQL<PageWorkshopsResponse>(
+    GET_PAGE_WORKSHOPS,
+  );
+
+  return data.workshop?.nodes ?? [];
+}
+
+async function withRequiredWorkshops(
+  page: WordpressPage,
+): Promise<WordpressPage> {
+  if (!needsPageWorkshops(page)) {
+    return {
+      ...page,
+      workshops: [],
+    };
+  }
+
+  return {
+    ...page,
+    workshops: await getPageWorkshops(),
+  };
 }
 
 export async function getWordpressFrontPage(): Promise<WordpressPage | null> {
@@ -485,10 +522,7 @@ export async function getWordpressFrontPage(): Promise<WordpressPage | null> {
     return null;
   }
 
-  return {
-    ...data.page,
-    workshops: data.workshop?.nodes ?? [],
-  };
+  return withRequiredWorkshops(data.page);
 }
 
 export async function getWordpressPageByUri(
@@ -502,10 +536,7 @@ export async function getWordpressPageByUri(
     return null;
   }
 
-  return {
-    ...data.nodeByUri,
-    workshops: data.workshop?.nodes ?? [],
-  };
+  return withRequiredWorkshops(data.nodeByUri);
 }
 
 export function formatSlugAsUri(slug: string): string {

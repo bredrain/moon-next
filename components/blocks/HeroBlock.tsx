@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import Image from "next/image";
 import type { AcfLink, HeroBlockData } from "@/lib/wordpress";
 import styles from "./HeroBlock.module.scss";
 import { Button } from "@/components/ui/Button/Button";
@@ -6,20 +6,6 @@ import { Heading } from "@/components/ui/Heading/Heading";
 type HeroBlockProps = {
   block: HeroBlockData;
 };
-
-function normalizeWordpressUrl(url: string): string {
-  try {
-    const parsedUrl = new URL(url);
-
-    if (parsedUrl.hostname === "iota.lizaland.de") {
-      return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
-    }
-  } catch {
-    return url;
-  }
-
-  return url;
-}
 
 export function HeroBlock({ block }: HeroBlockProps) {
   const image = block.bild?.node;
@@ -32,11 +18,8 @@ export function HeroBlock({ block }: HeroBlockProps) {
   ]
     .filter(Boolean)
     .join(" ");
-  const imageStyle = image?.sourceUrl
-    ? ({
-        backgroundImage: `url("${image.sourceUrl}")`,
-      } satisfies CSSProperties)
-    : undefined;
+  const imageWidth = image?.mediaDetails?.width ?? 2500;
+  const imageHeight = image?.mediaDetails?.height ?? 1406;
 
   return (
     <section className={className}>
@@ -67,11 +50,14 @@ export function HeroBlock({ block }: HeroBlockProps) {
 
       {image?.sourceUrl ? (
         <div className={styles.imagewrap}>
-          <div
-            aria-label={image.altText || image.title || undefined}
+          <Image
+            alt={image.altText || image.title || ""}
             className={styles.image}
-            role={image.altText || image.title ? "img" : undefined}
-            style={imageStyle}
+            height={imageHeight}
+            priority
+            sizes="100vw"
+            src={image.sourceUrl}
+            width={imageWidth}
           />
         </div>
       ) : null}

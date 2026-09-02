@@ -9,6 +9,8 @@ import type {
   GalleryImageData,
   WorkshopData,
 } from "@/lib/wordpress";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 import styles from "./GalleryBlock.module.scss";
 
 type GalleryBlockProps = {

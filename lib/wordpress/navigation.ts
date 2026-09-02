@@ -34,6 +34,8 @@ type PrimaryNavigationResponse = {
 
 type NavigationByMenuSlugResponse = PrimaryNavigationResponse;
 
+const NAVIGATION_REVALIDATE_SECONDS = 300;
+
 function normalizeWordpressHref(item: WordpressMenuItem): string | null {
   if (item.path) {
     return item.path;
@@ -63,6 +65,14 @@ function normalizeWordpressHref(item: WordpressMenuItem): string | null {
 export async function getPrimaryNavigation(): Promise<NavigationItem[]> {
   const data = await wordpressGraphQL<PrimaryNavigationResponse>(
     GET_PRIMARY_NAVIGATION,
+    undefined,
+    {
+      cache: "force-cache",
+      next: {
+        revalidate: NAVIGATION_REVALIDATE_SECONDS,
+        tags: ["navigation", "navigation:primary"],
+      },
+    },
   );
 
   return buildNavigationTree(data.menus?.nodes[0]?.menuItems?.nodes ?? []);
@@ -74,6 +84,13 @@ export async function getNavigationByMenuSlug(
   const data = await wordpressGraphQL<NavigationByMenuSlugResponse>(
     GET_NAVIGATION_BY_MENU_SLUG,
     { slug },
+    {
+      cache: "force-cache",
+      next: {
+        revalidate: NAVIGATION_REVALIDATE_SECONDS,
+        tags: ["navigation", `navigation:${slug}`],
+      },
+    },
   );
 
   return buildNavigationTree(data.menus?.nodes[0]?.menuItems?.nodes ?? []);

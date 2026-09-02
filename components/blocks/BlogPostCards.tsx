@@ -35,7 +35,13 @@ function formatDate(date: string | null): string | null {
   }).format(parsedDate);
 }
 
-function PostCard({ post }: { post: BlogPostData }) {
+function PostCard({
+  isPriority = false,
+  post,
+}: {
+  isPriority?: boolean;
+  post: BlogPostData;
+}) {
   const image = post.featuredImage?.node;
   const postUrl = post.uri ? normalizeWordpressUrl(post.uri) : "#";
   const formattedDate = formatDate(post.date);
@@ -48,7 +54,8 @@ function PostCard({ post }: { post: BlogPostData }) {
             alt={image.altText || post.title || image.title || ""}
             className={styles.image}
             height={image.mediaDetails?.height ?? undefined}
-            loading="lazy"
+            loading={isPriority ? "eager" : "lazy"}
+            priority={isPriority}
             sizes="(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw"
             src={image.sourceUrl}
             width={image.mediaDetails?.width ?? undefined}
@@ -103,8 +110,12 @@ function PostCard({ post }: { post: BlogPostData }) {
 export function BlogPostsGrid({ posts }: { posts: BlogPostData[] }) {
   return (
     <div className={styles.posts}>
-      {posts.map((post) => (
-        <PostCard key={post.databaseId} post={post} />
+      {posts.map((post, index) => (
+        <PostCard
+          isPriority={index === 0}
+          key={post.databaseId}
+          post={post}
+        />
       ))}
     </div>
   );

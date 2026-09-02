@@ -30,6 +30,10 @@ const HERO_BLOCK_FIELDS = /* GraphQL */ `
         sourceUrl
         altText
         title
+        mediaDetails {
+          width
+          height
+        }
       }
     }
   }
@@ -442,14 +446,13 @@ const ARTISTS_LIST_BLOCK_FIELDS = /* GraphQL */ `
   }
 `;
 
-const BLOG_POST_FIELDS = /* GraphQL */ `
-  fragment BlogPostFields on Post {
+const BLOG_POST_CARD_FIELDS = /* GraphQL */ `
+  fragment BlogPostCardFields on Post {
     databaseId
     title
     date
     uri
     excerpt
-    content
     categories {
       nodes {
         name
@@ -490,14 +493,15 @@ const BLOG_TEMPLATE_IMAGE_FIELDS = /* GraphQL */ `
 `;
 
 const BLOG_POST_DETAIL_FIELDS = /* GraphQL */ `
-  ${BLOG_POST_FIELDS}
+  ${BLOG_POST_CARD_FIELDS}
   ${BLOG_TEMPLATE_IMAGE_FIELDS}
 
   fragment BlogPostDetailFields on Post {
     __typename
     id
     slug
-    ...BlogPostFields
+    content
+    ...BlogPostCardFields
     blogTemplate {
       blogTemplate {
         __typename
@@ -699,7 +703,6 @@ const PAGE_FIELDS = /* GraphQL */ `
   ${TIMELINE_BLOCK_FIELDS}
   ${ACCORDION_BLOCK_FIELDS}
   ${FORM_BLOCK_FIELDS}
-  ${WORKSHOP_FIELDS}
 
   fragment PageFields on Page {
     __typename
@@ -758,12 +761,6 @@ export const GET_PAGE_BY_DATABASE_ID = /* GraphQL */ `
     page(id: $id, idType: DATABASE_ID) {
       ...PageFields
     }
-
-    workshop(first: 100) {
-      nodes {
-        ...WorkshopFields
-      }
-    }
   }
 `;
 
@@ -775,7 +772,13 @@ export const GET_PAGE_BY_URI = /* GraphQL */ `
       __typename
       ...PageFields
     }
+  }
+`;
 
+export const GET_PAGE_WORKSHOPS = /* GraphQL */ `
+  ${WORKSHOP_FIELDS}
+
+  query GetPageWorkshops {
     workshop(first: 100) {
       nodes {
         ...WorkshopFields
@@ -785,7 +788,7 @@ export const GET_PAGE_BY_URI = /* GraphQL */ `
 `;
 
 export const GET_BLOG_POSTS = /* GraphQL */ `
-  ${BLOG_POST_FIELDS}
+  ${BLOG_POST_CARD_FIELDS}
 
   query GetBlogPosts(
     $first: Int!
@@ -799,7 +802,7 @@ export const GET_BLOG_POSTS = /* GraphQL */ `
       where: { search: $search, orderby: [{ field: DATE, order: $order }] }
     ) {
       nodes {
-        ...BlogPostFields
+        ...BlogPostCardFields
       }
       pageInfo {
         endCursor
@@ -810,12 +813,12 @@ export const GET_BLOG_POSTS = /* GraphQL */ `
 `;
 
 export const GET_LATEST_BLOG_POSTS = /* GraphQL */ `
-  ${BLOG_POST_FIELDS}
+  ${BLOG_POST_CARD_FIELDS}
 
   query GetLatestBlogPosts($first: Int!) {
     posts(first: $first, where: { orderby: [{ field: DATE, order: DESC }] }) {
       nodes {
-        ...BlogPostFields
+        ...BlogPostCardFields
       }
       pageInfo {
         endCursor

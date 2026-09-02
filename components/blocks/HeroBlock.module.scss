@@ -61,13 +61,12 @@
 }
 
 .image {
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
   width: 100%;
   top: 0;
   left: 0;
   height: 100vh;
   position: fixed;
   z-index: -1;
+  object-fit: cover;
+  object-position: center;
 }
