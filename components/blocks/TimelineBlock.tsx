@@ -75,7 +75,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState<number | null>(null);
   const [visibleEvents, setVisibleEvents] = useState(7);
   const [eventGap, setEventGap] = useState(0);
   const [eventsOffset, setEventsOffset] = useState(0);
@@ -108,18 +108,8 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
       const gap = Math.round((wrapper.clientWidth + 20) / (visible + 1));
 
-      const centeredIndex = Math.floor(visible / 2);
-
       setVisibleEvents(visible);
       setEventGap(gap);
-
-      setCurrentIndex((prev) => {
-        if (prev === 0 && events.length > centeredIndex) {
-          return centeredIndex;
-        }
-
-        return Math.min(prev, events.length - 1);
-      });
     };
 
     updateTimeline();
@@ -171,7 +161,6 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     const labelRenderer = new CSS2DRenderer();
 
     labelRenderer.setSize(sizes.width, sizes.height);
-
     labelRenderer.domElement.style.position = "absolute";
     labelRenderer.domElement.style.top = "0";
     labelRenderer.domElement.style.left = "0";
@@ -396,7 +385,6 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
           const longitude = getNumber(event.longitude);
 
           rotateEarthToPoint(latitude, longitude);
-
           updateMarkerPosition(latitude, longitude);
         }
       }
@@ -428,8 +416,6 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
     window.addEventListener("timeline:select", handleTimelineSelect);
 
-    const firstEvent = events[0];
-
     const handleResize = () => {
       if (destroyed) {
         return;
@@ -438,11 +424,9 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
       sizes = getSizes();
 
       camera.aspect = sizes.width / sizes.height;
-
       camera.updateProjectionMatrix();
 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
       renderer.setSize(sizes.width, sizes.height, false);
 
       labelRenderer.setSize(sizes.width, sizes.height);
@@ -458,7 +442,6 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
       animationFrame = window.requestAnimationFrame(animate);
 
       labelRenderer.render(scene, camera);
-
       renderer.render(scene, camera);
     };
 
@@ -468,7 +451,6 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
       destroyed = true;
 
       window.removeEventListener("resize", handleResize);
-
       window.removeEventListener("timeline:select", handleTimelineSelect);
 
       window.cancelAnimationFrame(animationFrame);
@@ -510,9 +492,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     }
 
     const centeredEventIndex = Math.floor(visibleEvents / 2);
-
     const remainingEvents = (visibleEvents - 1) / 2;
-
     const lastItem = events.length - 1;
 
     if (index >= remainingEvents && index + remainingEvents <= lastItem) {
@@ -553,12 +533,20 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
   };
 
   const goNext = () => {
+    if (currentIndex === null) {
+      return;
+    }
+
     if (currentIndex < events.length - 1) {
       selectEvent(currentIndex + 1);
     }
   };
 
   const goPrevious = () => {
+    if (currentIndex === null) {
+      return;
+    }
+
     if (currentIndex > 0) {
       selectEvent(currentIndex - 1);
     }
@@ -585,7 +573,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
           type="button"
           aria-label="Previous event"
           className={styles.prev}
-          disabled={currentIndex === 0}
+          disabled={currentIndex === null || currentIndex === 0}
           onClick={goPrevious}
         />
 
@@ -617,7 +605,6 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
                 onClick={() => selectEvent(index)}
               >
                 <span className={styles.dot} />
-
                 <span className={styles.date}>{event.dateLabel}</span>
               </button>
             ))}
@@ -628,7 +615,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
           type="button"
           aria-label="Next event"
           className={styles.next}
-          disabled={currentIndex === events.length - 1}
+          disabled={currentIndex === null || currentIndex === events.length - 1}
           onClick={goNext}
         />
       </div>
