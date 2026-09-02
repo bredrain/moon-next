@@ -74,291 +74,342 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
   );
 
   useEffect(() => {
-    const parent = sectionRef.current;
-    const canvas = canvasRef.current;
-    const eventsWrapper = eventsWrapperRef.current;
-    const eventsContainer = eventsRef.current;
-    const list = listRef.current;
-    const prevBtn = parent?.querySelector<HTMLAnchorElement>(".prev");
-    const nextBtn = parent?.querySelector<HTMLAnchorElement>(".next");
-    const header = parent?.querySelector<HTMLElement>(".header");
+    const observedSection = sectionRef.current;
 
-    if (
-      !parent ||
-      !canvas ||
-      !eventsWrapper ||
-      !eventsContainer ||
-      !list ||
-      !prevBtn ||
-      !nextBtn ||
-      !header ||
-      !events.length
-    ) {
+    if (!observedSection || !events.length) {
       return;
     }
 
-    let destroyed = false;
-    let animationFrame = 0;
-    let visibleEvents = 7;
-    let eventGap = 0;
-    let centeredEventIndex = 0;
-    let remainingEvents = 0;
-    let currentIndex = 0;
+    let initialized = false;
+    let timelineCleanup: (() => void) | undefined;
+    let observer: IntersectionObserver | undefined;
 
-    const items = Array.from(list.querySelectorAll<HTMLAnchorElement>("li a"));
-    const lastItem = items.length - 1;
-    const zoomPositions = {
-      origin: { ...zoomInPositions.origin },
-      earth: { ...zoomInPositions.earth },
-      iss: { ...zoomInPositions.iss },
-      moon: { ...zoomInPositions.moon },
-    };
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x333333);
-
-    const sizes = {
-      width: parent.clientWidth,
-      height: parent.clientHeight - header.offsetHeight,
-    };
-
-    const camera = new THREE.PerspectiveCamera(55, sizes.width / sizes.height);
-    const renderer = new THREE.WebGLRenderer({ canvas });
-
-    renderer.setSize(sizes.width, sizes.height);
-    renderer.render(scene, camera);
-
-    const setInitialCamera = () => {
-      if (window.innerHeight / window.innerWidth > 1) {
-        camera.position.set(-13, 0, 30);
-        camera.lookAt(-13, 0, 0);
-        zoomPositions.earth.zoomOutFactor = 7;
-      } else {
-        camera.position.set(0, 0, 30);
-        zoomPositions.earth.zoomOutFactor = 4;
+    const initializeTimeline = () => {
+      if (initialized) {
+        return;
       }
-    };
 
-    setInitialCamera();
+      const parent = sectionRef.current;
+      const canvas = canvasRef.current;
+      const eventsWrapper = eventsWrapperRef.current;
+      const eventsContainer = eventsRef.current;
+      const list = listRef.current;
+      const prevBtn = parent?.querySelector<HTMLAnchorElement>(".prev");
+      const nextBtn = parent?.querySelector<HTMLAnchorElement>(".next");
+      const header = parent?.querySelector<HTMLElement>(".header");
 
-    const labelRenderer = new CSS2DRenderer();
-    labelRenderer.setSize(sizes.width, sizes.height);
-    labelRenderer.domElement.style.position = "absolute";
-    labelRenderer.domElement.style.top = "0px";
-    labelRenderer.domElement.style.pointerEvents = "none";
-    labelRenderer.domElement.classList.add("l2d-label");
-    parent.appendChild(labelRenderer.domElement);
+      if (
+        !parent ||
+        !canvas ||
+        !eventsWrapper ||
+        !eventsContainer ||
+        !list ||
+        !prevBtn ||
+        !nextBtn ||
+        !header ||
+        !events.length
+      ) {
+        return;
+      }
 
-    const light = new THREE.AmbientLight(0x202020, 60);
-    scene.add(light);
+      initialized = true;
 
-    const textureLoader = new THREE.TextureLoader();
-    const earthTexture = textureLoader.load("/timeline/earth22.jpeg");
-    const earthModel = new THREE.Mesh(
-      new THREE.SphereGeometry(5, 64, 64),
-      new THREE.MeshStandardMaterial({ map: earthTexture }),
-    );
+      let destroyed = false;
+      let animationFrame = 0;
+      let visibleEvents = 7;
+      let eventGap = 0;
+      let centeredEventIndex = 0;
+      let remainingEvents = 0;
+      let currentIndex = 0;
 
-    earthModel.rotation.y = -Math.PI / 2;
-    earthModel.position.set(-13, 0, 0);
-    scene.add(earthModel);
+      const items = Array.from(
+        list.querySelectorAll<HTMLAnchorElement>("li a"),
+      );
+      const lastItem = items.length - 1;
+      const zoomPositions = {
+        origin: { ...zoomInPositions.origin },
+        earth: { ...zoomInPositions.earth },
+        iss: { ...zoomInPositions.iss },
+        moon: { ...zoomInPositions.moon },
+      };
 
-    const initQuat = earthModel.quaternion.clone();
-    const loader = new GLTFLoader();
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x333333);
 
-    loader.load(
-      "/timeline/ISS_stationary.glb",
-      (gltf) => {
-        if (destroyed) {
+      const sizes = {
+        width: parent.clientWidth,
+        height: parent.clientHeight - header.offsetHeight,
+      };
+
+      const camera = new THREE.PerspectiveCamera(
+        55,
+        sizes.width / sizes.height,
+      );
+      const renderer = new THREE.WebGLRenderer({ canvas });
+
+      renderer.setSize(sizes.width, sizes.height);
+      renderer.render(scene, camera);
+
+      const setInitialCamera = () => {
+        if (window.innerHeight / window.innerWidth > 1) {
+          camera.position.set(-13, 0, 30);
+          camera.lookAt(-13, 0, 0);
+          zoomPositions.earth.zoomOutFactor = 7;
+        } else {
+          camera.position.set(0, 0, 30);
+          zoomPositions.earth.zoomOutFactor = 4;
+        }
+      };
+
+      setInitialCamera();
+
+      const labelRenderer = new CSS2DRenderer();
+      labelRenderer.setSize(sizes.width, sizes.height);
+      labelRenderer.domElement.style.position = "absolute";
+      labelRenderer.domElement.style.top = "0px";
+      labelRenderer.domElement.style.pointerEvents = "none";
+      labelRenderer.domElement.classList.add("l2d-label");
+      parent.appendChild(labelRenderer.domElement);
+
+      const light = new THREE.AmbientLight(0x202020, 60);
+      scene.add(light);
+
+      const textureLoader = new THREE.TextureLoader();
+      const earthTexture = textureLoader.load("/timeline/earth22.jpeg");
+      const earthModel = new THREE.Mesh(
+        new THREE.SphereGeometry(5, 64, 64),
+        new THREE.MeshStandardMaterial({ map: earthTexture }),
+      );
+
+      earthModel.rotation.y = -Math.PI / 2;
+      earthModel.position.set(-13, 0, 0);
+      scene.add(earthModel);
+
+      const initQuat = earthModel.quaternion.clone();
+      const loader = new GLTFLoader();
+
+      loader.load(
+        "/timeline/ISS_stationary.glb",
+        (gltf) => {
+          if (destroyed) {
+            return;
+          }
+
+          gltf.scene.scale.set(0.01, 0.01, 0.01);
+          gltf.scene.rotation.y = 1.3;
+          gltf.scene.position.set(-7, 0, 0);
+          scene.add(gltf.scene);
+        },
+        undefined,
+        (error) => {
+          console.error(error);
+        },
+      );
+
+      const moonTexture = textureLoader.load("/timeline/ldem_3_8bit.jpg");
+      const moonModel = new THREE.Mesh(
+        new THREE.SphereGeometry(1.6, 64, 64),
+        new THREE.MeshStandardMaterial({ map: moonTexture }),
+      );
+      moonModel.position.set(10, 0, 0);
+      scene.add(moonModel);
+
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.03, 20, 20),
+        new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      );
+      let meshAdded = false;
+      let textContainer2D: CSS2DObject | undefined;
+
+      const createText = (
+        x: number,
+        y: number,
+        z: number,
+        place: Place,
+        num: number,
+      ) => {
+        const eventData = events[num];
+
+        if (!eventData) {
           return;
         }
 
-        gltf.scene.scale.set(0.01, 0.01, 0.01);
-        gltf.scene.rotation.y = 1.3;
-        gltf.scene.position.set(-7, 0, 0);
-        scene.add(gltf.scene);
-      },
-      undefined,
-      (error) => {
-        console.error(error);
-      },
-    );
+        const eventTitle = document.createElement("h2");
+        eventTitle.innerHTML = eventData.title ?? "";
+        eventTitle.classList.add("event__text");
 
-    const moonTexture = textureLoader.load("/timeline/ldem_3_8bit.jpg");
-    const moonModel = new THREE.Mesh(
-      new THREE.SphereGeometry(1.6, 64, 64),
-      new THREE.MeshStandardMaterial({ map: moonTexture }),
-    );
-    moonModel.position.set(10, 0, 0);
-    scene.add(moonModel);
+        const eventLocation = document.createElement("h2");
+        eventLocation.innerText = eventData.location ?? "";
+        eventLocation.classList.add("event__text");
 
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.03, 20, 20),
-      new THREE.MeshBasicMaterial({ color: 0xffffff }),
-    );
-    let meshAdded = false;
-    let textContainer2D: CSS2DObject | undefined;
+        const textContainer = document.createElement("div");
+        textContainer.appendChild(eventTitle);
+        textContainer.appendChild(eventLocation);
 
-    const createText = (
-      x: number,
-      y: number,
-      z: number,
-      place: Place,
-      num: number,
-    ) => {
-      const eventData = events[num];
+        gsap.from(textContainer, { opacity: 0, duration: 1 });
+        textContainer2D = new CSS2DObject(textContainer);
+        scene.add(textContainer2D);
 
-      if (!eventData) {
-        return;
-      }
+        if (place === "moon") {
+          textContainer2D.position.set(x, y + 1, 0);
+        } else if (place === "earth") {
+          textContainer2D.position.set(x, y + 1.5, 0);
+        } else if (place === "iss") {
+          textContainer2D.position.set(x, y + 1, 0);
+        }
+      };
 
-      const eventTitle = document.createElement("h2");
-      eventTitle.innerHTML = eventData.title ?? "";
-      eventTitle.classList.add("event__text");
-
-      const eventLocation = document.createElement("h2");
-      eventLocation.innerText = eventData.location ?? "";
-      eventLocation.classList.add("event__text");
-
-      const textContainer = document.createElement("div");
-      textContainer.appendChild(eventTitle);
-      textContainer.appendChild(eventLocation);
-
-      gsap.from(textContainer, { opacity: 0, duration: 1 });
-      textContainer2D = new CSS2DObject(textContainer);
-      scene.add(textContainer2D);
-
-      if (place === "moon") {
-        textContainer2D.position.set(x, y + 1, 0);
-      } else if (place === "earth") {
-        textContainer2D.position.set(x, y + 1.5, 0);
-      } else if (place === "iss") {
-        textContainer2D.position.set(x, y + 1, 0);
-      }
-    };
-
-    const removeText = () => {
-      if (!textContainer2D) {
-        return;
-      }
-
-      scene.remove(textContainer2D);
-      textContainer2D.element.remove();
-      textContainer2D = undefined;
-    };
-
-    const rotateEarthToPoint = (lat: number, lon: number) => {
-      const fromVector = latLonToVector3(lat, lon);
-      const toVector = latLonToVector3(targetLat, targetLon);
-      const axis = new THREE.Vector3()
-        .crossVectors(fromVector, toVector)
-        .normalize();
-      const angle = fromVector.angleTo(toVector);
-      const rotationQuat = new THREE.Quaternion().setFromAxisAngle(axis, angle);
-
-      earthModel.quaternion.multiplyQuaternions(rotationQuat, initQuat);
-    };
-
-    const updateMarkerPosition = (lat: number, lon: number) => {
-      const pinPosition = latLonToVector3(lat, lon, 5.02);
-      pinPosition.x -= 13;
-      mesh.position.copy(pinPosition);
-
-      if (!meshAdded) {
-        scene.add(mesh);
-        meshAdded = true;
-      }
-    };
-
-    const zoomInTimeline = (
-      x: number,
-      y: number,
-      z: number,
-      zoomOutFactor = 0,
-    ) => {
-      gsap
-        .timeline({ defaults: { duration: 1.5, ease: "expo.out" } })
-        .to(camera.position, { x, y, z: z + zoomOutFactor }, 0);
-    };
-
-    const selectEvent = (place: Place, num: number) => {
-      removeText();
-      const { x, y, z, zoomOutFactor } = zoomPositions[place];
-
-      zoomInTimeline(x, y, z, zoomOutFactor);
-
-      if (place === "earth") {
-        const timelineEvent = events[num];
-        const lat1 = getNumber(timelineEvent?.latitude ?? null);
-        const lon1 = getNumber(timelineEvent?.longitude ?? null);
-
-        rotateEarthToPoint(lat1, lon1);
-        updateMarkerPosition(targetLat, targetLon);
-      }
-
-      createText(x, y, z, place, num);
-      items.forEach((item) => item.classList.remove("selected"));
-      items[currentIndex]?.classList.add("selected");
-    };
-
-    const positionEvents = () => {
-      if (window.matchMedia("(max-width: 640px)").matches) {
-        visibleEvents = 3;
-      } else if (window.matchMedia("(max-width: 992px)").matches) {
-        visibleEvents = 5;
-      } else {
-        visibleEvents = 7;
-      }
-
-      eventGap = Math.round(
-        (eventsWrapper.clientWidth + 20) / (visibleEvents + 1),
-      );
-      const containerWidth = eventGap * (items.length + 1);
-      centeredEventIndex = Math.floor(visibleEvents / 2);
-      remainingEvents = (visibleEvents - 1) / 2;
-      list.style.width = `${containerWidth}px`;
-      currentIndex = centeredEventIndex;
-      items.forEach((item) => item.classList.remove("selected"));
-    };
-
-    const updateCurrentIndex = (index: number) => {
-      currentIndex = index;
-      items.forEach((item) => item.classList.remove("selected"));
-      items[currentIndex]?.classList.add("selected");
-    };
-
-    const handleNext = (event: MouseEvent) => {
-      event.preventDefault();
-
-      if (currentIndex < lastItem) {
-        if (
-          currentIndex + remainingEvents < lastItem &&
-          currentIndex >= remainingEvents
-        ) {
-          const pixels =
-            (centeredEventIndex - (currentIndex + 1)) * eventGap - 8;
-          eventsContainer.style.transform = `translateX(${pixels}px)`;
+      const removeText = () => {
+        if (!textContainer2D) {
+          return;
         }
 
-        updateCurrentIndex(currentIndex + 1);
+        scene.remove(textContainer2D);
+        textContainer2D.element.remove();
+        textContainer2D = undefined;
+      };
 
-        const place = items[currentIndex]?.dataset.place;
-        const num = Number(items[currentIndex]?.dataset.num);
+      const rotateEarthToPoint = (lat: number, lon: number) => {
+        const fromVector = latLonToVector3(lat, lon);
+        const toVector = latLonToVector3(targetLat, targetLon);
+        const axis = new THREE.Vector3()
+          .crossVectors(fromVector, toVector)
+          .normalize();
+        const angle = fromVector.angleTo(toVector);
+        const rotationQuat = new THREE.Quaternion().setFromAxisAngle(
+          axis,
+          angle,
+        );
 
-        if (isPlace(place)) {
-          selectEvent(place, num);
+        earthModel.quaternion.multiplyQuaternions(rotationQuat, initQuat);
+      };
+
+      const updateMarkerPosition = (lat: number, lon: number) => {
+        const pinPosition = latLonToVector3(lat, lon, 5.02);
+        pinPosition.x -= 13;
+        mesh.position.copy(pinPosition);
+
+        if (!meshAdded) {
+          scene.add(mesh);
+          meshAdded = true;
         }
-      }
-    };
+      };
 
-    const handlePrev = (event: MouseEvent) => {
-      event.preventDefault();
+      const zoomInTimeline = (
+        x: number,
+        y: number,
+        z: number,
+        zoomOutFactor = 0,
+      ) => {
+        gsap
+          .timeline({ defaults: { duration: 1.5, ease: "expo.out" } })
+          .to(camera.position, { x, y, z: z + zoomOutFactor }, 0);
+      };
 
-      if (currentIndex > 0) {
-        updateCurrentIndex(currentIndex - 1);
+      const selectEvent = (place: Place, num: number) => {
+        removeText();
+        const { x, y, z, zoomOutFactor } = zoomPositions[place];
 
-        const place = items[currentIndex]?.dataset.place;
-        const num = Number(items[currentIndex]?.dataset.num);
+        zoomInTimeline(x, y, z, zoomOutFactor);
+
+        if (place === "earth") {
+          const timelineEvent = events[num];
+          const lat1 = getNumber(timelineEvent?.latitude ?? null);
+          const lon1 = getNumber(timelineEvent?.longitude ?? null);
+
+          rotateEarthToPoint(lat1, lon1);
+          updateMarkerPosition(targetLat, targetLon);
+        }
+
+        createText(x, y, z, place, num);
+        items.forEach((item) => item.classList.remove("selected"));
+        items[currentIndex]?.classList.add("selected");
+      };
+
+      const positionEvents = () => {
+        if (window.matchMedia("(max-width: 640px)").matches) {
+          visibleEvents = 3;
+        } else if (window.matchMedia("(max-width: 992px)").matches) {
+          visibleEvents = 5;
+        } else {
+          visibleEvents = 7;
+        }
+
+        eventGap = Math.round(
+          (eventsWrapper.clientWidth + 20) / (visibleEvents + 1),
+        );
+        const containerWidth = eventGap * (items.length + 1);
+        centeredEventIndex = Math.floor(visibleEvents / 2);
+        remainingEvents = (visibleEvents - 1) / 2;
+        list.style.width = `${containerWidth}px`;
+        currentIndex = centeredEventIndex;
+        items.forEach((item) => item.classList.remove("selected"));
+      };
+
+      const updateCurrentIndex = (index: number) => {
+        currentIndex = index;
+        items.forEach((item) => item.classList.remove("selected"));
+        items[currentIndex]?.classList.add("selected");
+      };
+
+      const handleNext = (event: MouseEvent) => {
+        event.preventDefault();
+
+        if (currentIndex < lastItem) {
+          if (
+            currentIndex + remainingEvents < lastItem &&
+            currentIndex >= remainingEvents
+          ) {
+            const pixels =
+              (centeredEventIndex - (currentIndex + 1)) * eventGap - 8;
+            eventsContainer.style.transform = `translateX(${pixels}px)`;
+          }
+
+          updateCurrentIndex(currentIndex + 1);
+
+          const place = items[currentIndex]?.dataset.place;
+          const num = Number(items[currentIndex]?.dataset.num);
+
+          if (isPlace(place)) {
+            selectEvent(place, num);
+          }
+        }
+      };
+
+      const handlePrev = (event: MouseEvent) => {
+        event.preventDefault();
+
+        if (currentIndex > 0) {
+          updateCurrentIndex(currentIndex - 1);
+
+          const place = items[currentIndex]?.dataset.place;
+          const num = Number(items[currentIndex]?.dataset.num);
+
+          if (isPlace(place)) {
+            selectEvent(place, num);
+          }
+
+          if (
+            currentIndex >= remainingEvents &&
+            currentIndex + remainingEvents < lastItem
+          ) {
+            const pixels = (centeredEventIndex - currentIndex) * eventGap - 8;
+            eventsContainer.style.transform = `translateX(${pixels}px)`;
+          }
+        }
+      };
+
+      const handleListClick = (event: MouseEvent) => {
+        if (!(event.target instanceof HTMLAnchorElement)) {
+          return;
+        }
+
+        event.preventDefault();
+
+        updateCurrentIndex(Number(event.target.dataset.num));
+
+        const place = event.target.dataset.place;
+        const num = Number(event.target.dataset.num);
 
         if (isPlace(place)) {
           selectEvent(place, num);
@@ -366,113 +417,119 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
         if (
           currentIndex >= remainingEvents &&
-          currentIndex + remainingEvents < lastItem
+          currentIndex + remainingEvents <= lastItem
         ) {
-          const pixels = (centeredEventIndex - currentIndex) * eventGap - 8;
+          const pixels = (centeredEventIndex - currentIndex) * eventGap;
+          eventsContainer.style.transform = `translateX(${pixels}px)`;
+        } else if (currentIndex + remainingEvents > lastItem) {
+          const pixels =
+            (centeredEventIndex - (lastItem - remainingEvents)) * eventGap;
           eventsContainer.style.transform = `translateX(${pixels}px)`;
         }
-      }
-    };
+      };
 
-    const handleListClick = (event: MouseEvent) => {
-      if (!(event.target instanceof HTMLAnchorElement)) {
-        return;
-      }
+      const handleResize = () => {
+        sizes.width = Math.min(
+          document.documentElement.clientWidth,
+          window.innerWidth,
+        );
+        sizes.height = parent.clientHeight - header.offsetHeight;
 
-      event.preventDefault();
+        const label2D = document.querySelector(".l2d-label");
 
-      updateCurrentIndex(Number(event.target.dataset.num));
+        if (label2D) {
+          label2D.innerHTML = "";
+        }
 
-      const place = event.target.dataset.place;
-      const num = Number(event.target.dataset.num);
+        setInitialCamera();
+        camera.aspect = sizes.width / sizes.height;
+        camera.updateProjectionMatrix();
+        removeText();
+        renderer.setSize(sizes.width, sizes.height);
+        labelRenderer.setSize(sizes.width, sizes.height);
+        renderer.render(scene, camera);
+      };
 
-      if (isPlace(place)) {
-        selectEvent(place, num);
-      }
+      const animate = () => {
+        if (destroyed) {
+          return;
+        }
 
-      if (
-        currentIndex >= remainingEvents &&
-        currentIndex + remainingEvents <= lastItem
-      ) {
-        const pixels = (centeredEventIndex - currentIndex) * eventGap;
-        eventsContainer.style.transform = `translateX(${pixels}px)`;
-      } else if (currentIndex + remainingEvents > lastItem) {
-        const pixels =
-          (centeredEventIndex - (lastItem - remainingEvents)) * eventGap;
-        eventsContainer.style.transform = `translateX(${pixels}px)`;
-      }
-    };
+        animationFrame = window.requestAnimationFrame(animate);
+        labelRenderer.render(scene, camera);
+        renderer.render(scene, camera);
+      };
 
-    const handleResize = () => {
-      sizes.width = Math.min(
-        document.documentElement.clientWidth,
-        window.innerWidth,
+      items.forEach((item, index) =>
+        item.setAttribute("data-num", String(index)),
       );
-      sizes.height = parent.clientHeight - header.offsetHeight;
+      positionEvents();
+      window.addEventListener("resize", positionEvents);
+      prevBtn.addEventListener("click", handlePrev);
+      nextBtn.addEventListener("click", handleNext);
+      list.addEventListener("click", handleListClick);
+      window.addEventListener("resize", handleResize);
+      animate();
 
-      const label2D = document.querySelector(".l2d-label");
+      return () => {
+        destroyed = true;
+        window.cancelAnimationFrame(animationFrame);
+        window.removeEventListener("resize", positionEvents);
+        window.removeEventListener("resize", handleResize);
+        prevBtn.removeEventListener("click", handlePrev);
+        nextBtn.removeEventListener("click", handleNext);
+        list.removeEventListener("click", handleListClick);
+        removeText();
+        gsap.killTweensOf(camera.position);
 
-      if (label2D) {
-        label2D.innerHTML = "";
-      }
+        scene.traverse((object) => {
+          if (object instanceof THREE.Mesh) {
+            object.geometry.dispose();
 
-      setInitialCamera();
-      camera.aspect = sizes.width / sizes.height;
-      camera.updateProjectionMatrix();
-      removeText();
-      renderer.setSize(sizes.width, sizes.height);
-      labelRenderer.setSize(sizes.width, sizes.height);
-      renderer.render(scene, camera);
+            if (Array.isArray(object.material)) {
+              object.material.forEach((material) => material.dispose());
+            } else {
+              object.material.dispose();
+            }
+          }
+        });
+
+        earthTexture.dispose();
+        moonTexture.dispose();
+        renderer.dispose();
+        labelRenderer.domElement.remove();
+      };
     };
 
-    const animate = () => {
-      if (destroyed) {
+    const startTimeline = () => {
+      if (initialized) {
         return;
       }
 
-      animationFrame = window.requestAnimationFrame(animate);
-      labelRenderer.render(scene, camera);
-      renderer.render(scene, camera);
+      timelineCleanup = initializeTimeline();
+      observer?.disconnect();
     };
 
-    items.forEach((item, index) =>
-      item.setAttribute("data-num", String(index)),
-    );
-    positionEvents();
-    window.addEventListener("resize", positionEvents);
-    prevBtn.addEventListener("click", handlePrev);
-    nextBtn.addEventListener("click", handleNext);
-    list.addEventListener("click", handleListClick);
-    window.addEventListener("resize", handleResize);
-    animate();
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            startTimeline();
+          }
+        },
+        {
+          rootMargin: "600px 0px",
+          threshold: 0,
+        },
+      );
+      observer.observe(observedSection);
+    } else {
+      startTimeline();
+    }
 
     return () => {
-      destroyed = true;
-      window.cancelAnimationFrame(animationFrame);
-      window.removeEventListener("resize", positionEvents);
-      window.removeEventListener("resize", handleResize);
-      prevBtn.removeEventListener("click", handlePrev);
-      nextBtn.removeEventListener("click", handleNext);
-      list.removeEventListener("click", handleListClick);
-      removeText();
-      gsap.killTweensOf(camera.position);
-
-      scene.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
-          object.geometry.dispose();
-
-          if (Array.isArray(object.material)) {
-            object.material.forEach((material) => material.dispose());
-          } else {
-            object.material.dispose();
-          }
-        }
-      });
-
-      earthTexture.dispose();
-      moonTexture.dispose();
-      renderer.dispose();
-      labelRenderer.domElement.remove();
+      observer?.disconnect();
+      timelineCleanup?.();
     };
   }, [events]);
 
