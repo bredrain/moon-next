@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/Button/Button";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import Slider from "react-slick";
 import type {
@@ -83,6 +84,50 @@ function GalleryImage({
       src={node.sourceUrl}
       srcSet={node.srcSet ?? undefined}
       width={node.mediaDetails?.width ?? undefined}
+    />
+  );
+}
+
+function OptimizedGalleryImage({
+  className,
+  image,
+  sizes,
+}: {
+  className: string;
+  image?: AcfImage;
+  sizes: string;
+}) {
+  const node = image?.node;
+  const width = node?.mediaDetails?.width;
+  const height = node?.mediaDetails?.height;
+
+  if (!node?.sourceUrl) {
+    return null;
+  }
+
+  if (!width || !height) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        alt={node.altText || ""}
+        className={className}
+        loading="lazy"
+        sizes={sizes}
+        src={node.sourceUrl}
+        srcSet={node.srcSet ?? undefined}
+      />
+    );
+  }
+
+  return (
+    <Image
+      alt={node.altText || ""}
+      className={className}
+      height={height}
+      loading="lazy"
+      sizes={sizes}
+      src={node.sourceUrl}
+      width={width}
     />
   );
 }
@@ -318,9 +363,10 @@ function EventsGallery({ block, workshops }: EventsGalleryProps) {
 
                 key={`${event.databaseId}-${index}`}
               >
-                <GalleryImage
+                <OptimizedGalleryImage
                   className={styles.eventImage}
                   image={event.workshop?.workshopImage}
+                  sizes="(min-width: 1200px) 200px, (min-width: 768px) 25vw, calc(100vw - 24px)"
                 />
 
                 <div className={styles.eventDate}>

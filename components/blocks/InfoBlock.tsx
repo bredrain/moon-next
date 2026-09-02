@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button/Button";
+import Image from "next/image";
 import type {
   AcfImage,
   AcfLink,
@@ -52,6 +53,46 @@ function BlockImage({ image, className }: ImageProps) {
       src={node.sourceUrl}
       srcSet={node.srcSet ?? undefined}
       width={node.mediaDetails?.width ?? undefined}
+    />
+  );
+}
+
+function OptimizedBlockImage({
+  image,
+  className,
+  sizes,
+}: ImageProps & { sizes: string }) {
+  const node = image?.node;
+  const width = node?.mediaDetails?.width;
+  const height = node?.mediaDetails?.height;
+
+  if (!node?.sourceUrl) {
+    return null;
+  }
+
+  if (!width || !height) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        alt={node.altText || ""}
+        className={className}
+        loading="lazy"
+        sizes={sizes}
+        src={node.sourceUrl}
+        srcSet={node.srcSet ?? undefined}
+      />
+    );
+  }
+
+  return (
+    <Image
+      alt={node.altText || ""}
+      className={className}
+      height={height}
+      loading="lazy"
+      sizes={sizes}
+      src={node.sourceUrl}
+      width={width}
     />
   );
 }
@@ -130,6 +171,8 @@ function ArtistInfo({ block }: InfoBlockProps) {
     swipe: true,
     touchMove: true,
   };
+  const imageSizes =
+    "(min-width: 1400px) 560px, (min-width: 992px) 45vw, calc(100vw - 40px)";
 
   return (
     <div className={styles.artistShell}>
@@ -150,9 +193,10 @@ function ArtistInfo({ block }: InfoBlockProps) {
                   key={`${item.bild?.node?.sourceUrl}-${index}`}
                 >
                   <div className={styles.artistFrame}>
-                    <BlockImage
+                    <OptimizedBlockImage
                       className={styles.artistImage}
                       image={item.bild}
+                      sizes={imageSizes}
                     />
                   </div>
                   {getCaption(item) ? (
