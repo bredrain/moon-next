@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { gsap } from "gsap";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -8,8 +8,11 @@ import {
   CSS2DObject,
   CSS2DRenderer,
 } from "three/addons/renderers/CSS2DRenderer.js";
-import type { TimelineBlockData } from "@/lib/wordpress/pages";
-import styles from "./TimelineBlock.module.scss";
+import type {
+  TimelineBlockData,
+  TimelineEventData,
+} from "@/lib/wordpress/pages";
+import "./TimelineBlock.module.scss";
 
 type TimelineBlockProps = {
   block: TimelineBlockData;
@@ -25,30 +28,10 @@ type ZoomPosition = {
 };
 
 const zoomInPositions: Record<Place | "origin", ZoomPosition> = {
-  origin: {
-    x: 0,
-    y: 0,
-    z: 30,
-    zoomOutFactor: 0,
-  },
-  earth: {
-    x: -12,
-    y: 4,
-    z: 3,
-    zoomOutFactor: 4,
-  },
-  iss: {
-    x: -7,
-    y: 0,
-    z: 0,
-    zoomOutFactor: 5,
-  },
-  moon: {
-    x: 10,
-    y: 0,
-    z: 0,
-    zoomOutFactor: 15,
-  },
+  origin: { x: 0, y: 0, z: 30, zoomOutFactor: 0 },
+  earth: { x: -12, y: 4, z: 3, zoomOutFactor: 4 },
+  iss: { x: -7, y: 0, z: 0, zoomOutFactor: 5 },
+  moon: { x: 10, y: 0, z: 0, zoomOutFactor: 15 },
 };
 
 const targetLat = 46.5197;
@@ -71,368 +54,376 @@ function latLonToVector3(lat: number, lon: number, radius = 1): THREE.Vector3 {
   );
 }
 
-export function TimelineBlock({ block }: TimelineBlockProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+function isPlace(place: string | null | undefined): place is Place {
+  return place === "earth" || place === "iss" || place === "moon";
+}
 
-  const [currentIndex, setCurrentIndex] = useState<number | null>(null);
-  const [visibleEvents, setVisibleEvents] = useState(7);
-  const [eventGap, setEventGap] = useState(0);
-  const [eventsOffset, setEventsOffset] = useState(0);
+export function TimelineBlock({ block }: TimelineBlockProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const eventsWrapperRef = useRef<HTMLDivElement>(null);
+  const eventsRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
 
   const events = useMemo(
     () =>
-      (block.timelineEvents ?? []).filter(
-        (event) => event.dateLabel || event.title || event.place,
+      (block.timelineEvents ?? []).filter((event): event is TimelineEventData =>
+        Boolean(event.dateLabel || event.title || event.place),
       ),
     [block.timelineEvents],
   );
 
   useEffect(() => {
-    const updateTimeline = () => {
-      let visible = 7;
-
-      if (window.matchMedia("(max-width: 640px)").matches) {
-        visible = 3;
-      } else if (window.matchMedia("(max-width: 992px)").matches) {
-        visible = 5;
-      }
-
-      const wrapper = containerRef.current?.querySelector<HTMLElement>(
-        `.${styles.eventsWrapper}`,
-      );
-
-      if (!wrapper || !events.length) {
-        return;
-      }
-
-      const gap = Math.round((wrapper.clientWidth + 20) / (visible + 1));
-
-      setVisibleEvents(visible);
-      setEventGap(gap);
-    };
-
-    updateTimeline();
-
-    window.addEventListener("resize", updateTimeline);
-
-    return () => {
-      window.removeEventListener("resize", updateTimeline);
-    };
-  }, [events.length]);
-
-  useEffect(() => {
+    const parent = sectionRef.current;
     const canvas = canvasRef.current;
-    const parent = containerRef.current;
+    const eventsWrapper = eventsWrapperRef.current;
+    const eventsContainer = eventsRef.current;
+    const list = listRef.current;
+    const prevBtn = parent?.querySelector<HTMLAnchorElement>(".prev");
+    const nextBtn = parent?.querySelector<HTMLAnchorElement>(".next");
+    const header = parent?.querySelector<HTMLElement>(".header");
 
-    if (!canvas || !parent || !events.length) {
+    if (
+      !parent ||
+      !canvas ||
+      !eventsWrapper ||
+      !eventsContainer ||
+      !list ||
+      !prevBtn ||
+      !nextBtn ||
+      !header ||
+      !events.length
+    ) {
       return;
     }
 
     let destroyed = false;
     let animationFrame = 0;
+    let visibleEvents = 7;
+    let eventGap = 0;
+    let centeredEventIndex = 0;
+    let remainingEvents = 0;
+    let currentIndex = 0;
+
+    const items = Array.from(list.querySelectorAll<HTMLAnchorElement>("li a"));
+    const lastItem = items.length - 1;
+    const zoomPositions = {
+      origin: { ...zoomInPositions.origin },
+      earth: { ...zoomInPositions.earth },
+      iss: { ...zoomInPositions.iss },
+      moon: { ...zoomInPositions.moon },
+    };
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x333333);
 
-    const getSizes = () => ({
-      width: Math.max(1, canvas.clientWidth),
-      height: Math.max(1, canvas.clientHeight),
-    });
+    const sizes = {
+      width: parent.clientWidth,
+      height: parent.clientHeight - header.offsetHeight,
+    };
 
-    let sizes = getSizes();
+    const camera = new THREE.PerspectiveCamera(55, sizes.width / sizes.height);
+    const renderer = new THREE.WebGLRenderer({ canvas });
 
-    const camera = new THREE.PerspectiveCamera(
-      55,
-      sizes.width / sizes.height,
-      0.1,
-      1000,
-    );
-
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: false,
-    });
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(sizes.width, sizes.height, false);
-
-    const labelRenderer = new CSS2DRenderer();
-
-    labelRenderer.setSize(sizes.width, sizes.height);
-    labelRenderer.domElement.style.position = "absolute";
-    labelRenderer.domElement.style.top = "0";
-    labelRenderer.domElement.style.left = "0";
-    labelRenderer.domElement.style.width = "100%";
-    labelRenderer.domElement.style.height = "100%";
-    labelRenderer.domElement.style.pointerEvents = "none";
-    labelRenderer.domElement.className = styles.labelRenderer;
-
-    parent.appendChild(labelRenderer.domElement);
+    renderer.setSize(sizes.width, sizes.height);
+    renderer.render(scene, camera);
 
     const setInitialCamera = () => {
       if (window.innerHeight / window.innerWidth > 1) {
         camera.position.set(-13, 0, 30);
         camera.lookAt(-13, 0, 0);
+        zoomPositions.earth.zoomOutFactor = 7;
       } else {
         camera.position.set(0, 0, 30);
-        camera.lookAt(0, 0, 0);
+        zoomPositions.earth.zoomOutFactor = 4;
       }
     };
 
     setInitialCamera();
 
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.setSize(sizes.width, sizes.height);
+    labelRenderer.domElement.style.position = "absolute";
+    labelRenderer.domElement.style.top = "0px";
+    labelRenderer.domElement.style.pointerEvents = "none";
+    labelRenderer.domElement.classList.add("l2d-label");
+    parent.appendChild(labelRenderer.domElement);
+
     const light = new THREE.AmbientLight(0x202020, 60);
     scene.add(light);
 
     const textureLoader = new THREE.TextureLoader();
-    const gltfLoader = new GLTFLoader();
-
-    const earthTexture = textureLoader.load(
-      "/timeline/earth22.jpeg",
-      undefined,
-      undefined,
-      (error) => {
-        console.error("Earth texture error:", error);
-      },
-    );
-
+    const earthTexture = textureLoader.load("/timeline/earth22.jpeg");
     const earthModel = new THREE.Mesh(
       new THREE.SphereGeometry(5, 64, 64),
-      new THREE.MeshStandardMaterial({
-        map: earthTexture,
-      }),
+      new THREE.MeshStandardMaterial({ map: earthTexture }),
     );
 
     earthModel.rotation.y = -Math.PI / 2;
     earthModel.position.set(-13, 0, 0);
-
     scene.add(earthModel);
 
-    const moonTexture = textureLoader.load(
-      "/timeline/ldem_3_8bit.jpg",
-      undefined,
-      undefined,
-      (error) => {
-        console.error("Moon texture error:", error);
-      },
-    );
+    const initQuat = earthModel.quaternion.clone();
+    const loader = new GLTFLoader();
 
-    const moonModel = new THREE.Mesh(
-      new THREE.SphereGeometry(1.6, 64, 64),
-      new THREE.MeshStandardMaterial({
-        map: moonTexture,
-      }),
-    );
-
-    moonModel.position.set(10, 0, 0);
-
-    scene.add(moonModel);
-
-    let issModel: THREE.Object3D | null = null;
-
-    gltfLoader.load(
+    loader.load(
       "/timeline/ISS_stationary.glb",
       (gltf) => {
         if (destroyed) {
           return;
         }
 
-        issModel = gltf.scene;
-
-        issModel.scale.set(0.01, 0.01, 0.01);
-        issModel.rotation.y = 1.3;
-        issModel.position.set(-7, 0, 0);
-
-        scene.add(issModel);
+        gltf.scene.scale.set(0.01, 0.01, 0.01);
+        gltf.scene.rotation.y = 1.3;
+        gltf.scene.position.set(-7, 0, 0);
+        scene.add(gltf.scene);
       },
       undefined,
       (error) => {
-        console.error("ISS model error:", error);
+        console.error(error);
       },
     );
 
-    const marker = new THREE.Mesh(
-      new THREE.SphereGeometry(0.03, 20, 20),
-      new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-      }),
+    const moonTexture = textureLoader.load("/timeline/ldem_3_8bit.jpg");
+    const moonModel = new THREE.Mesh(
+      new THREE.SphereGeometry(1.6, 64, 64),
+      new THREE.MeshStandardMaterial({ map: moonTexture }),
     );
+    moonModel.position.set(10, 0, 0);
+    scene.add(moonModel);
 
-    let markerAdded = false;
-    let textObject: CSS2DObject | null = null;
-
-    const removeText = () => {
-      if (!textObject) {
-        return;
-      }
-
-      scene.remove(textObject);
-      textObject.element.remove();
-      textObject = null;
-    };
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.03, 20, 20),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    );
+    let meshAdded = false;
+    let textContainer2D: CSS2DObject | undefined;
 
     const createText = (
       x: number,
       y: number,
       z: number,
       place: Place,
-      index: number,
+      num: number,
     ) => {
-      const event = events[index];
+      const eventData = events[num];
 
-      if (!event) {
+      if (!eventData) {
         return;
       }
 
-      const container = document.createElement("div");
-      container.className = styles.eventText;
+      const eventTitle = document.createElement("h2");
+      eventTitle.innerHTML = eventData.title ?? "";
+      eventTitle.classList.add("event__text");
 
-      if (event.title) {
-        const title = document.createElement("h2");
+      const eventLocation = document.createElement("h2");
+      eventLocation.innerText = eventData.location ?? "";
+      eventLocation.classList.add("event__text");
 
-        title.textContent = event.title;
-        title.className = styles.eventTitle;
+      const textContainer = document.createElement("div");
+      textContainer.appendChild(eventTitle);
+      textContainer.appendChild(eventLocation);
 
-        container.appendChild(title);
+      gsap.from(textContainer, { opacity: 0, duration: 1 });
+      textContainer2D = new CSS2DObject(textContainer);
+      scene.add(textContainer2D);
+
+      if (place === "moon") {
+        textContainer2D.position.set(x, y + 1, 0);
+      } else if (place === "earth") {
+        textContainer2D.position.set(x, y + 1.5, 0);
+      } else if (place === "iss") {
+        textContainer2D.position.set(x, y + 1, 0);
+      }
+    };
+
+    const removeText = () => {
+      if (!textContainer2D) {
+        return;
       }
 
-      if (event.location) {
-        const location = document.createElement("p");
-
-        location.textContent = event.location;
-        location.className = styles.eventLocation;
-
-        container.appendChild(location);
-      }
-
-      textObject = new CSS2DObject(container);
-
-      if (place === "earth") {
-        textObject.position.set(x, y + 1.5, z);
-      } else {
-        textObject.position.set(x, y + 1, z);
-      }
-
-      scene.add(textObject);
-
-      gsap.fromTo(
-        container,
-        {
-          opacity: 0,
-        },
-        {
-          opacity: 1,
-          duration: 1,
-        },
-      );
+      scene.remove(textContainer2D);
+      textContainer2D.element.remove();
+      textContainer2D = undefined;
     };
 
     const rotateEarthToPoint = (lat: number, lon: number) => {
       const fromVector = latLonToVector3(lat, lon);
       const toVector = latLonToVector3(targetLat, targetLon);
-
-      const axis = new THREE.Vector3().crossVectors(fromVector, toVector);
-
-      if (axis.lengthSq() < 0.000001) {
-        return;
-      }
-
-      axis.normalize();
-
+      const axis = new THREE.Vector3()
+        .crossVectors(fromVector, toVector)
+        .normalize();
       const angle = fromVector.angleTo(toVector);
-
       const rotationQuat = new THREE.Quaternion().setFromAxisAngle(axis, angle);
 
-      earthModel.quaternion.copy(rotationQuat);
-      earthModel.rotateY(-Math.PI / 2);
+      earthModel.quaternion.multiplyQuaternions(rotationQuat, initQuat);
     };
 
     const updateMarkerPosition = (lat: number, lon: number) => {
-      const position = latLonToVector3(lat, lon, 5.02);
+      const pinPosition = latLonToVector3(lat, lon, 5.02);
+      pinPosition.x -= 13;
+      mesh.position.copy(pinPosition);
 
-      position.x -= 13;
-
-      marker.position.copy(position);
-
-      if (!markerAdded) {
-        scene.add(marker);
-        markerAdded = true;
+      if (!meshAdded) {
+        scene.add(mesh);
+        meshAdded = true;
       }
     };
 
-    const zoomTo = (place: Place, index: number) => {
-      const position = zoomInPositions[place];
+    const zoomInTimeline = (
+      x: number,
+      y: number,
+      z: number,
+      zoomOutFactor = 0,
+    ) => {
+      gsap
+        .timeline({ defaults: { duration: 1.5, ease: "expo.out" } })
+        .to(camera.position, { x, y, z: z + zoomOutFactor }, 0);
+    };
 
-      gsap.killTweensOf(camera.position);
-
-      gsap.to(camera.position, {
-        x: position.x,
-        y: position.y,
-        z: position.z + position.zoomOutFactor,
-        duration: 1.5,
-        ease: "expo.out",
-      });
-
+    const selectEvent = (place: Place, num: number) => {
       removeText();
+      const { x, y, z, zoomOutFactor } = zoomPositions[place];
+
+      zoomInTimeline(x, y, z, zoomOutFactor);
 
       if (place === "earth") {
-        const event = events[index];
+        const timelineEvent = events[num];
+        const lat1 = getNumber(timelineEvent?.latitude ?? null);
+        const lon1 = getNumber(timelineEvent?.longitude ?? null);
 
-        if (event) {
-          const latitude = getNumber(event.latitude);
-          const longitude = getNumber(event.longitude);
+        rotateEarthToPoint(lat1, lon1);
+        updateMarkerPosition(targetLat, targetLon);
+      }
 
-          rotateEarthToPoint(latitude, longitude);
-          updateMarkerPosition(latitude, longitude);
+      createText(x, y, z, place, num);
+      items.forEach((item) => item.classList.remove("selected"));
+      items[currentIndex]?.classList.add("selected");
+    };
+
+    const positionEvents = () => {
+      if (window.matchMedia("(max-width: 640px)").matches) {
+        visibleEvents = 3;
+      } else if (window.matchMedia("(max-width: 992px)").matches) {
+        visibleEvents = 5;
+      } else {
+        visibleEvents = 7;
+      }
+
+      eventGap = Math.round(
+        (eventsWrapper.clientWidth + 20) / (visibleEvents + 1),
+      );
+      const containerWidth = eventGap * (items.length + 1);
+      centeredEventIndex = Math.floor(visibleEvents / 2);
+      remainingEvents = (visibleEvents - 1) / 2;
+      list.style.width = `${containerWidth}px`;
+      currentIndex = centeredEventIndex;
+      items.forEach((item) => item.classList.remove("selected"));
+    };
+
+    const updateCurrentIndex = (index: number) => {
+      currentIndex = index;
+      items.forEach((item) => item.classList.remove("selected"));
+      items[currentIndex]?.classList.add("selected");
+    };
+
+    const handleNext = (event: MouseEvent) => {
+      event.preventDefault();
+
+      if (currentIndex < lastItem) {
+        if (
+          currentIndex + remainingEvents < lastItem &&
+          currentIndex >= remainingEvents
+        ) {
+          const pixels =
+            (centeredEventIndex - (currentIndex + 1)) * eventGap - 8;
+          eventsContainer.style.transform = `translateX(${pixels}px)`;
+        }
+
+        updateCurrentIndex(currentIndex + 1);
+
+        const place = items[currentIndex]?.dataset.place;
+        const num = Number(items[currentIndex]?.dataset.num);
+
+        if (isPlace(place)) {
+          selectEvent(place, num);
         }
       }
-
-      createText(position.x, position.y, position.z, place, index);
     };
 
-    const handleTimelineSelect = (event: Event) => {
-      const customEvent = event as CustomEvent<{
-        index: number;
-        place: Place;
-      }>;
+    const handlePrev = (event: MouseEvent) => {
+      event.preventDefault();
 
-      const index = customEvent.detail.index;
-      const timelineEvent = events[index];
+      if (currentIndex > 0) {
+        updateCurrentIndex(currentIndex - 1);
 
-      if (!timelineEvent) {
+        const place = items[currentIndex]?.dataset.place;
+        const num = Number(items[currentIndex]?.dataset.num);
+
+        if (isPlace(place)) {
+          selectEvent(place, num);
+        }
+
+        if (
+          currentIndex >= remainingEvents &&
+          currentIndex + remainingEvents < lastItem
+        ) {
+          const pixels = (centeredEventIndex - currentIndex) * eventGap - 8;
+          eventsContainer.style.transform = `translateX(${pixels}px)`;
+        }
+      }
+    };
+
+    const handleListClick = (event: MouseEvent) => {
+      if (!(event.target instanceof HTMLAnchorElement)) {
         return;
       }
 
-      const place = timelineEvent.place?.toLowerCase() as Place;
+      event.preventDefault();
 
-      if (place !== "earth" && place !== "iss" && place !== "moon") {
-        return;
+      updateCurrentIndex(Number(event.target.dataset.num));
+
+      const place = event.target.dataset.place;
+      const num = Number(event.target.dataset.num);
+
+      if (isPlace(place)) {
+        selectEvent(place, num);
       }
 
-      zoomTo(place, index);
+      if (
+        currentIndex >= remainingEvents &&
+        currentIndex + remainingEvents <= lastItem
+      ) {
+        const pixels = (centeredEventIndex - currentIndex) * eventGap;
+        eventsContainer.style.transform = `translateX(${pixels}px)`;
+      } else if (currentIndex + remainingEvents > lastItem) {
+        const pixels =
+          (centeredEventIndex - (lastItem - remainingEvents)) * eventGap;
+        eventsContainer.style.transform = `translateX(${pixels}px)`;
+      }
     };
-
-    window.addEventListener("timeline:select", handleTimelineSelect);
 
     const handleResize = () => {
-      if (destroyed) {
-        return;
+      sizes.width = Math.min(
+        document.documentElement.clientWidth,
+        window.innerWidth,
+      );
+      sizes.height = parent.clientHeight - header.offsetHeight;
+
+      const label2D = document.querySelector(".l2d-label");
+
+      if (label2D) {
+        label2D.innerHTML = "";
       }
 
-      sizes = getSizes();
-
+      setInitialCamera();
       camera.aspect = sizes.width / sizes.height;
       camera.updateProjectionMatrix();
-
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(sizes.width, sizes.height, false);
-
+      removeText();
+      renderer.setSize(sizes.width, sizes.height);
       labelRenderer.setSize(sizes.width, sizes.height);
+      renderer.render(scene, camera);
     };
-
-    window.addEventListener("resize", handleResize);
 
     const animate = () => {
       if (destroyed) {
@@ -440,23 +431,30 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
       }
 
       animationFrame = window.requestAnimationFrame(animate);
-
       labelRenderer.render(scene, camera);
       renderer.render(scene, camera);
     };
 
+    items.forEach((item, index) =>
+      item.setAttribute("data-num", String(index)),
+    );
+    positionEvents();
+    window.addEventListener("resize", positionEvents);
+    prevBtn.addEventListener("click", handlePrev);
+    nextBtn.addEventListener("click", handleNext);
+    list.addEventListener("click", handleListClick);
+    window.addEventListener("resize", handleResize);
     animate();
 
     return () => {
       destroyed = true;
-
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("timeline:select", handleTimelineSelect);
-
       window.cancelAnimationFrame(animationFrame);
-
+      window.removeEventListener("resize", positionEvents);
+      window.removeEventListener("resize", handleResize);
+      prevBtn.removeEventListener("click", handlePrev);
+      nextBtn.removeEventListener("click", handleNext);
+      list.removeEventListener("click", handleListClick);
       removeText();
-
       gsap.killTweensOf(camera.position);
 
       scene.traverse((object) => {
@@ -464,9 +462,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
           object.geometry.dispose();
 
           if (Array.isArray(object.material)) {
-            object.material.forEach((material) => {
-              material.dispose();
-            });
+            object.material.forEach((material) => material.dispose());
           } else {
             object.material.dispose();
           }
@@ -475,9 +471,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
 
       earthTexture.dispose();
       moonTexture.dispose();
-
       renderer.dispose();
-
       labelRenderer.domElement.remove();
     };
   }, [events]);
@@ -486,138 +480,44 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     return null;
   }
 
-  const getEventsOffset = (index: number) => {
-    if (!eventGap || !events.length) {
-      return 0;
-    }
-
-    const centeredEventIndex = Math.floor(visibleEvents / 2);
-    const remainingEvents = (visibleEvents - 1) / 2;
-    const lastItem = events.length - 1;
-
-    if (index >= remainingEvents && index + remainingEvents <= lastItem) {
-      return (centeredEventIndex - index) * eventGap;
-    }
-
-    if (index + remainingEvents > lastItem) {
-      return (centeredEventIndex - (lastItem - remainingEvents)) * eventGap;
-    }
-
-    return 0;
-  };
-
-  const selectEvent = (index: number) => {
-    const event = events[index];
-
-    if (!event) {
-      return;
-    }
-
-    const place = event.place?.toLowerCase() as Place;
-
-    if (place !== "earth" && place !== "iss" && place !== "moon") {
-      return;
-    }
-
-    setCurrentIndex(index);
-    setEventsOffset(getEventsOffset(index));
-
-    window.dispatchEvent(
-      new CustomEvent("timeline:select", {
-        detail: {
-          index,
-          place,
-        },
-      }),
-    );
-  };
-
-  const goNext = () => {
-    if (currentIndex === null) {
-      return;
-    }
-
-    if (currentIndex < events.length - 1) {
-      selectEvent(currentIndex + 1);
-    }
-  };
-
-  const goPrevious = () => {
-    if (currentIndex === null) {
-      return;
-    }
-
-    if (currentIndex > 0) {
-      selectEvent(currentIndex - 1);
-    }
-  };
-
   return (
     <section
-      ref={containerRef}
-      className={[
-        styles.timeline,
-        block.nobottomspacing?.length ? styles.noBottomSpacing : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      ref={sectionRef}
+      className={`flx_timeline timeline__wrapper${
+        block.nobottomspacing?.length ? " noBottomSpacing" : ""
+      }`}
     >
-      <div className={styles.header}>
+      <div className="header">
         <h2>Moon Gallery journey</h2>
       </div>
-
-      <canvas ref={canvasRef} className={styles.canvas} />
-
-      <div className={styles.navigation}>
-        <button
-          type="button"
-          aria-label="Previous event"
-          className={styles.prev}
-          disabled={currentIndex === null || currentIndex === 0}
-          onClick={goPrevious}
-        />
-
-        <div className={styles.eventsWrapper}>
-          <div
-            className={styles.events}
-            style={{
-              width: `${eventGap * (events.length + 1)}px`,
-              transform: `translateX(${eventsOffset}px)`,
-            }}
-          >
-            {events.map((event, index) => (
-              <button
-                key={`${event.dateLabel}-${index}`}
-                type="button"
-                aria-label={
-                  event.dateLabel || event.title || `Event ${index + 1}`
-                }
-                className={[
-                  styles.event,
-                  currentIndex === index ? styles.selected : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                style={{
-                  width: `${eventGap}px`,
-                  flexBasis: `${eventGap}px`,
-                }}
-                onClick={() => selectEvent(index)}
-              >
-                <span className={styles.dot} />
-                <span className={styles.date}>{event.dateLabel}</span>
-              </button>
-            ))}
+      <canvas ref={canvasRef} className="canvas"></canvas>
+      <div className="timeline">
+        <div className="events-wrapper" ref={eventsWrapperRef}>
+          <div className="events" ref={eventsRef}>
+            <ol ref={listRef}>
+              {events.map((event, index) => (
+                <li key={`${event.dateLabel ?? ""}-${index}`}>
+                  <a href="#0" data-place={event.place?.toLowerCase() ?? ""}>
+                    {event.dateLabel}
+                  </a>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
 
-        <button
-          type="button"
-          aria-label="Next event"
-          className={styles.next}
-          disabled={currentIndex === null || currentIndex === events.length - 1}
-          onClick={goNext}
-        />
+        <ul className="timeline-navigation">
+          <li>
+            <a href="#0" className="prev">
+              Prev
+            </a>
+          </li>
+          <li>
+            <a href="#0" className="next">
+              Next
+            </a>
+          </li>
+        </ul>
       </div>
     </section>
   );

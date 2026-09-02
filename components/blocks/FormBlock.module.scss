@@ -3,16 +3,11 @@
 
 .formBlock {
   padding-top: 24px;
-  padding-bottom: 52px;
+
   color: $color-light;
 
   @media (min-width: $breakpoint-md) {
     padding-top: 0;
-    padding-bottom: 72px;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    padding-bottom: 108px;
   }
 
   &.dark {
