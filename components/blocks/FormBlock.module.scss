@@ -161,7 +161,6 @@
 
 .roleFile {
   padding: 10px;
-
   width: 100%;
   display: block;
   color: $color-prime;
@@ -212,7 +211,8 @@
 }
 
 .text {
-  p {
+  p,
+  a {
     color: $color-light;
   }
 }

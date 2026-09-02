@@ -9,6 +9,8 @@ type LegacyRequestBody = {
   name?: string;
   email?: string;
   subject?: string;
+  role?: string;
+  organization?: string;
   message?: string;
   id?: string;
   shortcode?: string | null;
@@ -24,6 +26,11 @@ const aboutUsFormConfig: ContactFormConfig = {
   unitTag: "wpcf7-f6269305-p0-o1",
 };
 
+const artistsFormConfig: ContactFormConfig = {
+  contactFormId: "b7ee74d",
+  unitTag: "wpcf7-fb7ee74d-p0-o1",
+};
+
 function getValue(formData: FormData, name: string): string {
   const value = formData.get(name);
 
@@ -32,6 +39,10 @@ function getValue(formData: FormData, name: string): string {
 
 function isAboutUsShortcode(shortcode: string): boolean {
   return shortcode.includes('contact-form-7 id="6269305"');
+}
+
+function isArtistsShortcode(shortcode: string): boolean {
+  return shortcode.includes('contact-form-7 id="b7ee74d"');
 }
 
 function getLegacyValue(
@@ -55,6 +66,8 @@ async function getRequestFormData(request: Request): Promise<FormData> {
     formData.append("your-name", getLegacyValue(body, "name"));
     formData.append("your-email", getLegacyValue(body, "email"));
     formData.append("your-subject", getLegacyValue(body, "subject"));
+    formData.append("your-role", getLegacyValue(body, "role"));
+    formData.append("your-organization", getLegacyValue(body, "organization"));
     formData.append("your-message", getLegacyValue(body, "message"));
 
     return formData;
@@ -68,7 +81,12 @@ export async function POST(request: Request) {
     const requestFormData = await getRequestFormData(request);
     const shortcode = getValue(requestFormData, "shortcode");
     const isAboutUs = isAboutUsShortcode(shortcode);
-    const config = isAboutUs ? aboutUsFormConfig : generalFormConfig;
+    const isArtists = isArtistsShortcode(shortcode);
+    const config = isAboutUs
+      ? aboutUsFormConfig
+      : isArtists
+        ? artistsFormConfig
+        : generalFormConfig;
 
     const formData = new FormData();
 
@@ -90,6 +108,12 @@ export async function POST(request: Request) {
       if (upload instanceof File && upload.size > 0) {
         formData.append("file-291", upload);
       }
+    } else if (isArtists) {
+      formData.append("your-role", getValue(requestFormData, "your-role"));
+      formData.append(
+        "your-organization",
+        getValue(requestFormData, "your-organization"),
+      );
     } else {
       formData.append(
         "your-subject",

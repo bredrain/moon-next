@@ -13,6 +13,7 @@ type FormValues = {
   email: string;
   subject: string;
   role: string;
+  organization: string;
   file: File | null;
   message: string;
 };
@@ -33,6 +34,7 @@ const initialValues: FormValues = {
   email: "",
   subject: "",
   role: "Team member",
+  organization: "",
   file: null,
   message: "",
 };
@@ -43,6 +45,13 @@ const aboutUsRoleOptions = [
   "Volunteer",
   "Ambassador",
   "Partner",
+];
+
+const artistsRoleOptions = [
+  "Press inquiry",
+  "Artist inquiry",
+  "Collaboration/research",
+  "Something else",
 ];
 
 const aboutUsFileTypes = [".jpg", ".png", ".pdf", ".doc", ".zip", ".txt"];
@@ -66,6 +75,10 @@ function getModeClass(mode: string[] | null): string {
 
 function isAboutUsShortcode(shortcode: string | null): boolean {
   return shortcode?.includes('contact-form-7 id="6269305"') ?? false;
+}
+
+function isArtistsShortcode(shortcode: string | null): boolean {
+  return shortcode?.includes('contact-form-7 id="b7ee74d"') ?? false;
 }
 
 function isValidEmail(email: string): boolean {
@@ -94,9 +107,38 @@ function validateAboutUsForm(
   return fieldErrors;
 }
 
+function validateArtistsForm(
+  values: FormValues,
+): Partial<Record<keyof FormValues, string>> {
+  const fieldErrors: Partial<Record<keyof FormValues, string>> = {};
+
+  if (!values.name.trim()) {
+    fieldErrors.name = "Please fill out this field.";
+  }
+
+  if (!values.email.trim()) {
+    fieldErrors.email = "Please fill out this field.";
+  } else if (!isValidEmail(values.email)) {
+    fieldErrors.email = "Please enter a valid email address.";
+  }
+
+  if (!values.organization.trim()) {
+    fieldErrors.organization = "Please fill out this field.";
+  }
+
+  return fieldErrors;
+}
+
+function getSelectedRole(values: FormValues, options: string[]): string {
+  return options.includes(values.role) ? values.role : options[0];
+}
+
 async function submitFormBlock(
   values: FormValues,
-  context: Pick<FormBlockData, "id" | "shortcode"> & { isAboutUs: boolean },
+  context: Pick<FormBlockData, "id" | "shortcode"> & {
+    isAboutUs: boolean;
+    isArtists: boolean;
+  },
 ): Promise<SubmitResponse> {
   const formData = new FormData();
 
@@ -107,11 +149,14 @@ async function submitFormBlock(
   formData.append("your-message", values.message);
 
   if (context.isAboutUs) {
-    formData.append("your-role", values.role);
+    formData.append("your-role", getSelectedRole(values, aboutUsRoleOptions));
 
     if (values.file) {
       formData.append("file-291", values.file);
     }
+  } else if (context.isArtists) {
+    formData.append("your-role", getSelectedRole(values, artistsRoleOptions));
+    formData.append("your-organization", values.organization);
   } else {
     formData.append("your-subject", values.subject);
   }
@@ -142,6 +187,9 @@ export function FormBlock({ block }: FormBlockProps) {
 
   const hasContent = Boolean(block.title || block.text);
   const isAboutUs = isAboutUsShortcode(block.shortcode);
+  const isArtists = isArtistsShortcode(block.shortcode);
+  const roleOptions = isArtists ? artistsRoleOptions : aboutUsRoleOptions;
+  const selectedRole = getSelectedRole(values, roleOptions);
 
   const className = [
     styles.formBlock,
@@ -212,10 +260,21 @@ export function FormBlock({ block }: FormBlockProps) {
         }
       }
 
+      if (isArtists) {
+        const fieldErrors = validateArtistsForm(values);
+
+        if (Object.keys(fieldErrors).length > 0) {
+          setErrors(fieldErrors);
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
       const data = await submitFormBlock(values, {
         id: block.id,
         shortcode: block.shortcode,
         isAboutUs,
+        isArtists,
       });
 
       const fieldErrors: Partial<Record<keyof FormValues, string>> = {};
@@ -235,6 +294,10 @@ export function FormBlock({ block }: FormBlockProps) {
 
         if (invalidField.field === "your-role") {
           fieldErrors.role = invalidField.message;
+        }
+
+        if (invalidField.field === "your-organization") {
+          fieldErrors.organization = invalidField.message;
         }
 
         if (invalidField.field === "file-291") {
@@ -343,14 +406,14 @@ export function FormBlock({ block }: FormBlockProps) {
                 ) : null}
               </div>
 
-              {isAboutUs ? (
+              {isAboutUs || isArtists ? (
                 <>
                   <div className={styles.field}>
                     <label
                       className={styles.label}
                       htmlFor={`${block.id}-role`}
                     >
-                      Your Role
+                      {isArtists ? "Reason for contact*" : "Your Role"}
                     </label>
 
                     <select
@@ -360,13 +423,13 @@ export function FormBlock({ block }: FormBlockProps) {
                       id={`${block.id}-role`}
                       name="role"
                       onChange={handleChange}
-                      value={values.role}
+                      value={selectedRole}
                       aria-invalid={Boolean(errors.role)}
                       aria-describedby={
                         errors.role ? `${block.id}-role-error` : undefined
                       }
                     >
-                      {aboutUsRoleOptions.map((option) => (
+                      {roleOptions.map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
@@ -384,40 +447,78 @@ export function FormBlock({ block }: FormBlockProps) {
                     ) : null}
                   </div>
 
-                  <div className={styles.field}>
-                    <label
-                      className={styles.label}
-                      htmlFor={`${block.id}-file`}
-                    >
-                      Upload (CV/Portfolio/other)
-                    </label>
-
-                    <input
-                      accept={aboutUsFileTypes.join(",")}
-                      className={`${styles.input} ${styles.roleFile} ${
-                        errors.file ? styles.invalid : ""
-                      }`}
-                      id={`${block.id}-file`}
-                      name="file"
-                      onChange={handleFileChange}
-                      ref={fileInputRef}
-                      type="file"
-                      aria-invalid={Boolean(errors.file)}
-                      aria-describedby={
-                        errors.file ? `${block.id}-file-error` : undefined
-                      }
-                    />
-
-                    {errors.file ? (
-                      <span
-                        className={styles.error}
-                        id={`${block.id}-file-error`}
-                        role="alert"
+                  {isArtists ? (
+                    <div className={styles.field}>
+                      <label
+                        className={styles.label}
+                        htmlFor={`${block.id}-organization`}
                       >
-                        {errors.file}
-                      </span>
-                    ) : null}
-                  </div>
+                        Affiliation
+                      </label>
+
+                      <input
+                        className={`${styles.input} ${
+                          errors.organization ? styles.invalid : ""
+                        }`}
+                        id={`${block.id}-organization`}
+                        name="organization"
+                        onChange={handleChange}
+                        type="text"
+                        value={values.organization}
+                        aria-invalid={Boolean(errors.organization)}
+                        aria-describedby={
+                          errors.organization
+                            ? `${block.id}-organization-error`
+                            : undefined
+                        }
+                      />
+
+                      {errors.organization ? (
+                        <span
+                          className={styles.error}
+                          id={`${block.id}-organization-error`}
+                          role="alert"
+                        >
+                          {errors.organization}
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <div className={styles.field}>
+                      <label
+                        className={styles.label}
+                        htmlFor={`${block.id}-file`}
+                      >
+                        Upload (CV/Portfolio/other)
+                      </label>
+
+                      <input
+                        accept={aboutUsFileTypes.join(",")}
+                        className={`${styles.input} ${styles.roleFile} ${
+                          errors.file ? styles.invalid : ""
+                        }`}
+                        id={`${block.id}-file`}
+                        name="file"
+                        onChange={handleFileChange}
+                        ref={fileInputRef}
+                        type="file"
+                        aria-invalid={Boolean(errors.file)}
+                        aria-describedby={
+                          errors.file ? `${block.id}-file-error` : undefined
+                        }
+                      />
+
+                      {errors.file ? (
+                        <span
+                          className={styles.error}
+                          id={`${block.id}-file-error`}
+                          role="alert"
+                        >
+                          {errors.file}
+                        </span>
+                      ) : null}
+                    </div>
+                  )}
                 </>
               ) : (
                 <div className={styles.field}>
@@ -503,7 +604,11 @@ export function FormBlock({ block }: FormBlockProps) {
                   disabled={isSubmitting}
                   type="submit"
                 >
-                  {isSubmitting ? "Sending..." : isAboutUs ? "SEND" : "Send"}
+                  {isSubmitting
+                    ? "Sending..."
+                    : isAboutUs || isArtists
+                      ? "SEND"
+                      : "Send"}
                 </button>
               </div>
             </form>
