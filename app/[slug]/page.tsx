@@ -46,10 +46,6 @@ export default async function SlugPage({ params }: SlugPageProps) {
   const footerBackground = getFooterBackground(page);
 
   if (isBlockPageTemplate(page)) {
-    console.log(
-    "TEMPLATE:",
-    JSON.stringify(page.template, null, 2)
-);
     return (
       <>
         <main data-page-template="block-page">

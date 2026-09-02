@@ -22,9 +22,7 @@ export default async function Home() {
   const footerBackground = getFooterBackground(page);
 
   if (isBlockPageTemplate(page)) {
-    
     return (
-      
       <>
         <main data-page-template="block-page">
           <BlockRenderer
@@ -32,7 +30,7 @@ export default async function Home() {
             workshops={page.workshops}
           />
         </main>
-        
+
         <Footer
           bottomNavigation={footerBottomNavigation}
           footerBackground={footerBackground}

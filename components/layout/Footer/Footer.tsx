@@ -61,7 +61,6 @@ function getThemeClass(footerBackground?: string | null): string {
 }
 
 export function Footer({ bottomNavigation, footerBackground }: FooterProps) {
-  
   return (
     <footer
       className={`${styles.footer} ${getThemeClass(footerBackground)}`}

@@ -27,6 +27,17 @@
   a {
     color: $color-prime;
   }
+  .top,
+  .emailInput,
+  .consentInput,
+  .consentText {
+    border-color: $color-prime;
+    color: $color-prime;
+  }
+  .submitButton {
+    color: $color-light;
+    background-color: $color-prime;
+  }
 }
 
 .inner {
