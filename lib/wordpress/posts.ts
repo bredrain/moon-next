@@ -3,6 +3,7 @@ import {
   GET_BLOG_POST_BY_URI,
   GET_BLOG_POSTS,
   GET_LATEST_BLOG_POSTS,
+  GET_MEDIA_ITEM_BY_SOURCE_URL,
   GET_WORKSHOP_EVENTS,
 } from "./queries";
 import type { BlogPostDetailData, BlogPostsData, WorkshopData } from "./pages";
@@ -20,6 +21,38 @@ export type ArtistData = {
     altText: string;
     title: string;
   } | null;
+};
+
+export type ArtistProfileData = {
+  name: string | null;
+  nationality: string | null;
+  basedIn: string | null;
+  website: string | null;
+};
+
+export type ArtistGalleryImageData = {
+  sourceUrl: string;
+  width: number | null;
+  height: number | null;
+  caption: string | null;
+};
+
+export type ArtistImageData = {
+  sourceUrl: string;
+  altText: string;
+  width: number | null;
+  height: number | null;
+};
+
+export type ArtistSingleData = {
+  title: string;
+  uri: string;
+  portrait: ArtistImageData | null;
+  artistProfile: ArtistProfileData;
+  artistBio: string | null;
+  submissionTitle: string | null;
+  submission: string | null;
+  exampleOfWork: ArtistGalleryImageData[];
 };
 
 export type ArtistsPageInfo = {
@@ -40,6 +73,17 @@ type BlogPostsResponse = {
 
 type BlogPostByUriResponse = {
   nodeByUri: BlogPostDetailData | { __typename: string } | null;
+};
+
+type MediaItemBySourceUrlResponse = {
+  mediaItem: {
+    sourceUrl: string | null;
+    altText: string | null;
+    mediaDetails: {
+      width: number | null;
+      height: number | null;
+    } | null;
+  } | null;
 };
 
 const WORDPRESS_ORIGIN = "https://iota.lizaland.de";
@@ -86,6 +130,166 @@ function getAttribute(markup: string, attribute: string): string | null {
   const match = markup.match(new RegExp(`${attribute}=["']([^"']*)["']`, "i"));
 
   return match ? decodeHtmlEntities(match[1]) : null;
+}
+
+function getMetaContent(markup: string, property: string): string | null {
+  const metaTag = markup.match(
+    new RegExp(`<meta[^>]+property=["']${property}["'][^>]*>`, "i"),
+  )?.[0];
+
+  return metaTag ? getAttribute(metaTag, "content") : null;
+}
+
+function getArtistProfileValue(markup: string, label: string): string | null {
+  const match = markup.match(
+    new RegExp(
+      `<p\\s+class\\s*=\\s*["']name["']>${label}:<\\/p>[\\s\\S]*?<p\\s+class\\s*=\\s*["']name["']>([\\s\\S]*?)<\\/p>`,
+      "i",
+    ),
+  );
+
+  return match ? stripTags(match[1]) || null : null;
+}
+
+function parseArtistSingle(markup: string, uri: string): ArtistSingleData | null {
+  if (!markup.includes("artist_wraper")) {
+    return null;
+  }
+
+  const title =
+    getMetaContent(markup, "og:title")
+      ?.replace(/\s+-\s+www\.moongallery\.eu$/i, "")
+      .trim() || getArtistProfileValue(markup, "NAME");
+
+  if (!title) {
+    return null;
+  }
+
+  const portraitSource = markup.match(
+    /<div\s+class\s*=\s*["'][^"']*\bportrait\b[^"']*["'][\s\S]*?<img\s+[^>]*src=["']([^"']+)["']/i,
+  )?.[1];
+
+  const statementMatches = Array.from(
+    markup.matchAll(
+      /<div\s+class\s*=\s*["']col-12 statement["']>\s*<p\s+class\s*=\s*["']submission["']>([\s\S]*?)<\/p>\s*([\s\S]*?)<\/div>/gi,
+    ),
+  );
+  let artistBio: string | null = null;
+  let submissionTitle: string | null = null;
+  let submission: string | null = null;
+
+  for (const statementMatch of statementMatches) {
+    const heading = stripTags(statementMatch[1]);
+    const body = statementMatch[2].trim();
+
+    if (heading.toUpperCase().startsWith("ABOUT ARTIST")) {
+      artistBio = body || null;
+    }
+
+    if (heading.toUpperCase().startsWith("SUBMISSION")) {
+      submissionTitle = heading.replace(/^SUBMISSION:\s*/i, "").trim() || null;
+      submission = body || null;
+    }
+  }
+
+  const exampleOfWork = Array.from(
+    markup.matchAll(
+      /<div\s+class\s*=\s*["']col-12 example_images["']>\s*<p\s+class=["']img_caption["']>([\s\S]*?)<\/p>\s*<img\s+src=["']([^"']+)["']/gi,
+    ),
+    (match): ArtistGalleryImageData | null => {
+      const sourceUrl = decodeHtmlEntities(match[2]);
+
+      return sourceUrl
+        ? {
+            sourceUrl,
+            width: null,
+            height: null,
+            caption: stripTags(match[1]) || null,
+          }
+        : null;
+    },
+  ).filter((image): image is ArtistGalleryImageData => image !== null);
+
+  const website = getArtistProfileValue(markup, "WEBSITE");
+
+  return {
+    title,
+    uri,
+    portrait: portraitSource
+      ? {
+          sourceUrl: decodeHtmlEntities(portraitSource),
+          altText: title,
+          width: null,
+          height: null,
+        }
+      : null,
+    artistProfile: {
+      name: getArtistProfileValue(markup, "NAME"),
+      nationality: getArtistProfileValue(markup, "NATIONALITY"),
+      basedIn: getArtistProfileValue(markup, "BASED IN"),
+      website,
+    },
+    artistBio,
+    submissionTitle,
+    submission,
+    exampleOfWork,
+  };
+}
+
+async function getImageBySourceUrl(
+  sourceUrl: string,
+  fallbackAltText: string,
+): Promise<ArtistImageData> {
+  const data = await wordpressGraphQL<MediaItemBySourceUrlResponse>(
+    GET_MEDIA_ITEM_BY_SOURCE_URL,
+    {
+      sourceUrl,
+    },
+    {
+      next: {
+        revalidate: 60,
+      },
+    },
+  );
+  const mediaItem = data.mediaItem;
+
+  return {
+    sourceUrl: mediaItem?.sourceUrl ?? sourceUrl,
+    altText: mediaItem?.altText || fallbackAltText,
+    width: mediaItem?.mediaDetails?.width ?? null,
+    height: mediaItem?.mediaDetails?.height ?? null,
+  };
+}
+
+async function withArtistImageDimensions(
+  artist: ArtistSingleData,
+): Promise<ArtistSingleData> {
+  const [portrait, exampleOfWork] = await Promise.all([
+    artist.portrait
+      ? getImageBySourceUrl(artist.portrait.sourceUrl, artist.portrait.altText)
+      : Promise.resolve(null),
+    Promise.all(
+      artist.exampleOfWork.map(async (image, index) => {
+        const mediaImage = await getImageBySourceUrl(
+          image.sourceUrl,
+          image.caption || `${artist.title} work ${index + 1}`,
+        );
+
+        return {
+          sourceUrl: mediaImage.sourceUrl,
+          width: mediaImage.width,
+          height: mediaImage.height,
+          caption: image.caption,
+        };
+      }),
+    ),
+  ]);
+
+  return {
+    ...artist,
+    portrait,
+    exampleOfWork,
+  };
 }
 
 function parseArtistCards(markup: string): ArtistData[] {
@@ -261,6 +465,35 @@ export async function getArtists({
     nodes: parseArtistCards(markup).slice(0, pageSize),
     pageInfo: parseArtistPageInfo(markup, currentPage),
   };
+}
+
+export async function getArtistBySlug(
+  slug: string,
+): Promise<ArtistSingleData | null> {
+  const normalizedSlug = slug.replace(/^\/+|\/+$/g, "");
+
+  if (!normalizedSlug || !/^[a-z0-9_-]+$/i.test(normalizedSlug)) {
+    return null;
+  }
+
+  const uri = `/artist/${normalizedSlug}/`;
+  const response = await fetch(`${WORDPRESS_ORIGIN}${uri}`, {
+    next: {
+      revalidate: 60,
+    },
+  });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(`Artist request failed with status ${response.status}`);
+  }
+
+  const artist = parseArtistSingle(await response.text(), uri);
+
+  return artist ? withArtistImageDimensions(artist) : null;
 }
 
 export type EventSortOrder = "ASC" | "DESC";

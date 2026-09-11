@@ -1,0 +1,190 @@
+@use "../../../styles" as *;
+@use "../../../styles/breakpoints" as *;
+
+.artist {
+  min-height: 100vh;
+  background: $color-prime;
+  color: $color-white;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+
+  @media (min-width: $breakpoint-lg) {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+.profilePanel {
+  background: $color-prime;
+  padding: 150px 10px 50px;
+
+  @media (min-width: $breakpoint-md) {
+    padding-inline: 20px;
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    width: 60%;
+    padding-inline: 50px;
+  }
+}
+
+.profileInner {
+  @include container;
+
+  @media (min-width: $breakpoint-lg) {
+    max-width: 100%;
+  }
+}
+
+.intro {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 45px;
+
+  @media (min-width: $breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.portraitFrame {
+  width: 100%;
+  overflow: hidden;
+  
+}
+
+.portraitImage {
+      width: 100%;
+    height: auto;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.meta {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  color: $color-white;
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: minmax(105px, max-content) minmax(0, 1fr);
+  gap: 15px;
+  align-items: start;
+}
+
+.metaLabel,
+.metaValue {
+  margin: 0;
+  color: $color-white;
+  font-weight: 400;
+  line-height: 1.3;
+  font-size: 16px;
+
+  @media (min-width: $breakpoint-sm) {
+    font-size: 20px;
+  }
+}
+
+.metaLabel {
+  font-weight: 600;
+}
+
+.website {
+  color: $color-white;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.statement {
+  color: $color-white;
+
+  & + & {
+    margin-top: 28px;
+  }
+
+  p,
+  a,
+  span {
+    color: $color-white;
+    font-family: var(--font-space-grotesk);
+  }
+
+  a {
+    text-decoration: underline;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.statementLabel {
+  margin: 0 0 15px;
+  padding: 15px;
+  border: 1px solid $color-white;
+  color: $color-white;
+  text-align: center;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.richText {
+  color: $color-white;
+}
+
+.galleryPanel {
+  background: $color-white;
+  color: #000000;
+  padding-top: 80px;
+  padding-bottom: 40px;
+
+  @media (min-width: $breakpoint-lg) {
+    width: 40%;
+  }
+}
+
+.galleryInner {
+  @include container;
+
+  @media (min-width: $breakpoint-lg) {
+    max-width: 100%;
+  }
+}
+
+.galleryItem {
+  margin: 0;
+
+  & + & {
+    margin-top: 10px;
+  }
+}
+
+.caption {
+  margin: 0;
+  padding: 40px 40px 0;
+  color: #000000;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+
+.galleryImage {
+     width: 100%;
+    height: auto;
+    padding: 40px;
+    display: block;
+}
+
+.emptyGallery {
+  margin: 0 40px;
+  color: #000000;
+}

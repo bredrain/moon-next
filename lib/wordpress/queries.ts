@@ -839,6 +839,19 @@ export const GET_BLOG_POST_BY_URI = /* GraphQL */ `
   }
 `;
 
+export const GET_MEDIA_ITEM_BY_SOURCE_URL = /* GraphQL */ `
+  query GetMediaItemBySourceUrl($sourceUrl: ID!) {
+    mediaItem(id: $sourceUrl, idType: SOURCE_URL) {
+      sourceUrl
+      altText
+      mediaDetails {
+        width
+        height
+      }
+    }
+  }
+`;
+
 export const GET_WORKSHOP_EVENTS = /* GraphQL */ `
   ${WORKSHOP_FIELDS}
 
