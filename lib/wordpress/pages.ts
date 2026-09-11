@@ -171,6 +171,33 @@ export type WorkshopSingleData = WorkshopData & {
   } | null;
 };
 
+export type OpenCallImageData = {
+  sourceUrl: string;
+  altText: string;
+  width: number | null;
+  height: number | null;
+};
+
+export type OpenCallInlineImageData = OpenCallImageData & {
+  originalTag: string;
+};
+
+export type OpenCallSingleData = {
+  title: string;
+  uri: string;
+  slug: string;
+  featuredImage: OpenCallImageData | null;
+  timeFrame: string | null;
+  facebookUrl: string | null;
+  callGuideline: string | null;
+  downloadLink: string | null;
+  contactForm: string | null;
+  contactFormImages: OpenCallInlineImageData[];
+  layoutBlocks?: {
+    layoutBlocks: LayoutBlock[] | null;
+  } | null;
+};
+
 export type GalleryBlockData = {
   __typename: "LayoutBlocksLayoutBlocksGalleryLayout";
   author: string | null;
@@ -494,9 +521,8 @@ function needsPageWorkshops(page: WordpressPage): boolean {
 }
 
 async function getPageWorkshops(): Promise<WorkshopData[]> {
-  const data = await wordpressGraphQL<PageWorkshopsResponse>(
-    GET_PAGE_WORKSHOPS,
-  );
+  const data =
+    await wordpressGraphQL<PageWorkshopsResponse>(GET_PAGE_WORKSHOPS);
 
   return data.workshop?.nodes ?? [];
 }

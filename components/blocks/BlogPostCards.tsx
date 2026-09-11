@@ -111,11 +111,7 @@ export function BlogPostsGrid({ posts }: { posts: BlogPostData[] }) {
   return (
     <div className={styles.posts}>
       {posts.map((post, index) => (
-        <PostCard
-          isPriority={index === 0}
-          key={post.databaseId}
-          post={post}
-        />
+        <PostCard isPriority={index === 0} key={post.databaseId} post={post} />
       ))}
     </div>
   );

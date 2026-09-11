@@ -57,7 +57,7 @@ function FooterAnchor({
 }
 
 function getThemeClass(footerBackground?: string | null): string {
-  return footerBackground === "darkmode" ? styles.darkmode  : styles.lightmode;
+  return footerBackground === "darkmode" ? styles.darkmode : styles.lightmode;
 }
 
 export function Footer({ bottomNavigation, footerBackground }: FooterProps) {

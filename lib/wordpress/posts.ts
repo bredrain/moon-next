@@ -10,6 +10,9 @@ import {
 import type {
   BlogPostDetailData,
   BlogPostsData,
+  OpenCallImageData,
+  OpenCallInlineImageData,
+  OpenCallSingleData,
   WorkshopData,
   WorkshopExampleImageData,
   WorkshopSingleData,
@@ -139,6 +142,36 @@ function getAttribute(markup: string, attribute: string): string | null {
   return match ? decodeHtmlEntities(match[1]) : null;
 }
 
+function getClassBlock(markup: string, className: string): string | null {
+  return (
+    markup.match(
+      new RegExp(
+        `<[^>]+class\\s*=\\s*["'][^"']*\\b${className}\\b[^"']*["'][^>]*>[\\s\\S]*?<\\/[^>]+>`,
+        "i",
+      ),
+    )?.[0] ?? null
+  );
+}
+
+function getInnerByClass(markup: string, className: string): string | null {
+  const block = getClassBlock(markup, className);
+
+  return block?.replace(/^<[^>]+>/, "").replace(/<\/[^>]+>$/, "") ?? null;
+}
+
+function getRichTextFromSpan(markup: string, className: string): string | null {
+  const value = markup
+    .match(
+      new RegExp(
+        `<[^>]+class\\s*=\\s*["'][^"']*\\b${className}\\b[^"']*["'][^>]*>\\s*<span>([\\s\\S]*?)<\\/span>`,
+        "i",
+      ),
+    )?.[1]
+    ?.trim();
+
+  return value || null;
+}
+
 function getMetaContent(markup: string, property: string): string | null {
   const metaTag = markup.match(
     new RegExp(`<meta[^>]+property=["']${property}["'][^>]*>`, "i"),
@@ -158,7 +191,10 @@ function getArtistProfileValue(markup: string, label: string): string | null {
   return match ? stripTags(match[1]) || null : null;
 }
 
-function parseArtistSingle(markup: string, uri: string): ArtistSingleData | null {
+function parseArtistSingle(
+  markup: string,
+  uri: string,
+): ArtistSingleData | null {
   if (!markup.includes("artist_wraper")) {
     return null;
   }
@@ -343,6 +379,150 @@ async function getWorkshopExampleImages(
       };
     }),
   );
+}
+
+function getOpenCallTemplate(markup: string): string | null {
+  const start = markup.indexOf("event_wraper");
+
+  if (start < 0) {
+    return null;
+  }
+
+  const wrapperStart = markup.lastIndexOf("<div", start);
+  const footerStart = markup.indexOf("<footer", start);
+
+  return markup.slice(wrapperStart >= 0 ? wrapperStart : start, footerStart);
+}
+
+function getOpenCallContactForm(markup: string): string | null {
+  const marker = '<div style="margin-top:50px;">';
+  const start = markup.indexOf(marker);
+
+  if (start < 0) {
+    return null;
+  }
+
+  const contentStart = start + marker.length;
+  const end = markup.indexOf("</div>", contentStart);
+  const value = end >= 0 ? markup.slice(contentStart, end).trim() : "";
+
+  return value || null;
+}
+
+function parseInlineImageTags(
+  markup: string | null,
+): OpenCallInlineImageData[] {
+  if (!markup) {
+    return [];
+  }
+
+  return Array.from(markup.matchAll(/<img\s+[^>]*>/gi), (match) => {
+    const originalTag = match[0];
+    const sourceUrl = getAttribute(originalTag, "src");
+
+    if (!sourceUrl) {
+      return null;
+    }
+
+    const width = Number(getAttribute(originalTag, "width"));
+    const height = Number(getAttribute(originalTag, "height"));
+
+    return {
+      originalTag,
+      sourceUrl,
+      altText: getAttribute(originalTag, "alt") ?? "",
+      width: Number.isFinite(width) && width > 0 ? width : null,
+      height: Number.isFinite(height) && height > 0 ? height : null,
+    };
+  }).filter((image): image is OpenCallInlineImageData => image !== null);
+}
+
+function parseOpenCallSingle(
+  markup: string,
+  uri: string,
+  slug: string,
+): Omit<OpenCallSingleData, "contactFormImages"> | null {
+  const template = getOpenCallTemplate(markup);
+
+  if (!template) {
+    return null;
+  }
+
+  const title = stripTags(getInnerByClass(template, "title") ?? "");
+  const featuredImageSource =
+    getClassBlock(template, "e_portrait")?.match(
+      /<img\s+[^>]*src=["']([^"']*)/i,
+    )?.[1] ?? null;
+  const dateBlock = getClassBlock(template, "date") ?? "";
+  const timeFrame =
+    stripTags(dateBlock.match(/<span>([\s\S]*?)<\/span>/i)?.[1] ?? "") || null;
+  const rsvpBlock = getClassBlock(template, "rsvp") ?? "";
+  const facebookUrl = getAttribute(rsvpBlock, "href");
+  const callGuideline = getRichTextFromSpan(template, "statement");
+  const downloadLink =
+    template.match(
+      /<a[^>]+href=["']([^"']*)["'][^>]*>\s*DOWNLOAD FORM HERE\s*<\/a>/i,
+    )?.[1] ?? null;
+  const contactForm = getOpenCallContactForm(template);
+
+  if (!title) {
+    return null;
+  }
+
+  return {
+    title,
+    uri,
+    slug,
+    featuredImage: featuredImageSource
+      ? {
+          sourceUrl: decodeHtmlEntities(featuredImageSource),
+          altText: title,
+          width: null,
+          height: null,
+        }
+      : null,
+    timeFrame,
+    facebookUrl: facebookUrl ? decodeHtmlEntities(facebookUrl) : null,
+    callGuideline,
+    downloadLink: downloadLink ? decodeHtmlEntities(downloadLink) : null,
+    contactForm,
+  };
+}
+
+async function getOpenCallImageBySourceUrl(
+  image: OpenCallImageData,
+): Promise<OpenCallImageData> {
+  const mediaImage = await getImageBySourceUrl(image.sourceUrl, image.altText);
+
+  return {
+    sourceUrl: mediaImage.sourceUrl,
+    altText: mediaImage.altText,
+    width: mediaImage.width ?? image.width,
+    height: mediaImage.height ?? image.height,
+  };
+}
+
+async function withOpenCallImages(
+  openCall: Omit<OpenCallSingleData, "contactFormImages">,
+): Promise<OpenCallSingleData> {
+  const contactFormImages = parseInlineImageTags(openCall.contactForm);
+  const [featuredImage, enrichedContactFormImages] = await Promise.all([
+    openCall.featuredImage
+      ? getOpenCallImageBySourceUrl(openCall.featuredImage)
+      : Promise.resolve(null),
+    Promise.all(
+      contactFormImages.map(async (image) => ({
+        ...image,
+        ...(await getOpenCallImageBySourceUrl(image)),
+      })),
+    ),
+  ]);
+
+  return {
+    ...openCall,
+    featuredImage,
+    contactFormImages: enrichedContactFormImages,
+  };
 }
 
 function parseArtistCards(markup: string): ArtistData[] {
@@ -547,6 +727,39 @@ export async function getArtistBySlug(
   const artist = parseArtistSingle(await response.text(), uri);
 
   return artist ? withArtistImageDimensions(artist) : null;
+}
+
+export async function getOpenCallBySlug(
+  slug: string,
+): Promise<OpenCallSingleData | null> {
+  const normalizedSlug = slug.replace(/^\/+|\/+$/g, "");
+
+  if (!normalizedSlug || !/^[a-z0-9_-]+$/i.test(normalizedSlug)) {
+    return null;
+  }
+
+  const uri = `/open_call/${normalizedSlug}/`;
+  const response = await fetch(`${WORDPRESS_ORIGIN}${uri}`, {
+    next: {
+      revalidate: 60,
+    },
+  });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(`Open Call request failed with status ${response.status}`);
+  }
+
+  const openCall = parseOpenCallSingle(
+    await response.text(),
+    uri,
+    normalizedSlug,
+  );
+
+  return openCall ? withOpenCallImages(openCall) : null;
 }
 
 export type EventSortOrder = "ASC" | "DESC";

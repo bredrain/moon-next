@@ -175,8 +175,6 @@ function WorkshopDetails({ workshop }: { workshop: WorkshopSingleData }) {
   const date = formatDate(workshopFields?.date ?? workshop.date);
   const time = formatTime(workshopFields?.time);
   const location = workshopFields?.location;
-
-  
 }
 
 function WorkshopExampleImages({ workshop }: { workshop: WorkshopSingleData }) {
@@ -229,7 +227,6 @@ function WorkshopSingle({ workshop }: { workshop: WorkshopSingleData }) {
                 <div className={styles.portrait}>
                   <WorkshopImage workshop={workshop} />
                 </div>
-                
               </div>
 
               <section className={styles.statement}>

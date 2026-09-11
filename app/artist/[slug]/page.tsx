@@ -68,8 +68,6 @@ function ArtistMeta({ profile }: { profile: ArtistProfileData }) {
   if (!hasProfile) {
     return null;
   }
-
-  
 }
 
 function RichText({ html }: { html: string | null }) {
