@@ -4,9 +4,16 @@ import {
   GET_BLOG_POSTS,
   GET_LATEST_BLOG_POSTS,
   GET_MEDIA_ITEM_BY_SOURCE_URL,
+  GET_WORKSHOP_BY_URI,
   GET_WORKSHOP_EVENTS,
 } from "./queries";
-import type { BlogPostDetailData, BlogPostsData, WorkshopData } from "./pages";
+import type {
+  BlogPostDetailData,
+  BlogPostsData,
+  WorkshopData,
+  WorkshopExampleImageData,
+  WorkshopSingleData,
+} from "./pages";
 
 export type BlogSortOrder = "ASC" | "DESC";
 export type ArtistSortOrder = "ASC" | "DESC";
@@ -292,6 +299,52 @@ async function withArtistImageDimensions(
   };
 }
 
+function parseWorkshopExampleImageSources(markup: string): string[] {
+  return Array.from(
+    markup.matchAll(
+      /<div\s+class\s*=\s*["'][^"']*\bexample_images\b[^"']*["'][\s\S]*?<img\s+[^>]*src=["']([^"']+)["']/gi,
+    ),
+    (match) => decodeHtmlEntities(match[1]),
+  ).filter(Boolean);
+}
+
+async function getWorkshopExampleImages(
+  uri: string,
+  title: string | null,
+): Promise<WorkshopExampleImageData[]> {
+  const response = await fetch(`${WORDPRESS_ORIGIN}${uri}`, {
+    next: {
+      revalidate: 60,
+    },
+  });
+
+  if (response.status === 404) {
+    return [];
+  }
+
+  if (!response.ok) {
+    throw new Error(`Workshop request failed with status ${response.status}`);
+  }
+
+  const imageSources = parseWorkshopExampleImageSources(await response.text());
+
+  return Promise.all(
+    imageSources.map(async (sourceUrl, index) => {
+      const image = await getImageBySourceUrl(
+        sourceUrl,
+        title || `Workshop image ${index + 1}`,
+      );
+
+      return {
+        sourceUrl: image.sourceUrl,
+        altText: image.altText,
+        width: image.width,
+        height: image.height,
+      };
+    }),
+  );
+}
+
 function parseArtistCards(markup: string): ArtistData[] {
   const cards = markup.match(
     /<div class="artist-block">[\s\S]*?<\/a>\s*<\/div>/g,
@@ -520,6 +573,12 @@ type WorkshopEventsResponse = {
   };
 };
 
+type WorkshopSingleGraphQLData = Omit<WorkshopSingleData, "exampleImages">;
+
+type WorkshopByUriResponse = {
+  nodeByUri: WorkshopSingleGraphQLData | { __typename: string } | null;
+};
+
 const WORKSHOP_FETCH_SIZE = 100;
 
 function getEventTime(event: WorkshopData): number {
@@ -627,5 +686,45 @@ export async function getEvents({
       hasPreviousPage: pageIndex > 0,
       totalPages,
     },
+  };
+}
+
+export async function getWorkshopBySlug(
+  slug: string,
+): Promise<WorkshopSingleData | null> {
+  const normalizedSlug = slug.replace(/^\/+|\/+$/g, "");
+
+  if (!normalizedSlug || !/^[a-z0-9_-]+$/i.test(normalizedSlug)) {
+    return null;
+  }
+
+  const uri = `/workshop/${normalizedSlug}/`;
+  const data = await wordpressGraphQL<WorkshopByUriResponse>(
+    GET_WORKSHOP_BY_URI,
+    {
+      uri,
+    },
+    {
+      next: {
+        revalidate: 60,
+      },
+    },
+  );
+
+  if (
+    data.nodeByUri?.__typename !== "WorkshopItem" ||
+    !("id" in data.nodeByUri)
+  ) {
+    return null;
+  }
+
+  const exampleImages = await getWorkshopExampleImages(
+    uri,
+    data.nodeByUri.title,
+  );
+
+  return {
+    ...data.nodeByUri,
+    exampleImages,
   };
 }

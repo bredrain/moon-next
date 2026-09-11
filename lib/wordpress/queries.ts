@@ -593,6 +593,7 @@ const WORKSHOP_FIELDS = /* GraphQL */ `
     workshop {
       date
       aboutEvent
+      facebookUrl
       location
       time
       featuredImage {
@@ -745,6 +746,57 @@ const PAGE_FIELDS = /* GraphQL */ `
   }
 `;
 
+const WORKSHOP_SINGLE_FIELDS = /* GraphQL */ `
+  ${WORKSHOP_FIELDS}
+  ${HERO_BLOCK_FIELDS}
+  ${LAYOUT_BLOCK_FIELDS}
+  ${FEATURED_PROJECTS_BLOCK_FIELDS}
+  ${IMAGE_ITEM_FIELDS}
+  ${INFO_ICON_FIELDS}
+  ${INFO_LINK_FIELDS}
+  ${INFO_BLOCK_FIELDS}
+  ${GALLERY_BLOCK_FIELDS}
+  ${IMAGE_BLOCK_FIELDS}
+  ${BOARD_BLOCK_FIELDS}
+  ${BOARD_IMAGE_FIELDS}
+  ${TEAM_BLOCK_FIELDS}
+  ${TEAM_IMAGE_FIELDS}
+  ${ALUMNI_BLOCK_FIELDS}
+  ${BLOG_BLOCK_FIELDS}
+  ${EVENTS_LIST_BLOCK_FIELDS}
+  ${ARTISTS_LIST_BLOCK_FIELDS}
+  ${TIMELINE_BLOCK_FIELDS}
+  ${ACCORDION_BLOCK_FIELDS}
+  ${FORM_BLOCK_FIELDS}
+
+  fragment WorkshopSingleFields on WorkshopItem {
+    __typename
+    id
+    slug
+    ...WorkshopFields
+    layoutBlocks {
+      layoutBlocks {
+        __typename
+        ...HeroBlockFields
+        ...LayoutBlockFields
+        ...FeaturedProjectsBlockFields
+        ...InfoBlockFields
+        ...GalleryBlockFields
+        ...ImageBlockFields
+        ...BoardBlockFields
+        ...TeamBlockFields
+        ...AlumniBlockFields
+        ...BlogBlockFields
+        ...EventsListBlockFields
+        ...ArtistsListBlockFields
+        ...TimelineBlockFields
+        ...AccordionBlockFields
+        ...FormBlockFields
+      }
+    }
+  }
+`;
+
 export const GET_FRONT_PAGE_SETTINGS = /* GraphQL */ `
   query GetFrontPageSettings {
     readingSettings {
@@ -835,6 +887,17 @@ export const GET_BLOG_POST_BY_URI = /* GraphQL */ `
     nodeByUri(uri: $uri) {
       __typename
       ...BlogPostDetailFields
+    }
+  }
+`;
+
+export const GET_WORKSHOP_BY_URI = /* GraphQL */ `
+  ${WORKSHOP_SINGLE_FIELDS}
+
+  query GetWorkshopByUri($uri: String!) {
+    nodeByUri(uri: $uri) {
+      __typename
+      ...WorkshopSingleFields
     }
   }
 `;

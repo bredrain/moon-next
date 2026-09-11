@@ -12,6 +12,7 @@ export {
   getArtists,
   getEvents,
   getLatestBlogPosts,
+  getWorkshopBySlug,
   type ArtistGalleryImageData,
   type ArtistData,
   type ArtistImageData,
@@ -72,6 +73,8 @@ export {
   type InfoBlockImageData,
   type InfoBlockLinkData,
   type WorkshopData,
+  type WorkshopExampleImageData,
+  type WorkshopSingleData,
   type HeroBlockData,
   type LayoutBlock,
   type LayoutBlockData,
@@ -92,5 +95,6 @@ export {
   GET_PAGE_BY_URI,
   GET_PAGES,
   GET_PRIMARY_NAVIGATION,
+  GET_WORKSHOP_BY_URI,
   GET_WORKSHOP_EVENTS,
 } from "./queries";

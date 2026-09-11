@@ -148,8 +148,26 @@ export type WorkshopData = {
     aboutEvent: string | null;
     location: string | null;
     time: string | null;
+    facebookUrl?: string | null;
     featuredImage: AcfImage;
     workshopImage: AcfImage | null;
+  } | null;
+};
+
+export type WorkshopExampleImageData = {
+  sourceUrl: string;
+  altText: string;
+  width: number | null;
+  height: number | null;
+};
+
+export type WorkshopSingleData = WorkshopData & {
+  __typename: "WorkshopItem";
+  id: string;
+  slug: string | null;
+  exampleImages: WorkshopExampleImageData[];
+  layoutBlocks?: {
+    layoutBlocks: LayoutBlock[] | null;
   } | null;
 };
 
