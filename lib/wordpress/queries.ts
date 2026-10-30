@@ -25,6 +25,13 @@ const HERO_BLOCK_FIELDS = /* GraphQL */ `
       url
       target
     }
+    showAddToCalendar
+    eventTitle
+    startDateTime
+    endDateTime
+    description
+    location
+    eventUrl
     bild {
       node {
         sourceUrl
@@ -799,6 +806,9 @@ const WORKSHOP_SINGLE_FIELDS = /* GraphQL */ `
 
 export const GET_FRONT_PAGE_SETTINGS = /* GraphQL */ `
   query GetFrontPageSettings {
+    generalSettings {
+      timezone
+    }
     readingSettings {
       showOnFront
       pageOnFront
@@ -820,6 +830,9 @@ export const GET_PAGE_BY_URI = /* GraphQL */ `
   ${PAGE_FIELDS}
 
   query GetPageByUri($uri: String!) {
+    generalSettings {
+      timezone
+    }
     nodeByUri(uri: $uri) {
       __typename
       ...PageFields
@@ -895,6 +908,9 @@ export const GET_WORKSHOP_BY_URI = /* GraphQL */ `
   ${WORKSHOP_SINGLE_FIELDS}
 
   query GetWorkshopByUri($uri: String!) {
+    generalSettings {
+      timezone
+    }
     nodeByUri(uri: $uri) {
       __typename
       ...WorkshopSingleFields

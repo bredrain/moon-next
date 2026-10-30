@@ -786,10 +786,16 @@ type WorkshopEventsResponse = {
   };
 };
 
-type WorkshopSingleGraphQLData = Omit<WorkshopSingleData, "exampleImages">;
+type WorkshopSingleGraphQLData = Omit<
+  WorkshopSingleData,
+  "exampleImages" | "wordpressTimezone"
+>;
 
 type WorkshopByUriResponse = {
   nodeByUri: WorkshopSingleGraphQLData | { __typename: string } | null;
+  generalSettings: {
+    timezone: string | null;
+  };
 };
 
 const WORKSHOP_FETCH_SIZE = 100;
@@ -939,5 +945,6 @@ export async function getWorkshopBySlug(
   return {
     ...data.nodeByUri,
     exampleImages,
+    wordpressTimezone: data.generalSettings.timezone,
   };
 }

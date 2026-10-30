@@ -28,6 +28,7 @@ export default async function Home() {
           <BlockRenderer
             blocks={getLayoutBlocks(page)}
             workshops={page.workshops}
+            timezone={page.wordpressTimezone}
           />
         </main>
 

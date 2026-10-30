@@ -1,4 +1,5 @@
 import type { AcfLink } from "@/lib/wordpress";
+import type { Ref } from "react";
 import styles from "./Button.module.scss";
 
 type ButtonProps = {
@@ -9,6 +10,9 @@ type ButtonProps = {
   onClick?: () => void;
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
+  ariaHasPopup?: "dialog";
+  ariaExpanded?: boolean;
+  buttonRef?: Ref<HTMLButtonElement>;
 };
 
 function normalizeWordpressUrl(url: string): string {
@@ -33,6 +37,9 @@ export function Button({
   onClick,
   disabled = false,
   type = "button",
+  ariaHasPopup,
+  ariaExpanded,
+  buttonRef,
 }: ButtonProps) {
   const classNames = `${styles.button} ${styles[variant]} ${className || ""}`;
   const content = label || link?.title;
@@ -42,7 +49,10 @@ export function Button({
       <button
         className={classNames}
         disabled={disabled}
+        aria-haspopup={ariaHasPopup}
+        aria-expanded={ariaExpanded}
         onClick={onClick}
+        ref={buttonRef}
         type={type}
       >
         {content}

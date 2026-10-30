@@ -215,7 +215,11 @@ function WorkshopSingle({ workshop }: { workshop: WorkshopSingleData }) {
     <>
       {layoutBlocks.length ? (
         <section className={styles.blocks}>
-          <BlockRenderer blocks={layoutBlocks} workshops={[]} />
+          <BlockRenderer
+            blocks={layoutBlocks}
+            workshops={[]}
+            timezone={workshop.wordpressTimezone}
+          />
         </section>
       ) : null}
 

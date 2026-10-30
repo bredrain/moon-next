@@ -52,6 +52,7 @@ export default async function SlugPage({ params }: SlugPageProps) {
           <BlockRenderer
             blocks={getLayoutBlocks(page)}
             workshops={page.workshops}
+            timezone={page.wordpressTimezone}
           />
         </main>
         <Footer

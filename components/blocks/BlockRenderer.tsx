@@ -36,6 +36,7 @@ import { TimelineBlock } from "./TimelineBlock";
 type BlockRendererProps = {
   blocks: LayoutBlock[];
   workshops: WorkshopData[];
+  timezone?: string | null;
 };
 
 function isHeroBlock(block: LayoutBlock): block is HeroBlockData {
@@ -138,13 +139,21 @@ function isFormBlock(block: LayoutBlock): block is FormBlockData {
   );
 }
 
-export function BlockRenderer({ blocks, workshops }: BlockRendererProps) {
+export function BlockRenderer({
+  blocks,
+  workshops,
+  timezone,
+}: BlockRendererProps) {
   return (
     <>
       {blocks.map((block, index) => {
         if (isHeroBlock(block)) {
           return (
-            <HeroBlock block={block} key={`${block.__typename}-${index}`} />
+            <HeroBlock
+              block={block}
+              key={`${block.__typename}-${index}`}
+              timezone={timezone}
+            />
           );
         }
 

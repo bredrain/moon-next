@@ -3,11 +3,14 @@ import type { AcfLink, HeroBlockData } from "@/lib/wordpress";
 import styles from "./HeroBlock.module.scss";
 import { Button } from "@/components/ui/Button/Button";
 import { Heading } from "@/components/ui/Heading/Heading";
+import { AddToCalendar } from "@/components/ui/AddToCalendar/AddToCalendar";
 type HeroBlockProps = {
   block: HeroBlockData;
+  timezone?: string | null;
 };
 
-export function HeroBlock({ block }: HeroBlockProps) {
+export function HeroBlock({ block, timezone }: HeroBlockProps) {
+ 
   const image = block.bild?.node;
   const buttons = [block.button1, block.button2].filter(
     (button): button is AcfLink => Boolean(button?.url && button.title),
@@ -44,6 +47,19 @@ export function HeroBlock({ block }: HeroBlockProps) {
                 />
               ))}
             </div>
+          ) : null}
+          {block.showAddToCalendar ? (
+            <AddToCalendar
+              event={{
+                title: block.eventTitle,
+                start: block.startDateTime,
+                end: block.endDateTime,
+                description: block.description,
+                location: block.location,
+                url: block.eventUrl,
+              }}
+              timezone={timezone}
+            />
           ) : null}
         </div>
       </div>

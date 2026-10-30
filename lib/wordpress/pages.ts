@@ -46,6 +46,13 @@ export type HeroBlockData = {
   bild: AcfImage;
   button1: AcfLink | null;
   button2: AcfLink | null;
+  showAddToCalendar: boolean | null;
+  eventTitle: string | null;
+  startDateTime: string | null;
+  endDateTime: string | null;
+  description: string | null;
+  location: string | null;
+  eventUrl: string | null;
   nobottomspacing: string[] | null;
 };
 
@@ -166,6 +173,7 @@ export type WorkshopSingleData = WorkshopData & {
   id: string;
   slug: string | null;
   exampleImages: WorkshopExampleImageData[];
+  wordpressTimezone: string | null;
   layoutBlocks?: {
     layoutBlocks: LayoutBlock[] | null;
   } | null;
@@ -473,9 +481,13 @@ export type WordpressPage = {
   isFrontPage: boolean;
   template: PageTemplate;
   workshops: WorkshopData[];
+  wordpressTimezone: string | null;
 };
 
 type FrontPageSettingsResponse = {
+  generalSettings: {
+    timezone: string | null;
+  };
   readingSettings: {
     showOnFront: string | null;
     pageOnFront: number | null;
@@ -483,11 +495,17 @@ type FrontPageSettingsResponse = {
 };
 
 type PageByDatabaseIdResponse = {
-  page: WordpressPage | null;
+  page: Omit<WordpressPage, "wordpressTimezone"> | null;
 };
 
 type PageByUriResponse = {
-  nodeByUri: WordpressPage | { __typename: string } | null;
+  nodeByUri:
+    | Omit<WordpressPage, "wordpressTimezone">
+    | { __typename: string }
+    | null;
+  generalSettings: {
+    timezone: string | null;
+  };
 };
 
 type PageWorkshopsResponse = {
@@ -566,7 +584,10 @@ export async function getWordpressFrontPage(): Promise<WordpressPage | null> {
     return null;
   }
 
-  return withRequiredWorkshops(data.page);
+  return withRequiredWorkshops({
+    ...data.page,
+    wordpressTimezone: settings.generalSettings.timezone,
+  });
 }
 
 export async function getWordpressPageByUri(
@@ -580,7 +601,10 @@ export async function getWordpressPageByUri(
     return null;
   }
 
-  return withRequiredWorkshops(data.nodeByUri);
+  return withRequiredWorkshops({
+    ...data.nodeByUri,
+    wordpressTimezone: data.generalSettings.timezone,
+  });
 }
 
 export function formatSlugAsUri(slug: string): string {
