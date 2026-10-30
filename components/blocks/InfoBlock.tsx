@@ -170,6 +170,7 @@ function ArtistInfo({ block }: InfoBlockProps) {
     slidesToShow: 1,
     swipe: true,
     touchMove: true,
+    fade: true,
   };
   const imageSizes =
     "(min-width: 1400px) 560px, (min-width: 992px) 45vw, calc(100vw - 40px)";
