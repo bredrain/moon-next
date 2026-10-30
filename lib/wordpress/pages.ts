@@ -65,6 +65,13 @@ export type LayoutBlockData = {
   headline: string | null;
   text: string | null;
   textRight: string | null;
+  showAddToCalendar: boolean | null;
+  eventTitle: string | null;
+  startDateTime: string | null;
+  endDateTime: string | null;
+  description: string | null;
+  location: string | null;
+  eventUrl: string | null;
   bild: AcfImage;
   button: AcfLink | null;
   link: AcfLink | null;

@@ -52,6 +52,13 @@ const LAYOUT_BLOCK_FIELDS = /* GraphQL */ `
     headline
     text
     textRight
+    showAddToCalendar
+    eventTitle
+    startDateTime
+    endDateTime
+    description
+    location
+    eventUrl
     imageClass
     imageText
     mode

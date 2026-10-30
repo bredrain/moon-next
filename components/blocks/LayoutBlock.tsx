@@ -1,15 +1,22 @@
 import { Button } from "@/components/ui/Button/Button";
 import { Heading } from "@/components/ui/Heading/Heading";
+import { AddToCalendar } from "@/components/ui/AddToCalendar/AddToCalendar";
 import type { AcfLink, LayoutBlockData } from "@/lib/wordpress";
 import styles from "./LayoutBlock.module.scss";
 
 type LayoutBlockProps = {
   block: LayoutBlockData;
+  timezone?: string | null;
 };
 
 type LinkVariant = "textLink" | "download";
 
-type LayoutType = "textLeft" | "imageLeft" | "textBothSides" | "download";
+type LayoutType =
+  | "textLeft"
+  | "imageLeft"
+  | "textBothSides"
+  | "download"
+  | "twoThirds";
 
 function normalizeWordpressUrl(url: string): string {
   try {
@@ -57,6 +64,26 @@ function Actions({ block }: LayoutBlockProps) {
 
       {block.link ? <BlockLink link={block.link} variant="textLink" /> : null}
     </div>
+  );
+}
+
+function Calendar({ block, timezone }: LayoutBlockProps) {
+  if (!block.showAddToCalendar) {
+    return null;
+  }
+
+  return (
+    <AddToCalendar
+      event={{
+        title: block.eventTitle,
+        start: block.startDateTime,
+        end: block.endDateTime,
+        description: block.description,
+        location: block.location,
+        url: block.eventUrl,
+      }}
+      timezone={timezone}
+    />
   );
 }
 
@@ -117,7 +144,7 @@ function Downloads({ block }: LayoutBlockProps) {
   );
 }
 
-function TextLeftLayout({ block }: LayoutBlockProps) {
+function TextLeftLayout({ block, timezone }: LayoutBlockProps) {
   const hasImage = Boolean(block.bild?.node?.sourceUrl);
 
   return (
@@ -147,6 +174,7 @@ function TextLeftLayout({ block }: LayoutBlockProps) {
         ) : null}
 
         <Actions block={block} />
+        <Calendar block={block} timezone={timezone} />
       </div>
 
       {hasImage ? <ImageContent block={block} /> : null}
@@ -154,7 +182,7 @@ function TextLeftLayout({ block }: LayoutBlockProps) {
   );
 }
 
-function ImageLeftLayout({ block }: LayoutBlockProps) {
+function ImageLeftLayout({ block, timezone }: LayoutBlockProps) {
   const hasImage = Boolean(block.bild?.node?.sourceUrl);
 
   return (
@@ -186,12 +214,13 @@ function ImageLeftLayout({ block }: LayoutBlockProps) {
         ) : null}
 
         <Actions block={block} />
+        <Calendar block={block} timezone={timezone} />
       </div>
     </div>
   );
 }
 
-function TextBothSidesLayout({ block }: LayoutBlockProps) {
+function TextBothSidesLayout({ block, timezone }: LayoutBlockProps) {
   return (
     <div className={[styles.grid, styles.textBothSidesLayout].join(" ")}>
       <div className={styles.copy}>
@@ -211,6 +240,7 @@ function TextBothSidesLayout({ block }: LayoutBlockProps) {
         ) : null}
 
         <Actions block={block} />
+        <Calendar block={block} timezone={timezone} />
       </div>
 
       {block.textRight ? (
@@ -225,7 +255,7 @@ function TextBothSidesLayout({ block }: LayoutBlockProps) {
   );
 }
 
-function DownloadLayout({ block }: LayoutBlockProps) {
+function DownloadLayout({ block, timezone }: LayoutBlockProps) {
   return (
     <div className={styles.downloadInner}>
       {block.headline ? (
@@ -246,6 +276,7 @@ function DownloadLayout({ block }: LayoutBlockProps) {
           ) : null}
 
           <Actions block={block} />
+          <Calendar block={block} timezone={timezone} />
         </div>
 
         <div className={styles.copyRight}>
@@ -259,6 +290,30 @@ function DownloadLayout({ block }: LayoutBlockProps) {
           <Downloads block={block} />
         </div>
       </div>
+    </div>
+  );
+}
+
+function TwoThirdsLayout({ block, timezone }: LayoutBlockProps) {
+  return (
+    <div className={styles.twoThirdsLayout}>
+      <div className={styles.twoThirdsHeading}>
+        {block.headline ? (
+          <Heading
+            as="h4"
+            className={styles.headline}
+            dangerouslySetInnerHTML={{ __html: block.headline }}
+          />
+        ) : null}
+        <Calendar block={block} timezone={timezone} />
+      </div>
+
+      {block.text ? (
+        <div
+          className={styles.text}
+          dangerouslySetInnerHTML={{ __html: block.text }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -285,6 +340,10 @@ function getSectionClass(sectionClass: string[] | null): string {
 function getLayoutType(type: string[] | null): LayoutType {
   const selectedType = type?.[0]?.toLowerCase() ?? "";
 
+  if (selectedType.includes("2/3") || selectedType.includes("two thirds")) {
+    return "twoThirds";
+  }
+
   if (selectedType.includes("image left")) {
     return "imageLeft";
   }
@@ -300,7 +359,7 @@ function getLayoutType(type: string[] | null): LayoutType {
   return "textLeft";
 }
 
-export function LayoutBlock({ block }: LayoutBlockProps) {
+export function LayoutBlock({ block, timezone }: LayoutBlockProps) {
   const layoutType = getLayoutType(block.type);
 
   const className = [
@@ -315,17 +374,20 @@ export function LayoutBlock({ block }: LayoutBlockProps) {
   function renderLayout() {
     switch (layoutType) {
       case "imageLeft":
-        return <ImageLeftLayout block={block} />;
+        return <ImageLeftLayout block={block}  timezone={timezone} />;
 
       case "textBothSides":
-        return <TextBothSidesLayout block={block} />;
+        return <TextBothSidesLayout block={block} timezone={timezone} />;
 
       case "download":
-        return <DownloadLayout block={block} />;
+        return <DownloadLayout block={block} timezone={timezone} />;
+
+      case "twoThirds":
+        return <TwoThirdsLayout block={block} timezone={timezone} />;
 
       case "textLeft":
       default:
-        return <TextLeftLayout block={block} />;
+        return <TextLeftLayout block={block} timezone={timezone} />;
     }
   }
 

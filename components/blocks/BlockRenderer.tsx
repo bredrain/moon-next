@@ -162,6 +162,7 @@ export function BlockRenderer({
             <LayoutBlockComponent
               block={block}
               key={`${block.__typename}-${index}`}
+              timezone={timezone}
             />
           );
         }

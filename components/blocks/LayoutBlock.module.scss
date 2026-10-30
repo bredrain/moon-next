@@ -71,6 +71,25 @@
   }
 }
 
+.twoThirdsLayout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: start;
+
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 3.5rem;
+  }
+}
+
+.twoThirdsHeading {
+  @media (min-width: $breakpoint-lg) {
+    position: sticky;
+    top: 2rem;
+  }
+}
+
 .imageLeft {
   display: grid;
   grid-template-columns: 1fr;
