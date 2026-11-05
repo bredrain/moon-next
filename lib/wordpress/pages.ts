@@ -126,6 +126,13 @@ export type InfoBlockImageData = {
   desc: string | null;
 };
 
+export type InfoBlockSliderItemData = {
+  author: string | null;
+  bild: AcfImage;
+  subtitle: string | null;
+  text: string | null;
+};
+
 export type InfoBlockIconData = {
   bild: AcfImage;
 };
@@ -145,6 +152,7 @@ export type InfoBlockData = {
   link: AcfLink | null;
   links: InfoBlockLinkData[] | null;
   nobottomspacing: string[] | null;
+  sliderItems: InfoBlockSliderItemData[] | null;
   subtitle: string | null;
   text: string | null;
   type: string[] | null;

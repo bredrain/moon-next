@@ -73,6 +73,7 @@ export {
   type InfoBlockIconData,
   type InfoBlockImageData,
   type InfoBlockLinkData,
+  type InfoBlockSliderItemData,
   type OpenCallImageData,
   type OpenCallInlineImageData,
   type OpenCallSingleData,

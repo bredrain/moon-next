@@ -206,6 +206,27 @@ const INFO_BLOCK_FIELDS = /* GraphQL */ `
     links {
       ...InfoLinkFields
     }
+    sliderItems {
+      author
+      subtitle
+      text
+      bild {
+        node {
+          sourceUrl
+          altText
+          title
+          mediaItemUrl
+          mediaType
+          mimeType
+          srcSet
+          sizes
+          mediaDetails {
+            width
+            height
+          }
+        }
+      }
+    }
     images {
       ...ImageItemFields
     }

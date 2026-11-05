@@ -134,6 +134,10 @@ function isAnbi(block: InfoBlockData): boolean {
   return hasType(block, "anbi");
 }
 
+function isArtistTextSlider(block: InfoBlockData): boolean {
+  return hasType(block, "artist with text slider");
+}
+
 function getCaption(item: InfoBlockImageData): string | null {
   return item.desc || item.author || null;
 }
@@ -234,6 +238,73 @@ function ArtistInfo({ block }: InfoBlockProps) {
           ) : null}
         </div>
       </div>
+    </div>
+  );
+}
+
+function ArtistTextSliderInfo({ block }: InfoBlockProps) {
+  const items =
+    block.sliderItems?.filter((item) => item.bild?.node?.sourceUrl) ?? [];
+  const sliderSettings = {
+    adaptiveHeight: true,
+    arrows: false,
+    dots: items.length > 1,
+    fade: true,
+    infinite: false,
+    slidesToScroll: 1,
+    slidesToShow: 1,
+    swipe: true,
+    touchMove: true,
+  };
+  const imageSizes =
+    "(min-width: 1400px) 560px, (min-width: 992px) 45vw, calc(100vw - 40px)";
+
+  return (
+    <div className={styles.artistShell}>
+      {block.headline ? (
+        <h2
+          className={styles.artistHeadline}
+          dangerouslySetInnerHTML={{ __html: block.headline }}
+        />
+      ) : null}
+
+      {items.length ? (
+        <div className= {`${styles.artistCard} ${styles.artistCardSec}`}>
+          <Slider
+            className={`${styles.artistSlider} ${styles.artistTextSlider}`}
+            {...sliderSettings}
+          >
+            {items.map((item, index) => (
+              <div
+                className={styles.artistSlide}
+                key={`${item.bild?.node?.sourceUrl}-${index}`}
+              >
+                <div className={styles.artistMedia}>
+                  <figure className={styles.artistFigure}>
+                    <div className={styles.artistFrame}>
+                      <OptimizedBlockImage
+                        className={styles.artistImage}
+                        image={item.bild}
+                        sizes={imageSizes}
+                      />
+                    </div>
+                  </figure>
+                </div>
+
+                <div className={styles.artistCopy}>
+                  {item.author ? (
+                    <h4 className={styles.artistName}>{item.author}</h4>
+                  ) : null}
+                  {item.subtitle ? (
+                    <span>{item.subtitle}</span>
+                  ) : null}
+                  <RichText className={styles.artistText} value={item.text} />
+                </div>
+              </div>
+            ))}
+          </Slider>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -349,6 +420,8 @@ export function InfoBlock({ block }: InfoBlockProps) {
           <AnbiInfo block={block} />
         ) : isPartners(block) ? (
           <PartnersInfo block={block} />
+        ) : isArtistTextSlider(block) ? (
+          <ArtistTextSliderInfo block={block} />
         ) : (
           <ArtistInfo block={block} />
         )}

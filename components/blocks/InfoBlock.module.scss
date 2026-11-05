@@ -94,6 +94,39 @@
   }
 }
 
+.artistTextSlider {
+  grid-column: 1 / -1;
+}
+
+.artistSlide{
+ display: grid !important;
+@media (min-width: $breakpoint-lg) {
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, .94fr);
+  gap: 30px;
+  }
+
+}
+
+.artistCardSec {
+  display: block !important;
+  :global(.slick-list) {
+    height: auto !important;
+  }
+  .artistMedia{
+    margin-bottom: 2rem;
+  }
+}
+
+.artistSlider :global(.slick-slide).artistSlide {
+  display: grid;
+  gap: 32px;
+
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.94fr);
+    gap: 30px;
+  }
+}
+
 .artistFigure,
 .partnersFigure,
 .anbiFigure {
