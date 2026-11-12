@@ -1,8 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import type { ArtistData, ArtistsData, ArtistSortOrder } from "@/lib/wordpress";
+import Image from "next/image";
+import artistStyles from "@/app/artist/[slug]/ArtistSingle.module.scss";
+import { useEffect, useId, useMemo, useState } from "react";
+import type {
+  ArtistData,
+  ArtistsData,
+  ArtistSortOrder,
+  ArtistSingleData,
+} from "@/lib/wordpress";
 import styles from "./ArtistsListBlock.module.scss";
 import { ArchiveFilters } from "@/components/ui/ArchiveFilters/ArchiveFilters";
 import { Button } from "@/components/ui/Button/Button";
@@ -281,5 +288,219 @@ export function ArtistsList({ initialArtists, pageSize }: ArtistsListProps) {
         />
       </div>
     </>
+  );
+}
+
+// The existing Artist gallery uses this Artist client boundary for its controls.
+export function ArtistGallery({ artist }: { artist: ArtistSingleData }) {
+  const [index, setIndex] = useState(0);
+  const id = useId();
+  const images = artist.exampleOfWork;
+  if (!images.length) return null;
+  const go = (next: number) => setIndex((next + images.length) % images.length);
+  return (
+    <div
+      className={artistStyles["ap-slider"]}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Submitted artwork"
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          go(index + (event.key === "ArrowLeft" ? -1 : 1));
+        }
+      }}
+    >
+      <div id={id}>
+        {images.map((image, position) => (
+          <figure
+            key={`${image.sourceUrl}-${position}`}
+            className={artistStyles["ap-slide"]}
+            hidden={position !== index}
+            aria-label={`${position + 1} of ${images.length}`}
+          >
+            <div className={artistStyles["ap-slide__image"]}>
+              <Image
+                src={image.sourceUrl}
+                alt={image.altText || image.caption || ""}
+                fill
+                sizes="(min-width: 768px) 45vw, 100vw"
+              />
+            </div>
+            {image.caption ? (
+              <figcaption className={artistStyles["ap-slide__caption"]}>
+                {image.caption}
+              </figcaption>
+            ) : null}
+          </figure>
+        ))}
+      </div>
+      {images.length > 1 ? (
+        <>
+          <div className={artistStyles["ap-slider__controls"]}>
+            <span
+              className={artistStyles["ap-slider__counter"]}
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {String(index + 1).padStart(2, "0")} /{" "}
+              {String(images.length).padStart(2, "0")}
+            </span>
+            <div className={artistStyles["ap-slider__arrows"]}>
+              {([-1, 1] as const).map((direction) => (
+                <button
+                  key={direction}
+                  className={artistStyles["ap-arrow"]}
+                  type="button"
+                  aria-label={
+                    direction === -1 ? "Previous artwork" : "Next artwork"
+                  }
+                  aria-controls={id}
+                  onClick={() => go(index + direction)}
+                >
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d={
+                        direction === -1
+                          ? "M19 12H5M12 19L5 12L12 5"
+                          : "M5 12H19M12 5L19 12L12 19"
+                      }
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className={artistStyles["ap-thumbs"]}>
+            {images.map((image, position) => (
+              <button
+                type="button"
+                key={`${image.sourceUrl}-${position}`}
+                className={`${artistStyles["ap-thumb"]} ${index === position ? artistStyles["is-active"] : ""}`}
+                aria-label={`View artwork ${position + 1}`}
+                aria-pressed={index === position}
+                aria-controls={id}
+                onClick={() => go(position)}
+              >
+                <Image
+                  src={image.thumbnailUrl || image.sourceUrl}
+                  alt=""
+                  width={150}
+                  height={150}
+                />
+              </button>
+            ))}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+export function ArtistMissions({ artist }: { artist: ArtistSingleData }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const id = useId();
+  const missions = artist.missionsAndExhibitions;
+  if (!missions.length) return null;
+  return (
+    <section
+      className={artistStyles["artist-missions"]}
+      aria-labelledby={`${id}-title`}
+    >
+      <div className={artistStyles.container}>
+        <div className={artistStyles["artist-missions-top"]}>
+          <h2
+            id={`${id}-title`}
+            className={artistStyles["artist-missions-title"]}
+          >
+            MISSIONS &amp; EXHIBITIONS
+          </h2>
+          <p className={artistStyles["artist-missions-text"]}>
+            Illustrative participation data
+          </p>
+        </div>
+        {missions.map((mission, index) => (
+          <div
+            key={`${mission.title}-${index}`}
+            className={`${artistStyles["artist-missions-body-item"]} ${open === index ? artistStyles["is-open"] : ""}`}
+          >
+            <h3 className={artistStyles["artist-missions-heading"]}>
+              <button
+                type="button"
+                className={artistStyles["artist-missions-body-item-top"]}
+                aria-expanded={open === index}
+                aria-controls={`${id}-${index}`}
+                id={`${id}-trigger-${index}`}
+                onClick={() => setOpen(open === index ? null : index)}
+              >
+                <span
+                  className={artistStyles["artist-missions-body-item-title"]}
+                  data-count={mission.list.length}
+                >
+                  {mission.title}
+                </span>
+                <span
+                  className={artistStyles["artist-missions-body-item-open"]}
+                >
+                  <span>{open === index ? "Collapse" : "Expand"}</span>
+                  <span
+                    className={artistStyles.missionIcon}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+            </h3>
+            <div
+              className={artistStyles["artist-missions-body-list"]}
+              id={`${id}-${index}`}
+              role="region"
+              aria-labelledby={`${id}-trigger-${index}`}
+              aria-hidden={open !== index}
+              inert={open !== index}
+            >
+              <div>
+                {mission.list.map((row, rowIndex) => (
+                  <div
+                    key={rowIndex}
+                    className={artistStyles["artist-missions-body-content"]}
+                  >
+                    {row.year ? (
+                      <p
+                        className={
+                          artistStyles["artist-missions-body-content-year"]
+                        }
+                      >
+                        {row.year}
+                      </p>
+                    ) : null}
+                    <div>
+                      {row.listTitle ? <p>{row.listTitle}</p> : null}
+                      {row.listSubtitle ? (
+                        <p
+                          className={
+                            artistStyles["artist-missions-body-content-text"]
+                          }
+                        >
+                          {row.listSubtitle}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

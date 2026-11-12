@@ -1,4 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArtistGallery, ArtistMissions } from "@/components/blocks/ArtistsList";
+import { FormBlock } from "@/components/blocks/FormBlock";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Footer } from "@/components/layout/Footer/Footer";
@@ -13,7 +16,6 @@ import {
 } from "@/lib/wordpress";
 import { secureWordPressHtmlLinks } from "@/lib/wordpress/html";
 import styles from "./ArtistSingle.module.scss";
-import { spaceGrotesk } from "@/app/fonts";
 
 type ArtistPageProps = {
   params: Promise<{
@@ -23,9 +25,7 @@ type ArtistPageProps = {
 
 const getCachedArtistBySlug = cache(getArtistBySlug);
 
-export async function generateMetadata({
-  params,
-}: ArtistPageProps) {
+export async function generateMetadata({ params }: ArtistPageProps) {
   const { slug } = await params;
   const uri = `/artist/${slug}/`;
   const [artist, seo] = await Promise.all([
@@ -61,44 +61,45 @@ function normalizeExternalUrl(url: string): string {
 }
 
 function MetaRow({ href, label, value }: MetaRowProps) {
-  if (!value) {
-    return null;
-  }
-
+  if (!value) return null;
   return (
-    <div className={styles.metaRow}>
-      <p className={styles.metaLabel}>{label}:</p>
-      <p className={styles.metaValue}>
-        {href ? (
-          <a
-            className={styles.website}
-            href={normalizeExternalUrl(href)}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {value}
-          </a>
-        ) : (
-          value
-        )}
-      </p>
+    <div className={href ? styles["ap-meta__site-col"] : undefined}>
+      {href ? (
+        <a
+          className={styles["ap-site"]}
+          href={normalizeExternalUrl(href)}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {value}
+        </a>
+      ) : (
+        <>
+          <span className={styles["ap-meta__label"]}>{label}</span>
+          <span className={styles["ap-meta__value"]}>{value}</span>
+        </>
+      )}
     </div>
   );
 }
 
-function hasImageDimensions(image: {
-  width: number | null;
-  height: number | null;
-}): image is { width: number; height: number } {
-  return Boolean(image.width && image.height);
-}
-
 function ArtistMeta({ profile }: { profile: ArtistProfileData }) {
-  const hasProfile = Object.values(profile).some(Boolean);
-
-  if (!hasProfile) {
-    return null;
-  }
+  if (!profile.nationality && !profile.basedIn && !profile.website) return null;
+  return (
+    <div className={styles["ap-meta"]}>
+      <MetaRow label="Nationality" value={profile.nationality} />
+      <MetaRow label="Based in" value={profile.basedIn} />
+      <MetaRow
+        label="Website"
+        value={
+          profile.website
+            ?.replace(/^https?:\/\/(www\.)?/i, "")
+            .replace(/\/$/, "") ?? null
+        }
+        href={profile.website}
+      />
+    </div>
+  );
 }
 
 function RichText({ html }: { html: string | null }) {
@@ -118,88 +119,41 @@ function RichText({ html }: { html: string | null }) {
 
 function ArtistProfile({ artist }: { artist: ArtistSingleData }) {
   const portrait = artist.portrait;
-
+  const name = artist.artistProfile.name || artist.title;
   return (
-    <section className={styles.profilePanel}>
-      <div className={`${styles.profileInner} ${spaceGrotesk.className}`}>
-        <h1 className={styles.title}>{artist.title}</h1>
-        <div className={styles.intro}>
-          {portrait && hasImageDimensions(portrait) ? (
-            <div className={styles.portraitFrame}>
+    <section className={styles["ap-profile"]} aria-labelledby="artist-name">
+      <div className={styles.container}>
+        <Link className={styles["ap-back"]} href="/artists/">
+          All artists
+        </Link>
+        <div className={styles["ap-bar"]}>
+          <h2 className={styles["ap-bar__title"]}>Artist profile</h2>
+          <span className={styles["ap-bar__meta"]}>Moon Gallery artists</span>
+        </div>
+        <div className={styles["ap-profile-inner"]}>
+          <h1 className={styles["ap-name"]} id="artist-name">
+            {name}
+          </h1>
+          {portrait ? (
+            <div className={styles["ap-portrait"]}>
               <Image
-                alt={portrait.altText}
-                className={styles.portraitImage}
-                height={portrait.height}
+                alt={portrait.altText || name}
+                fill
                 priority
-                sizes="(min-width: 992px) 30vw, (min-width: 768px) 50vw, 100vw"
+                sizes="(min-width: 768px) 30vw, 100vw"
                 src={portrait.sourceUrl}
-                width={portrait.width}
               />
             </div>
           ) : null}
-
-          <ArtistMeta profile={artist.artistProfile} />
+          <div className={styles["ap-profile-right"]}>
+            <div className={styles["ap-bio"]}>
+              <RichText html={artist.artistBio} />
+            </div>
+            <ArtistMeta profile={artist.artistProfile} />
+          </div>
         </div>
-
-        {artist.artistBio ? (
-          <section className={styles.statement}>
-            <p className={styles.statementLabel}>ABOUT ARTIST:</p>
-            <RichText html={artist.artistBio} />
-          </section>
-        ) : null}
-
-        {artist.submission ? (
-          <section className={styles.statement}>
-            <p className={styles.statementLabel}>
-              SUBMISSION
-              {artist.submissionTitle ? `: ${artist.submissionTitle}` : null}
-            </p>
-            <RichText html={artist.submission} />
-          </section>
-        ) : null}
       </div>
     </section>
-  );
-}
-
-function ArtistGallery({ artist }: { artist: ArtistSingleData }) {
-  return (
-    <aside className={styles.galleryPanel}>
-      <div className={styles.galleryInner}>
-        {artist.exampleOfWork.length ? (
-          artist.exampleOfWork.map((image, index) => {
-            if (!hasImageDimensions(image)) {
-              return null;
-            }
-
-            return (
-              <figure
-                className={styles.galleryItem}
-                key={`${image.sourceUrl}-${index}`}
-              >
-                {image.caption ? (
-                  <figcaption className={styles.caption}>
-                    {image.caption}
-                  </figcaption>
-                ) : null}
-                <div className={styles.galleryImageFrame}>
-                  <Image
-                    alt={image.altText}
-                    className={styles.galleryImage}
-                    height={image.height}
-                    sizes="(min-width: 992px) 40vw, 100vw"
-                    src={image.sourceUrl}
-                    width={image.width}
-                  />
-                </div>
-              </figure>
-            );
-          })
-        ) : (
-          <p className={styles.emptyGallery}>No work images available.</p>
-        )}
-      </div>
-    </aside>
   );
 }
 
@@ -223,7 +177,55 @@ export default async function ArtistPage({ params }: ArtistPageProps) {
       <main className={styles.artist} data-page-template="artist-single">
         <article className={styles.layout}>
           <ArtistProfile artist={artist} />
-          <ArtistGallery artist={artist} />
+          {artist.submissionTitle ||
+          artist.submission ||
+          artist.exampleOfWork.length ? (
+            <section
+              className={styles["ap-middle"]}
+              aria-label="Moon Gallery submission"
+            >
+              <div className={styles.container}>
+                <div
+                  className={`${styles["ap-bar"]} ${styles["ap-bar-second"]}`}
+                >
+                  <h2 className={styles["ap-bar__title"]}>
+                    Moon Gallery submission
+                  </h2>
+                  <span className={styles["ap-bar__meta"]}>
+                    {artist.artistProfile.name || artist.title}
+                  </span>
+                </div>
+                {artist.submissionTitle ? (
+                  <h2 className={styles["ap-title"]}>
+                    {artist.submissionTitle}
+                  </h2>
+                ) : null}
+                <div className={styles["ap-middle-inner"]}>
+                  <ArtistGallery artist={artist} key={artist.uri} />
+                  <div className={styles["ap-text"]}>
+                    <RichText html={artist.submission} />
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : null}
+          <ArtistMissions artist={artist} key={artist.uri} />
+          <div
+            className={`${styles.contact} ${artist.missionsAndExhibitions.length ? styles.contactAfterMissions : ""}`}
+          >
+            <FormBlock
+              block={{
+                __typename: "LayoutBlocksLayoutBlocksFormblockLayout",
+                id: "artist-contact",
+                mode: ["darkmode"],
+                nestedColorMode: null,
+                nobottomspacing: null,
+                shortcode: '[contact-form-7 id="fc4eee5" title="General"]',
+                title: artist.contact.title,
+                text: artist.contact.text,
+              }}
+            />
+          </div>
         </article>
       </main>
       <Footer bottomNavigation={footerBottomNavigation} />

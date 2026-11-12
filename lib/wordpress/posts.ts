@@ -41,6 +41,7 @@ export type ArtistProfileData = {
 };
 
 export type ArtistGalleryImageData = {
+  thumbnailUrl?: string;
   sourceUrl: string;
   altText: string;
   width: number | null;
@@ -64,6 +65,15 @@ export type ArtistSingleData = {
   submissionTitle: string | null;
   submission: string | null;
   exampleOfWork: ArtistGalleryImageData[];
+  missionsAndExhibitions: {
+    title: string;
+    list: {
+      year: string | null;
+      listTitle: string | null;
+      listSubtitle: string | null;
+    }[];
+  }[];
+  contact: { title: string | null; text: string | null };
 };
 
 export type ArtistsPageInfo = {
@@ -192,10 +202,164 @@ function getArtistProfileValue(markup: string, label: string): string | null {
   return match ? stripTags(match[1]) || null : null;
 }
 
+// Artist posts and the photo-gallery field are not exposed by WPGraphQL.
+// Keep using the existing public template adapter; balance nested tags to preserve rich text.
+function getArtistElements(
+  markup: string,
+  className: string,
+): { tag: string; html: string }[] {
+  const matches: { tag: string; html: string }[] = [];
+  const stack: {
+    name: string;
+    start: number;
+    tag: string;
+    selected: boolean;
+  }[] = [];
+  for (const match of markup.matchAll(
+    /<!--[\s\S]*?-->|<\/?([a-z][\w:-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi,
+  )) {
+    const tag = match[0];
+    if (!match[1]) continue;
+    const name = match[1].toLowerCase();
+    if (tag.startsWith("</")) {
+      const index = stack.findLastIndex((entry) => entry.name === name);
+      if (index < 0) continue;
+      const entry = stack[index];
+      stack.length = index;
+      if (entry.selected)
+        matches.push({
+          tag: entry.tag,
+          html: markup.slice(entry.start, match.index),
+        });
+    } else if (
+      !/^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(
+        name,
+      ) &&
+      !tag.endsWith("/>")
+    ) {
+      stack.push({
+        name,
+        tag,
+        start: match.index + tag.length,
+        selected: (getAttribute(tag, "class") ?? "")
+          .split(/\s+/)
+          .includes(className),
+      });
+    }
+  }
+  return matches;
+}
+
+function getArtistHtml(markup: string, className: string): string | null {
+  return getArtistElements(markup, className)[0]?.html.trim() || null;
+}
+
+function parseUpdatedArtistSingle(
+  markup: string,
+  uri: string,
+): ArtistSingleData | null {
+  const profile = getArtistHtml(markup, "ap-profile");
+  if (!profile) return null;
+  const value = (html: string, name: string) =>
+    stripTags(getArtistHtml(html, name) ?? "") || null;
+  const name = value(profile, "ap-name");
+  const title =
+    getMetaContent(markup, "og:title")
+      ?.replace(/\s+-\s+www\.moongallery\.eu$/i, "")
+      .trim() || name;
+  if (!title) return null;
+  const labels = getArtistElements(profile, "ap-meta__label");
+  const values = getArtistElements(profile, "ap-meta__value");
+  const meta = new Map(
+    labels.map((label, index) => [
+      stripTags(label.html),
+      stripTags(values[index]?.html ?? "") || null,
+    ]),
+  );
+  const site = getArtistElements(profile, "ap-site")[0];
+  const portraitTag =
+    getArtistHtml(profile, "ap-portrait")?.match(/<img\b[^>]*>/i)?.[0] ?? "";
+  const portraitSource = getAttribute(portraitTag, "src");
+  const thumbs = getArtistElements(markup, "ap-thumb").map((thumb) =>
+    getAttribute(thumb.html.match(/<img\b[^>]*>/i)?.[0] ?? "", "src"),
+  );
+  const contact = getArtistHtml(markup, "artist-section--halfdarkmode") ?? "";
+  const note = getArtistHtml(contact, "note") ?? "";
+  const heading = note.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
+  return {
+    title,
+    uri,
+    portrait: portraitSource
+      ? {
+          sourceUrl: portraitSource,
+          altText: getAttribute(portraitTag, "alt") ?? name ?? "",
+          width: null,
+          height: null,
+        }
+      : null,
+    artistProfile: {
+      name,
+      nationality: meta.get("Nationality") ?? null,
+      basedIn: meta.get("Based in") ?? null,
+      website: site ? getAttribute(site.tag, "href") : null,
+    },
+    artistBio: getArtistHtml(profile, "ap-bio"),
+    submissionTitle: value(markup, "ap-title"),
+    submission: getArtistHtml(markup, "ap-text"),
+    exampleOfWork: getArtistElements(markup, "ap-slide").flatMap(
+      (slide, index) => {
+        const tag = slide.html.match(/<img\b[^>]*>/i)?.[0] ?? "";
+        const sourceUrl = getAttribute(tag, "src");
+        return sourceUrl
+          ? [
+              {
+                sourceUrl,
+                thumbnailUrl: thumbs[index] || sourceUrl,
+                altText: getAttribute(tag, "alt") ?? "",
+                width: null,
+                height: null,
+                caption: value(slide.html, "ap-slide__caption"),
+              },
+            ]
+          : [];
+      },
+    ),
+    missionsAndExhibitions: getArtistElements(
+      markup,
+      "artist-missions-body-item",
+    ).flatMap((mission) => {
+      const title = value(mission.html, "artist-missions-body-item-title");
+      const list = getArtistElements(
+        mission.html,
+        "artist-missions-body-content",
+      ).map((row) => ({
+        year: value(row.html, "artist-missions-body-content-year"),
+        listTitle: value(row.html, "artist-missions-body-content-title"),
+        listSubtitle:
+          stripTags(
+            getArtistElements(
+              row.html,
+              "artist-missions-body-content-text",
+            ).find((entry) => /^<p\b/i.test(entry.tag))?.html ?? "",
+          ) || null,
+      }));
+      return title && list.length ? [{ title, list }] : [];
+    }),
+    contact: {
+      title: heading ? stripTags(heading[1]) || null : null,
+      text: heading
+        ? note.slice((heading.index ?? 0) + heading[0].length).trim() || null
+        : note.trim() || null,
+    },
+  };
+}
+
 function parseArtistSingle(
   markup: string,
   uri: string,
 ): ArtistSingleData | null {
+  if (markup.includes("ap-profile"))
+    return parseUpdatedArtistSingle(markup, uri);
   if (!markup.includes("artist_wraper")) {
     return null;
   }
@@ -280,6 +444,8 @@ function parseArtistSingle(
     submissionTitle,
     submission,
     exampleOfWork,
+    missionsAndExhibitions: [],
+    contact: { title: null, text: null },
   };
 }
 
@@ -323,6 +489,7 @@ async function withArtistImageDimensions(
         );
 
         return {
+          ...image,
           sourceUrl: mediaImage.sourceUrl,
           altText: mediaImage.altText,
           width: mediaImage.width,
