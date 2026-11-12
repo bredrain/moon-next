@@ -6,9 +6,14 @@ import styles from "./BlogHero.module.scss";
 type BlogHeroProps = {
   block: BlogHeroData;
   post: BlogPostDetailData;
+  headingLevel?: "h1" | "h2";
 };
 
-export function BlogHero({ block, post }: BlogHeroProps) {
+export function BlogHero({
+  block,
+  headingLevel = "h1",
+  post,
+}: BlogHeroProps) {
   const image = block.image?.node;
   const category = post.categories?.nodes?.[0];
   const keywords =
@@ -29,7 +34,7 @@ export function BlogHero({ block, post }: BlogHeroProps) {
 
           {block.title ? (
             <Heading
-              as="h1"
+              as={headingLevel}
               className={styles.title}
               variant="hero"
               dangerouslySetInnerHTML={{ __html: block.title }}
@@ -53,9 +58,9 @@ export function BlogHero({ block, post }: BlogHeroProps) {
       <div className={styles.imageWrapper}>
         {image?.sourceUrl ? (
           <div
-            aria-label={image.altText || image.title || undefined}
+            aria-label={image.altText || undefined}
             className={styles.image}
-            role={image.altText || image.title ? "img" : undefined}
+            role={image.altText ? "img" : undefined}
             style={imageStyle}
           />
         ) : null}

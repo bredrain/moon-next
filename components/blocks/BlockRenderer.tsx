@@ -37,6 +37,7 @@ type BlockRendererProps = {
   blocks: LayoutBlock[];
   workshops: WorkshopData[];
   timezone?: string | null;
+  heroHeadingLevel?: "h1" | "h2";
 };
 
 function isHeroBlock(block: LayoutBlock): block is HeroBlockData {
@@ -141,9 +142,18 @@ function isFormBlock(block: LayoutBlock): block is FormBlockData {
 
 export function BlockRenderer({
   blocks,
+  heroHeadingLevel = "h1",
   workshops,
   timezone,
 }: BlockRendererProps) {
+  const primaryHeroIndex =
+    heroHeadingLevel === "h1"
+      ? blocks.findIndex(
+          (block) =>
+            isHeroBlock(block) && Boolean(block.headline?.trim()),
+        )
+      : -1;
+
   return (
     <>
       {blocks.map((block, index) => {
@@ -152,6 +162,12 @@ export function BlockRenderer({
             <HeroBlock
               block={block}
               key={`${block.__typename}-${index}`}
+              headingLevel={
+                heroHeadingLevel === "h1" &&
+                index !== primaryHeroIndex
+                  ? "h2"
+                  : heroHeadingLevel
+              }
               timezone={timezone}
             />
           );

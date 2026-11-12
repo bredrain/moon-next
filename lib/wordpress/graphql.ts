@@ -1,3 +1,5 @@
+import { secureWordPressHtmlLinks } from "./html";
+
 const WORDPRESS_GRAPHQL_ENDPOINT = process.env.WORDPRESS_GRAPHQL_URL;
 
 type GraphQLErrorResponse = {
@@ -17,6 +19,27 @@ type WordpressGraphQLRequestInit = RequestInit & {
     tags?: string[];
   };
 };
+
+function secureWordPressHtml<TData>(value: TData): TData {
+  if (typeof value === "string") {
+    return secureWordPressHtmlLinks(value) as TData;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(secureWordPressHtml) as TData;
+  }
+
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        secureWordPressHtml(item),
+      ]),
+    ) as TData;
+  }
+
+  return value;
+}
 
 export async function wordpressGraphQL<TData>(
   query: string,
@@ -60,5 +83,5 @@ export async function wordpressGraphQL<TData>(
     throw new Error("WPGraphQL response did not include data.");
   }
 
-  return result.data;
+  return secureWordPressHtml(result.data);
 }

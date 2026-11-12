@@ -48,7 +48,7 @@ function FooterAnchor({
   return (
     <a
       href={href}
-      rel={target === "_blank" ? "noreferrer" : undefined}
+      rel={target === "_blank" ? "noopener noreferrer" : undefined}
       target={target || undefined}
     >
       {label}
@@ -86,6 +86,7 @@ export function Footer({ bottomNavigation, footerBackground }: FooterProps) {
             method="post"
             name="mc-embedded-subscribe-form"
             noValidate
+            rel="noopener"
             target="_blank"
           >
             <div className={styles.signupRow}>

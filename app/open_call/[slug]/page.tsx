@@ -6,12 +6,16 @@ import { cache } from "react";
 import { FormBlock } from "@/components/blocks/FormBlock";
 import { Footer } from "@/components/layout/Footer/Footer";
 import {
+  createWordPressMetadata,
   getFooterBottomNavigation,
   getOpenCallBySlug,
+  getWordPressSeoByUri,
   type OpenCallImageData,
   type OpenCallInlineImageData,
   type OpenCallSingleData,
 } from "@/lib/wordpress";
+import { secureWordPressHtmlLinks } from "@/lib/wordpress/html";
+import { JsonLd } from "@/components/ui/JsonLd/JsonLd";
 import styles from "./OpenCallSingle.module.scss";
 import { spaceGrotesk } from "@/app/fonts";
 type OpenCallPageProps = {
@@ -26,15 +30,6 @@ type RenderableImage = OpenCallImageData & {
 };
 
 const getCachedOpenCallBySlug = cache(getOpenCallBySlug);
-
-function stripHtml(value: string | null | undefined): string | null {
-  return (
-    value
-      ?.replace(/<[^>]*>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim() || null
-  );
-}
 
 function isRenderableImage(
   image: OpenCallImageData | null,
@@ -64,7 +59,9 @@ function renderRichText(
     if (before) {
       parts.push(
         <span
-          dangerouslySetInnerHTML={{ __html: before }}
+          dangerouslySetInnerHTML={{
+            __html: secureWordPressHtmlLinks(before),
+          }}
           key={`html-${index}`}
         />,
       );
@@ -90,7 +87,9 @@ function renderRichText(
   if (remainingHtml) {
     parts.push(
       <span
-        dangerouslySetInnerHTML={{ __html: remainingHtml }}
+        dangerouslySetInnerHTML={{
+          __html: secureWordPressHtmlLinks(remainingHtml),
+        }}
         key="html-rest"
       />,
     );
@@ -109,20 +108,18 @@ export async function generateMetadata({
     return {};
   }
 
-  const description = stripHtml(openCall.callGuideline ?? openCall.contactForm);
+  const uri = `/open_call/${slug}/`;
+  const seo = await getWordPressSeoByUri(uri);
 
-  return {
-    title: openCall.title || "Open Call",
-    description: description ?? undefined,
-    openGraph: {
-      title: openCall.title || undefined,
-      description: description ?? undefined,
-      images: openCall.featuredImage?.sourceUrl
-        ? [{ url: openCall.featuredImage.sourceUrl }]
-        : undefined,
-    },
-  };
+  return createWordPressMetadata({
+    fallbackDescription: openCall.callGuideline || openCall.contactForm,
+    fallbackImage: openCall.featuredImage?.sourceUrl,
+    pageTitle: openCall.title,
+    path: uri,
+    seo,
+  });
 }
+
 function EPortrait({ openCall }: { openCall: OpenCallSingleData }) {
   const image = openCall.featuredImage;
 
@@ -132,7 +129,7 @@ function EPortrait({ openCall }: { openCall: OpenCallSingleData }) {
 
   return (
     <Image
-      alt={image.altText || openCall.title}
+      alt={image.altText}
       className={styles.ePortraitImage}
       height={image.height ?? 800}
       priority
@@ -186,11 +183,11 @@ function OpenCallSingle({ openCall }: { openCall: OpenCallSingleData }) {
               </div>
 
               <div className={styles.meta}>
-                <h3
+                <h1
                   className={`${styles.title} ${spaceGrotesk.className}`}
-
-                  dangerouslySetInnerHTML={{ __html: openCall.title }}
-                />
+                >
+                  {openCall.title}
+                </h1>
 
                 {openCall.timeFrame ? (
                   <p className={`${styles.date} ${spaceGrotesk.className}`}>
@@ -203,7 +200,7 @@ function OpenCallSingle({ openCall }: { openCall: OpenCallSingleData }) {
                   <p className={styles.rsvp}>
                     <a
                       href={openCall.facebookUrl}
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       target="_blank"
                     >
                       JOIN US ON FACEBOOK
@@ -234,7 +231,7 @@ function OpenCallSingle({ openCall }: { openCall: OpenCallSingleData }) {
               <a
                 className={styles.downloadLink}
                 href={openCall.downloadLink}
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 target="_blank"
               >
                 DOWNLOAD FORM HERE
@@ -262,8 +259,11 @@ export default async function OpenCallPage({ params }: OpenCallPageProps) {
     notFound();
   }
 
+  const seo = await getWordPressSeoByUri(`/open_call/${slug}/`);
+
   return (
     <>
+      <JsonLd data={seo?.schema ?? null} />
       <main className={styles.openCall} data-page-template="open-call-single">
         <OpenCallSingle openCall={openCall} />
       </main>

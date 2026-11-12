@@ -493,6 +493,7 @@ export type WordpressPage = {
   slug: string | null;
   uri: string | null;
   content: string | null;
+  featuredImage: AcfImage;
   isFrontPage: boolean;
   template: PageTemplate;
   workshops: WorkshopData[];

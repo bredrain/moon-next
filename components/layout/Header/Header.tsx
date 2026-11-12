@@ -74,7 +74,7 @@ function NavigationLink({
 
         onNavigate();
       }}
-      rel={item.target === "_blank" ? "noreferrer" : undefined}
+      rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
       target={item.target || undefined}
     >
       {item.label}

@@ -46,7 +46,7 @@ function BlockImage({ image, className }: ImageProps) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      alt={node.altText || ""}
+      alt={node.altText ?? ""}
       className={className}
       height={node.mediaDetails?.height ?? undefined}
       sizes={node.sizes ?? undefined}
@@ -74,7 +74,7 @@ function OptimizedBlockImage({
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        alt={node.altText || ""}
+        alt={node.altText ?? ""}
         className={className}
         loading="lazy"
         sizes={sizes}
@@ -86,7 +86,7 @@ function OptimizedBlockImage({
 
   return (
     <Image
-      alt={node.altText || ""}
+      alt={node.altText ?? ""}
       className={className}
       height={height}
       loading="lazy"
@@ -108,7 +108,7 @@ function TextLink({ link, className }: { link: AcfLink; className: string }) {
     <a
       className={className}
       href={normalizeWordpressUrl(link.url)}
-      rel={target === "_blank" ? "noreferrer" : undefined}
+      rel={target === "_blank" ? "noopener noreferrer" : undefined}
       target={target}
     >
       {link.title}

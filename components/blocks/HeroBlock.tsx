@@ -6,10 +6,15 @@ import { Heading } from "@/components/ui/Heading/Heading";
 import { AddToCalendar } from "@/components/ui/AddToCalendar/AddToCalendar";
 type HeroBlockProps = {
   block: HeroBlockData;
+  headingLevel?: "h1" | "h2";
   timezone?: string | null;
 };
 
-export function HeroBlock({ block, timezone }: HeroBlockProps) {
+export function HeroBlock({
+  block,
+  headingLevel = "h1",
+  timezone,
+}: HeroBlockProps) {
  
   const image = block.bild?.node;
   const buttons = [block.button1, block.button2].filter(
@@ -30,7 +35,7 @@ export function HeroBlock({ block, timezone }: HeroBlockProps) {
         <div className={styles.inner}>
           {block.headline ? (
             <Heading
-              as="h1"
+              as={headingLevel}
               className={styles.headline}
               variant="hero"
               dangerouslySetInnerHTML={{ __html: block.headline }}
@@ -67,7 +72,7 @@ export function HeroBlock({ block, timezone }: HeroBlockProps) {
       {image?.sourceUrl ? (
         <div className={styles.imagewrap}>
           <Image
-            alt={image.altText || image.title || ""}
+            alt={image.altText ?? ""}
             className={styles.image}
             height={imageHeight}
             priority

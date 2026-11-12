@@ -51,7 +51,7 @@ function PostCard({
       <span className={styles.imageWrap}>
         {image?.sourceUrl ? (
           <Image
-            alt={image.altText || post.title || image.title || ""}
+            alt={image.altText ?? ""}
             className={styles.image}
             height={image.mediaDetails?.height ?? undefined}
             loading={isPriority ? "eager" : "lazy"}

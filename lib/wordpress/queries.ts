@@ -748,6 +748,17 @@ const PAGE_FIELDS = /* GraphQL */ `
     slug
     uri
     content
+    featuredImage {
+      node {
+        sourceUrl
+        altText
+        title
+        mediaDetails {
+          width
+          height
+        }
+      }
+    }
     isFrontPage
     template {
       __typename

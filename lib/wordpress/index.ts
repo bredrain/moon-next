@@ -1,4 +1,12 @@
 export { wordpressGraphQL } from "./graphql";
+export { ensureSingleH1, secureWordPressHtmlLinks } from "./html";
+export {
+  createWordPressMetadata,
+  getWordPressSeoByUri,
+  SITE_NAME,
+  SITE_URL,
+  type WordPressSeoData,
+} from "./seo";
 export {
   getFooterBottomNavigation,
   getNavigationByMenuSlug,

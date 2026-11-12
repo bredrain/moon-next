@@ -43,7 +43,7 @@ function BlockLink({ link, variant }: { link: AcfLink; variant: LinkVariant }) {
     <a
       className={styles[variant]}
       href={normalizeWordpressUrl(link.url)}
-      rel={target === "_blank" ? "noreferrer" : undefined}
+      rel={target === "_blank" ? "noopener noreferrer" : undefined}
       target={target}
     >
       {link.title}
@@ -106,7 +106,7 @@ function ImageContent({ block }: LayoutBlockProps) {
     <figure className={styles.figure}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        alt={image.altText || ""}
+        alt={image.altText ?? ""}
         className={imageClassName}
         height={image.mediaDetails?.height ?? undefined}
         src={image.sourceUrl}

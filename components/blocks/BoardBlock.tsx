@@ -17,7 +17,7 @@ function BoardMember({ member }: { member: BoardImageData }) {
     <article className={styles.member}>
       {image?.sourceUrl ? (
         <img
-          alt={image.altText || member.author || image.title || ""}
+          alt={image.altText ?? ""}
           className={styles.image}
           height={image.mediaDetails?.height ?? undefined}
           src={image.sourceUrl}

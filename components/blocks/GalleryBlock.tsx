@@ -77,7 +77,7 @@ function GalleryImage({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      alt={node.altText || ""}
+      alt={node.altText ?? ""}
       className={className}
       height={node.mediaDetails?.height ?? undefined}
       sizes={node.sizes ?? undefined}
@@ -109,7 +109,7 @@ function OptimizedGalleryImage({
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        alt={node.altText || ""}
+        alt={node.altText ?? ""}
         className={className}
         loading="lazy"
         sizes={sizes}
@@ -121,7 +121,7 @@ function OptimizedGalleryImage({
 
   return (
     <Image
-      alt={node.altText || ""}
+      alt={node.altText ?? ""}
       className={className}
       height={height}
       loading="lazy"
@@ -459,7 +459,11 @@ function ImagesGallery({ block }: GalleryBlockProps) {
               className={styles.openCallSmall}
               href={item.link?.url ? normalizeWordpressUrl(item.link.url) : "#"}
               key={`${item.author}-${index}`}
-              rel={item.link?.target === "_blank" ? "noreferrer" : undefined}
+              rel={
+                item.link?.target === "_blank"
+                  ? "noopener noreferrer"
+                  : undefined
+              }
               target={item.link?.target || undefined}
             >
               {item.status ? (

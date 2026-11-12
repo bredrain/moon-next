@@ -7,6 +7,17 @@
   color: $color-white;
 }
 
+.title {
+  margin: 0 0 28px;
+  color: $color-white;
+  font-size: 32px;
+  font-weight: 400;
+
+  @media (min-width: $breakpoint-md) {
+    font-size: 40px;
+  }
+}
+
 .layout {
   display: flex;
   flex-direction: column;

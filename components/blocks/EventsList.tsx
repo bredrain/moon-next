@@ -114,7 +114,7 @@ function EventCard({ event }: { event: WorkshopData }) {
         {image?.sourceUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            alt={image.altText || event.title || image.title || ""}
+            alt={image.altText ?? ""}
             className={styles.image}
             height={image.mediaDetails?.height ?? undefined}
             src={image.sourceUrl}

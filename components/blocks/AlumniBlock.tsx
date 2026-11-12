@@ -44,7 +44,7 @@ function AlumniLink({ link }: { link: AcfLink }) {
     <a
       className={styles.link}
       href={normalizeWordpressUrl(link.url)}
-      rel={target === "_blank" ? "noreferrer" : undefined}
+      rel={target === "_blank" ? "noopener noreferrer" : undefined}
       target={target}
     >
       {link.title}

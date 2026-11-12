@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/Header/Header";
-import { getPrimaryNavigation } from "@/lib/wordpress";
+import { getPrimaryNavigation, SITE_NAME, SITE_URL } from "@/lib/wordpress";
 import "./globals.scss";
 
 export const metadata: Metadata = {
-  title: "Lizaland",
-  description: "Headless WordPress frontend for Lizaland.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
 };
 
 export default async function RootLayout({

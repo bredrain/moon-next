@@ -19,7 +19,7 @@ function TeamMember({ member }: { member: TeamImageData }) {
         <figure className={styles.figure}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            alt={image.altText || member.author || image.title || ""}
+            alt={image.altText ?? ""}
             className={styles.image}
             height={image.mediaDetails?.height ?? undefined}
             src={image.sourceUrl}

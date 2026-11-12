@@ -82,7 +82,7 @@ export function FeaturedProjectsBlock({ block }: FeaturedProjectsBlockProps) {
                     <figure className={styles.figure}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        alt={image?.altText || ""}
+                        alt={image?.altText ?? ""}
                         className={styles.image}
                         height={image?.mediaDetails?.height ?? undefined}
                         src={imageSource}

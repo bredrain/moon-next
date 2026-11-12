@@ -42,6 +42,7 @@ export type ArtistProfileData = {
 
 export type ArtistGalleryImageData = {
   sourceUrl: string;
+  altText: string;
   width: number | null;
   height: number | null;
   caption: string | null;
@@ -208,9 +209,11 @@ function parseArtistSingle(
     return null;
   }
 
-  const portraitSource = markup.match(
-    /<div\s+class\s*=\s*["'][^"']*\bportrait\b[^"']*["'][\s\S]*?<img\s+[^>]*src=["']([^"']+)["']/i,
-  )?.[1];
+  const portraitTag =
+    markup.match(
+      /<div\s+class\s*=\s*["'][^"']*\bportrait\b[^"']*["'][\s\S]*?(<img\s+[^>]*>)/i,
+    )?.[1] ?? "";
+  const portraitSource = getAttribute(portraitTag, "src");
 
   const statementMatches = Array.from(
     markup.matchAll(
@@ -237,14 +240,15 @@ function parseArtistSingle(
 
   const exampleOfWork = Array.from(
     markup.matchAll(
-      /<div\s+class\s*=\s*["']col-12 example_images["']>\s*<p\s+class=["']img_caption["']>([\s\S]*?)<\/p>\s*<img\s+src=["']([^"']+)["']/gi,
+      /<div\s+class\s*=\s*["']col-12 example_images["']>\s*<p\s+class=["']img_caption["']>([\s\S]*?)<\/p>\s*(<img\s+[^>]*>)/gi,
     ),
     (match): ArtistGalleryImageData | null => {
-      const sourceUrl = decodeHtmlEntities(match[2]);
+      const sourceUrl = getAttribute(match[2], "src");
 
       return sourceUrl
         ? {
             sourceUrl,
+            altText: getAttribute(match[2], "alt") ?? "",
             width: null,
             height: null,
             caption: stripTags(match[1]) || null,
@@ -260,8 +264,8 @@ function parseArtistSingle(
     uri,
     portrait: portraitSource
       ? {
-          sourceUrl: decodeHtmlEntities(portraitSource),
-          altText: title,
+          sourceUrl: portraitSource,
+          altText: getAttribute(portraitTag, "alt") ?? "",
           width: null,
           height: null,
         }
@@ -298,7 +302,7 @@ async function getImageBySourceUrl(
 
   return {
     sourceUrl: mediaItem?.sourceUrl ?? sourceUrl,
-    altText: mediaItem?.altText || fallbackAltText,
+    altText: mediaItem?.altText ?? fallbackAltText,
     width: mediaItem?.mediaDetails?.width ?? null,
     height: mediaItem?.mediaDetails?.height ?? null,
   };
@@ -312,14 +316,15 @@ async function withArtistImageDimensions(
       ? getImageBySourceUrl(artist.portrait.sourceUrl, artist.portrait.altText)
       : Promise.resolve(null),
     Promise.all(
-      artist.exampleOfWork.map(async (image, index) => {
+      artist.exampleOfWork.map(async (image) => {
         const mediaImage = await getImageBySourceUrl(
           image.sourceUrl,
-          image.caption || `${artist.title} work ${index + 1}`,
+          image.altText,
         );
 
         return {
           sourceUrl: mediaImage.sourceUrl,
+          altText: mediaImage.altText,
           width: mediaImage.width,
           height: mediaImage.height,
           caption: image.caption,
@@ -335,18 +340,22 @@ async function withArtistImageDimensions(
   };
 }
 
-function parseWorkshopExampleImageSources(markup: string): string[] {
+function parseWorkshopExampleImageSources(
+  markup: string,
+): { sourceUrl: string; altText: string }[] {
   return Array.from(
     markup.matchAll(
-      /<div\s+class\s*=\s*["'][^"']*\bexample_images\b[^"']*["'][\s\S]*?<img\s+[^>]*src=["']([^"']+)["']/gi,
+      /<div\s+class\s*=\s*["'][^"']*\bexample_images\b[^"']*["'][\s\S]*?(<img\s+[^>]*>)/gi,
     ),
-    (match) => decodeHtmlEntities(match[1]),
-  ).filter(Boolean);
+    ([, imageTag]) => ({
+      sourceUrl: getAttribute(imageTag, "src") ?? "",
+      altText: getAttribute(imageTag, "alt") ?? "",
+    }),
+  ).filter((image) => Boolean(image.sourceUrl));
 }
 
 async function getWorkshopExampleImages(
   uri: string,
-  title: string | null,
 ): Promise<WorkshopExampleImageData[]> {
   const response = await fetch(`${WORDPRESS_ORIGIN}${uri}`, {
     next: {
@@ -362,14 +371,11 @@ async function getWorkshopExampleImages(
     throw new Error(`Workshop request failed with status ${response.status}`);
   }
 
-  const imageSources = parseWorkshopExampleImageSources(await response.text());
+  const images = parseWorkshopExampleImageSources(await response.text());
 
   return Promise.all(
-    imageSources.map(async (sourceUrl, index) => {
-      const image = await getImageBySourceUrl(
-        sourceUrl,
-        title || `Workshop image ${index + 1}`,
-      );
+    images.map(async ({ altText, sourceUrl }) => {
+      const image = await getImageBySourceUrl(sourceUrl, altText);
 
       return {
         sourceUrl: image.sourceUrl,
@@ -449,10 +455,9 @@ function parseOpenCallSingle(
   }
 
   const title = stripTags(getInnerByClass(template, "title") ?? "");
-  const featuredImageSource =
-    getClassBlock(template, "e_portrait")?.match(
-      /<img\s+[^>]*src=["']([^"']*)/i,
-    )?.[1] ?? null;
+  const featuredImageTag =
+    getClassBlock(template, "e_portrait")?.match(/<img\s+[^>]*>/i)?.[0] ?? "";
+  const featuredImageSource = getAttribute(featuredImageTag, "src");
   const dateBlock = getClassBlock(template, "date") ?? "";
   const timeFrame =
     stripTags(dateBlock.match(/<span>([\s\S]*?)<\/span>/i)?.[1] ?? "") || null;
@@ -475,8 +480,8 @@ function parseOpenCallSingle(
     slug,
     featuredImage: featuredImageSource
       ? {
-          sourceUrl: decodeHtmlEntities(featuredImageSource),
-          altText: title,
+          sourceUrl: featuredImageSource,
+          altText: getAttribute(featuredImageTag, "alt") ?? "",
           width: null,
           height: null,
         }
@@ -937,10 +942,7 @@ export async function getWorkshopBySlug(
     return null;
   }
 
-  const exampleImages = await getWorkshopExampleImages(
-    uri,
-    data.nodeByUri.title,
-  );
+  const exampleImages = await getWorkshopExampleImages(uri);
 
   return {
     ...data.nodeByUri,

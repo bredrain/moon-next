@@ -1,19 +1,50 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { Footer } from "@/components/layout/Footer/Footer";
+import { JsonLd } from "@/components/ui/JsonLd/JsonLd";
 import {
+  createWordPressMetadata,
   getArtistBySlug,
   getFooterBottomNavigation,
+  getWordPressSeoByUri,
   type ArtistProfileData,
   type ArtistSingleData,
 } from "@/lib/wordpress";
+import { secureWordPressHtmlLinks } from "@/lib/wordpress/html";
 import styles from "./ArtistSingle.module.scss";
 import { spaceGrotesk } from "@/app/fonts";
+
 type ArtistPageProps = {
   params: Promise<{
     slug: string;
   }>;
 };
+
+const getCachedArtistBySlug = cache(getArtistBySlug);
+
+export async function generateMetadata({
+  params,
+}: ArtistPageProps) {
+  const { slug } = await params;
+  const uri = `/artist/${slug}/`;
+  const [artist, seo] = await Promise.all([
+    getCachedArtistBySlug(slug),
+    getWordPressSeoByUri(uri),
+  ]);
+
+  if (!artist) {
+    return {};
+  }
+
+  return createWordPressMetadata({
+    fallbackDescription: artist.artistBio || artist.submission,
+    fallbackImage: artist.portrait?.sourceUrl,
+    pageTitle: artist.title,
+    path: uri,
+    seo,
+  });
+}
 
 type MetaRowProps = {
   label: string;
@@ -42,7 +73,7 @@ function MetaRow({ href, label, value }: MetaRowProps) {
           <a
             className={styles.website}
             href={normalizeExternalUrl(href)}
-            rel="noreferrer"
+            rel="noopener noreferrer"
             target="_blank"
           >
             {value}
@@ -78,7 +109,9 @@ function RichText({ html }: { html: string | null }) {
   return (
     <div
       className={styles.richText}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{
+        __html: secureWordPressHtmlLinks(html),
+      }}
     />
   );
 }
@@ -89,6 +122,7 @@ function ArtistProfile({ artist }: { artist: ArtistSingleData }) {
   return (
     <section className={styles.profilePanel}>
       <div className={`${styles.profileInner} ${spaceGrotesk.className}`}>
+        <h1 className={styles.title}>{artist.title}</h1>
         <div className={styles.intro}>
           {portrait && hasImageDimensions(portrait) ? (
             <div className={styles.portraitFrame}>
@@ -150,7 +184,7 @@ function ArtistGallery({ artist }: { artist: ArtistSingleData }) {
                 ) : null}
                 <div className={styles.galleryImageFrame}>
                   <Image
-                    alt={image.caption || `${artist.title} work ${index + 1}`}
+                    alt={image.altText}
                     className={styles.galleryImage}
                     height={image.height}
                     sizes="(min-width: 992px) 40vw, 100vw"
@@ -171,8 +205,9 @@ function ArtistGallery({ artist }: { artist: ArtistSingleData }) {
 
 export default async function ArtistPage({ params }: ArtistPageProps) {
   const { slug } = await params;
+  const uri = `/artist/${slug}/`;
   const [artist, footerBottomNavigation] = await Promise.all([
-    getArtistBySlug(slug),
+    getCachedArtistBySlug(slug),
     getFooterBottomNavigation(),
   ]);
 
@@ -180,8 +215,11 @@ export default async function ArtistPage({ params }: ArtistPageProps) {
     notFound();
   }
 
+  const seo = await getWordPressSeoByUri(uri);
+
   return (
     <>
+      <JsonLd data={seo?.schema ?? null} />
       <main className={styles.artist} data-page-template="artist-single">
         <article className={styles.layout}>
           <ArtistProfile artist={artist} />

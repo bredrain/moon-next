@@ -5,11 +5,15 @@ import { cache } from "react";
 import { BlockRenderer } from "@/components/blocks";
 import { Footer } from "@/components/layout/Footer/Footer";
 import {
+  createWordPressMetadata,
   getFooterBottomNavigation,
   getWorkshopBySlug,
+  getWordPressSeoByUri,
   type AcfImage,
   type WorkshopSingleData,
 } from "@/lib/wordpress";
+import { JsonLd } from "@/components/ui/JsonLd/JsonLd";
+import { secureWordPressHtmlLinks } from "@/lib/wordpress/html";
 import styles from "./WorkshopSingle.module.scss";
 import { spaceGrotesk } from "@/app/fonts";
 type WorkshopPageProps = {
@@ -25,15 +29,6 @@ type RenderableWorkshopExampleImage =
   };
 
 const getCachedWorkshopBySlug = cache(getWorkshopBySlug);
-
-function stripHtml(value: string | null | undefined): string | null {
-  return (
-    value
-      ?.replace(/<[^>]*>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim() || null
-  );
-}
 
 function getImageNode(image: AcfImage) {
   const node = image?.node;
@@ -116,7 +111,7 @@ function renderRichText(html: string | null | undefined, className: string) {
     <div
       className={className}
       dangerouslySetInnerHTML={{
-        __html: html,
+        __html: secureWordPressHtmlLinks(html),
       }}
     />
   );
@@ -132,18 +127,17 @@ export async function generateMetadata({
     return {};
   }
 
+  const uri = `/workshop/${slug}/`;
+  const seo = await getWordPressSeoByUri(uri);
   const image = getFeaturedImage(workshop);
-  const description = stripHtml(workshop.workshop?.aboutEvent);
 
-  return {
-    title: workshop.title || "Workshop",
-    description: description ?? undefined,
-    openGraph: {
-      title: workshop.title || undefined,
-      description: description ?? undefined,
-      images: image?.sourceUrl ? [{ url: image.sourceUrl }] : undefined,
-    },
-  };
+  return createWordPressMetadata({
+    fallbackDescription: workshop.workshop?.aboutEvent || workshop.content,
+    fallbackImage: image?.sourceUrl,
+    pageTitle: workshop.title,
+    path: uri,
+    seo,
+  });
 }
 
 function WorkshopImage({ workshop }: { workshop: WorkshopSingleData }) {
@@ -158,7 +152,7 @@ function WorkshopImage({ workshop }: { workshop: WorkshopSingleData }) {
   return (
     <div className={styles.imageFrame}>
       <Image
-        alt={image.altText || workshop.title || image.title || ""}
+        alt={image.altText ?? ""}
         className={styles.featuredImage}
         height={height}
         priority
@@ -195,7 +189,7 @@ function WorkshopExampleImages({ workshop }: { workshop: WorkshopSingleData }) {
           key={`${image.sourceUrl}-${index}`}
         >
           <Image
-            alt={image.altText || workshop.title || ""}
+            alt={image.altText ?? ""}
             className={styles.exampleImage}
             height={image.height}
             sizes="(min-width: 992px) 40vw, 100vw"
@@ -210,17 +204,24 @@ function WorkshopExampleImages({ workshop }: { workshop: WorkshopSingleData }) {
 
 function WorkshopSingle({ workshop }: { workshop: WorkshopSingleData }) {
   const layoutBlocks = workshop.layoutBlocks?.layoutBlocks ?? [];
+  const hasHeroHeading = layoutBlocks.some(
+    (block) =>
+      block.__typename === "LayoutBlocksLayoutBlocksHeroLayout" &&
+      "headline" in block &&
+      Boolean(block.headline?.trim()),
+  );
+  const TitleHeading = hasHeroHeading ? "h2" : "h1";
 
   return (
     <>
       {layoutBlocks.length ? (
-        <section className={styles.blocks}>
+        
           <BlockRenderer
             blocks={layoutBlocks}
             workshops={[]}
             timezone={workshop.wordpressTimezone}
           />
-        </section>
+        
       ) : null}
 
       <article className={styles.wrapper}>
@@ -235,7 +236,7 @@ function WorkshopSingle({ workshop }: { workshop: WorkshopSingleData }) {
 
               <section className={styles.statement}>
                 {workshop.title ? (
-                  <h1
+                  <TitleHeading
                     className={styles.title}
                     dangerouslySetInnerHTML={{ __html: workshop.title }}
                   />
@@ -270,8 +271,11 @@ export default async function WorkshopPage({ params }: WorkshopPageProps) {
     notFound();
   }
 
+  const seo = await getWordPressSeoByUri(`/workshop/${slug}/`);
+
   return (
     <>
+      <JsonLd data={seo?.schema ?? null} />
       <main className={styles.workshop} data-page-template="workshop-single">
         <WorkshopSingle workshop={workshop} />
       </main>

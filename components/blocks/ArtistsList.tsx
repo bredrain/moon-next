@@ -62,7 +62,7 @@ function ArtistCard({ artist }: { artist: ArtistData }) {
         {artist.image?.sourceUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            alt={artist.image.altText || artist.title}
+            alt={artist.image.altText ?? ""}
             className={styles.image}
             src={artist.image.sourceUrl}
             title={artist.image.title || undefined}

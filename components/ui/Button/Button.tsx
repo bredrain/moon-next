@@ -70,7 +70,7 @@ export function Button({
     <a
       className={classNames}
       href={normalizeWordpressUrl(link.url)}
-      rel={target === "_blank" ? "noreferrer" : undefined}
+      rel={target === "_blank" ? "noopener noreferrer" : undefined}
       target={target}
     >
       {content}

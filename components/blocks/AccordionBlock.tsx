@@ -111,7 +111,7 @@ export function AccordionBlock({ block }: AccordionBlockProps) {
                     <div className={contentClassName}>
                       {image?.sourceUrl ? (
                         <img
-                          alt={image.altText || ""}
+                          alt={image.altText ?? ""}
                           className={styles.image}
                           height={image.mediaDetails?.height ?? undefined}
                           src={image.sourceUrl}

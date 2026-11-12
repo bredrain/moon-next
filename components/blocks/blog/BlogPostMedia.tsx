@@ -15,7 +15,7 @@ export function BlogPostMedia({ image, className }: BlogPostMediaProps) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      alt={node.altText || node.title || ""}
+      alt={node.altText ?? ""}
       className={className}
       height={node.mediaDetails?.height ?? undefined}
       sizes={node.sizes ?? undefined}

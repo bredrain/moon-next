@@ -1,11 +1,7 @@
 @use "../../../styles" as *;
 @use "../../../styles/breakpoints" as *;
 
-.workshop {
-  min-height: 100%;
-  background: $color-white;
-  color: $color-white;
-}
+
 
 .blocks {
   background: $color-background;
