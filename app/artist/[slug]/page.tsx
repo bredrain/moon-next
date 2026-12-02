@@ -228,7 +228,10 @@ export default async function ArtistPage({ params }: ArtistPageProps) {
           </div>
         </article>
       </main>
-      <Footer bottomNavigation={footerBottomNavigation} />
+      <Footer
+        bottomNavigation={footerBottomNavigation}
+        footerBackground="darkmode"
+      />
     </>
   );
 }
