@@ -68,13 +68,7 @@ export async function wordpressGraphQL<TData>(
       ...next,
     },
   });
-//   console.log("wordpressGraphQL request:", {
-//     query,
-//     variables,
-//     requestInit,
-//   });
-// console.log("wordpressGraphQL response:", response);
-  if (!response.ok) {
+ if (!response.ok) {
     throw new Error(`WPGraphQL request failed with status ${response.status}`);
   }
 
