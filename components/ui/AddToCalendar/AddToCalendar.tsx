@@ -13,6 +13,9 @@ export type AddToCalendarEvent = {
   url?: string | null;
 };
 
+const NEXT_HOSTNAME =
+  process.env.NEXT_HOSTNAME || "next.lizaland.de"; 
+
 type AddToCalendarProps = {
   event: AddToCalendarEvent;
   timezone?: string | null;
@@ -273,7 +276,7 @@ function foldIcsLine(value: string): string {
 }
 
 function createUid(): string {
-  return `${crypto.randomUUID()}@next.lizaland.de`;
+  return `${crypto.randomUUID()}@${NEXT_HOSTNAME}`;
 }
 
 function buildIcs(

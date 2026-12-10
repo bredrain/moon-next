@@ -1,5 +1,7 @@
 import type { AcfLink, AlumniBlockData, AlumniData } from "@/lib/wordpress";
 import styles from "./AlumniBlock.module.scss";
+const WORDPRESS_HOSTNAME =
+  process.env.WORDPRESS_HOSTNAME || "iota.lizaland.de";
 
 type AlumniBlockProps = {
   block: AlumniBlockData;
@@ -9,7 +11,7 @@ function normalizeWordpressUrl(url: string): string {
   try {
     const parsedUrl = new URL(url);
 
-    if (parsedUrl.hostname === "iota.lizaland.de") {
+    if (parsedUrl.hostname === WORDPRESS_HOSTNAME) {
       return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
     }
   } catch {

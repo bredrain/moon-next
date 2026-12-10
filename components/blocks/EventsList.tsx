@@ -11,6 +11,9 @@ type EventsListProps = {
   pageSize: number;
 };
 
+const WORDPRESS_HOSTNAME =
+  process.env.WORDPRESS_HOSTNAME || "iota.lizaland.de";
+
 async function fetchEvents({
   order,
   page,
@@ -49,7 +52,7 @@ function normalizeWordpressUrl(url: string): string {
   try {
     const parsedUrl = new URL(url);
 
-    if (parsedUrl.hostname === "iota.lizaland.de") {
+    if (parsedUrl.hostname === WORDPRESS_HOSTNAME) {
       return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
     }
   } catch {

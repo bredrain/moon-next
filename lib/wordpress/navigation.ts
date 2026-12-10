@@ -35,6 +35,8 @@ type PrimaryNavigationResponse = {
 type NavigationByMenuSlugResponse = PrimaryNavigationResponse;
 
 const NAVIGATION_REVALIDATE_SECONDS = 300;
+const WORDPRESS_HOSTNAME =
+  process.env.WORDPRESS_HOSTNAME || "iota.lizaland.de";
 
 function normalizeWordpressHref(item: WordpressMenuItem): string | null {
   if (item.path) {
@@ -52,7 +54,7 @@ function normalizeWordpressHref(item: WordpressMenuItem): string | null {
   try {
     const parsedUrl = new URL(item.url);
 
-    if (parsedUrl.hostname === "iota.lizaland.de") {
+    if (parsedUrl.hostname === WORDPRESS_HOSTNAME) {
       return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
     }
   } catch {

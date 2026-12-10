@@ -108,6 +108,8 @@ type MediaItemBySourceUrlResponse = {
 };
 
 const WORDPRESS_ORIGIN = "https://iota.lizaland.de";
+const WORDPRESS_HOSTNAME =
+  process.env.WORDPRESS_HOSTNAME || "iota.lizaland.de";
 const ARTIST_PAGE_SIZE = 10;
 
 function decodeHtmlEntities(value: string): string {
@@ -137,7 +139,7 @@ function normalizeWordpressUrl(url: string): string {
   try {
     const parsedUrl = new URL(url);
 
-    if (parsedUrl.hostname === "iota.lizaland.de") {
+    if (parsedUrl.hostname === WORDPRESS_HOSTNAME) {
       return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
     }
   } catch {

@@ -44,6 +44,8 @@ jobs:
         env:
           WORDPRESS_GRAPHQL_URL: 'https://cms.lizaland.de/graphql'
           WORDPRESS_URL: 'https://cms.lizaland.de'
+          WORDPRESS_HOSTNAME: 'cms.lizaland.de'
+          NEXT_HOSTNAME: 'moon.lizaland.de'
         run: npm run build
 
       - name: Prepare standalone

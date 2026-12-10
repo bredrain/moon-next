@@ -15,11 +15,14 @@ type ButtonProps = {
   buttonRef?: Ref<HTMLButtonElement>;
 };
 
+const WORDPRESS_HOSTNAME =
+  process.env.WORDPRESS_HOSTNAME || "iota.lizaland.de";
+
 function normalizeWordpressUrl(url: string): string {
   try {
     const parsedUrl = new URL(url);
 
-    if (parsedUrl.hostname === "iota.lizaland.de") {
+    if (parsedUrl.hostname === WORDPRESS_HOSTNAME) {
       return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
     }
   } catch {

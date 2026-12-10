@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
-
+const WORDPRESS_HOSTNAME =
+  process.env.WORDPRESS_HOSTNAME || "iota.lizaland.de";
+const NEXT_HOSTNAME =
+  process.env.NEXT_HOSTNAME || "next.lizaland.de";  
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
@@ -8,13 +11,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "iota.lizaland.de",
+        hostname: WORDPRESS_HOSTNAME,
         pathname: "/wp-content/uploads/**",
       },
     ],
   },
 
-  allowedDevOrigins: ["next.lizaland.de"],
+  allowedDevOrigins: [NEXT_HOSTNAME],
   output: 'standalone',
 };
 
