@@ -423,6 +423,8 @@ export type TimelineEventData = {
   latitude: number | null;
   longitude: number | null;
   description: string | null;
+  shortLabel: string | null;
+  comment: string | null;
 };
 
 export type TimelineBlockData = {

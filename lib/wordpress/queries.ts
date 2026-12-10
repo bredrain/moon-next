@@ -672,6 +672,8 @@ const TIMELINE_BLOCK_FIELDS = /* GraphQL */ `
       latitude
       longitude
       description
+      shortLabel
+      comment
     }
   }
 `;

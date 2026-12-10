@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   },
 
   allowedDevOrigins: ["next.lizaland.de"],
+  output: 'standalone',
 };
 
 export default nextConfig;

@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import * as THREE from "three";
 import { gsap } from "gsap";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import {
-  CSS2DObject,
-  CSS2DRenderer,
-} from "three/addons/renderers/CSS2DRenderer.js";
 import type {
   TimelineBlockData,
   TimelineEventData,
 } from "@/lib/wordpress/pages";
-import "./TimelineBlock.module.scss";
+import styles from "./TimelineBlock.module.scss";
 
 type TimelineBlockProps = {
   block: TimelineBlockData;
@@ -27,8 +30,16 @@ type ZoomPosition = {
   zoomOutFactor: number;
 };
 
-const zoomInPositions: Record<Place | "origin", ZoomPosition> = {
-  origin: { x: 0, y: 0, z: 30, zoomOutFactor: 0 },
+type TimelineSceneController = {
+  selectEvent: (event: TimelineEventData, animate: boolean) => void;
+};
+
+type TimelineSizing = {
+  width: number;
+  visibleEvents: number;
+};
+
+const zoomInPositions: Record<Place, ZoomPosition> = {
   earth: { x: -12, y: 4, z: 3, zoomOutFactor: 4 },
   iss: { x: -7, y: 0, z: 0, zoomOutFactor: 5 },
   moon: { x: 10, y: 0, z: 0, zoomOutFactor: 15 },
@@ -37,10 +48,53 @@ const zoomInPositions: Record<Place | "origin", ZoomPosition> = {
 const targetLat = 46.5197;
 const targetLon = 6.6323;
 
-function getNumber(value: string | number | null): number {
+function getNumber(value: number | null): number {
   const parsed = Number(value);
 
   return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function getPlace(place: string | null): Place | null {
+  const normalizedPlace = place?.toLowerCase();
+
+  return normalizedPlace === "earth" ||
+    normalizedPlace === "iss" ||
+    normalizedPlace === "moon"
+    ? normalizedPlace
+    : null;
+}
+
+function getPlaceLabel(place: string | null): string | null {
+  const normalizedPlace = getPlace(place);
+
+  if (normalizedPlace === "iss") {
+    return "ISS";
+  }
+
+  if (normalizedPlace) {
+    return normalizedPlace[0].toUpperCase() + normalizedPlace.slice(1);
+  }
+
+  return place?.trim() || null;
+}
+
+function formatTimelineDate(date: string | null): string | null {
+  if (!date) {
+    return null;
+  }
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parsedDate);
 }
 
 function latLonToVector3(lat: number, lon: number, radius = 1): THREE.Vector3 {
@@ -54,24 +108,110 @@ function latLonToVector3(lat: number, lon: number, radius = 1): THREE.Vector3 {
   );
 }
 
-function isPlace(place: string | null | undefined): place is Place {
-  return place === "earth" || place === "iss" || place === "moon";
-}
-
 export function TimelineBlock({ block }: TimelineBlockProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const canvasBoxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const eventsWrapperRef = useRef<HTMLDivElement>(null);
-  const eventsRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLOListElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const sceneControllerRef = useRef<TimelineSceneController | null>(null);
+  const activeEventRef = useRef<TimelineEventData | undefined>(undefined);
+  const hasMountedSelectionRef = useRef(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [timelineSizing, setTimelineSizing] = useState<TimelineSizing>({
+    width: 0,
+    visibleEvents: 1,
+  });
 
   const events = useMemo(
     () =>
-      (block.timelineEvents ?? []).filter((event): event is TimelineEventData =>
-        Boolean(event.dateLabel || event.title || event.place),
+      (block.timelineEvents ?? []).filter((event) =>
+        Boolean(
+          event.title?.trim() ||
+            event.date ||
+            event.dateLabel?.trim() ||
+            event.shortLabel?.trim() ||
+            event.place?.trim() ||
+            event.location?.trim() ||
+            event.comment?.trim() ||
+            event.description?.trim(),
+        ),
       ),
     [block.timelineEvents],
   );
+
+  const activeEvent = events[selectedIndex] ?? events[0];
+  const activeDate = formatTimelineDate(activeEvent?.date ?? null);
+  const activeCategory = activeEvent?.shortLabel?.trim() || null;
+
+  useEffect(() => {
+    activeEventRef.current = activeEvent;
+  }, [activeEvent]);
+
+  useEffect(() => {
+    if (!activeEvent) {
+      return;
+    }
+
+    if (!hasMountedSelectionRef.current) {
+      hasMountedSelectionRef.current = true;
+      return;
+    }
+
+    sceneControllerRef.current?.selectEvent(activeEvent, true);
+
+    const content = contentRef.current;
+    const targets = content?.querySelectorAll<HTMLElement>("[data-content]");
+
+    if (targets?.length) {
+      gsap.killTweensOf(targets);
+      gsap.fromTo(
+        targets,
+        { autoAlpha: 0, y: 8 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          stagger: 0.04,
+        },
+      );
+    }
+  }, [activeEvent]);
+
+  useEffect(() => {
+    const wrapper = eventsWrapperRef.current;
+
+    if (!wrapper || !events.length) {
+      return;
+    }
+
+    const layoutTimeline = () => {
+      const width = wrapper.clientWidth;
+
+      if (!width) {
+        return;
+      }
+
+      let visibleEvents: number;
+
+      if (window.matchMedia("(max-width: 640px)").matches) {
+        visibleEvents = Math.min(events.length, 9);
+      } else {
+        visibleEvents = Math.floor(width / 120);
+        visibleEvents = Math.max(3, Math.min(6, visibleEvents));
+        visibleEvents = Math.min(visibleEvents, events.length);
+      }
+
+      setTimelineSizing({ width, visibleEvents });
+    };
+
+    const resizeObserver = new ResizeObserver(layoutTimeline);
+    resizeObserver.observe(wrapper);
+    layoutTimeline();
+
+    return () => resizeObserver.disconnect();
+  }, [events.length]);
 
   useEffect(() => {
     const observedSection = sectionRef.current;
@@ -81,98 +221,37 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     }
 
     let initialized = false;
+    let destroyed = false;
+    let animationFrame = 0;
+    let resizeObserver: ResizeObserver | undefined;
+    let visibilityObserver: IntersectionObserver | undefined;
     let timelineCleanup: (() => void) | undefined;
-    let observer: IntersectionObserver | undefined;
 
     const initializeTimeline = () => {
       if (initialized) {
         return;
       }
 
-      const parent = sectionRef.current;
       const canvas = canvasRef.current;
-      const eventsWrapper = eventsWrapperRef.current;
-      const eventsContainer = eventsRef.current;
-      const list = listRef.current;
-      const prevBtn = parent?.querySelector<HTMLAnchorElement>(".prev");
-      const nextBtn = parent?.querySelector<HTMLAnchorElement>(".next");
-      const header = parent?.querySelector<HTMLElement>(".header");
+      const canvasBox = canvasBoxRef.current;
 
-      if (
-        !parent ||
-        !canvas ||
-        !eventsWrapper ||
-        !eventsContainer ||
-        !list ||
-        !prevBtn ||
-        !nextBtn ||
-        !header ||
-        !events.length
-      ) {
+      if (!canvas || !canvasBox) {
         return;
       }
 
       initialized = true;
 
-      let destroyed = false;
-      let animationFrame = 0;
-      let visibleEvents = 7;
-      let eventGap = 0;
-      let centeredEventIndex = 0;
-      let remainingEvents = 0;
-      let currentIndex = 0;
-
-      const items = Array.from(
-        list.querySelectorAll<HTMLAnchorElement>("li a"),
-      );
-      const lastItem = items.length - 1;
-      const zoomPositions = {
-        origin: { ...zoomInPositions.origin },
-        earth: { ...zoomInPositions.earth },
-        iss: { ...zoomInPositions.iss },
-        moon: { ...zoomInPositions.moon },
-      };
-
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x333333);
+      const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 1000);
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+      });
 
-      const sizes = {
-        width: parent.clientWidth,
-        height: parent.clientHeight - header.offsetHeight,
-      };
-
-      const camera = new THREE.PerspectiveCamera(
-        55,
-        sizes.width / sizes.height,
-      );
-      const renderer = new THREE.WebGLRenderer({ canvas });
-
-      renderer.setSize(sizes.width, sizes.height);
-      renderer.render(scene, camera);
-
-      const setInitialCamera = () => {
-        if (window.innerHeight / window.innerWidth > 1) {
-          camera.position.set(-13, 0, 30);
-          camera.lookAt(-13, 0, 0);
-          zoomPositions.earth.zoomOutFactor = 7;
-        } else {
-          camera.position.set(0, 0, 30);
-          zoomPositions.earth.zoomOutFactor = 4;
-        }
-      };
-
-      setInitialCamera();
-
-      const labelRenderer = new CSS2DRenderer();
-      labelRenderer.setSize(sizes.width, sizes.height);
-      labelRenderer.domElement.style.position = "absolute";
-      labelRenderer.domElement.style.top = "0px";
-      labelRenderer.domElement.style.pointerEvents = "none";
-      labelRenderer.domElement.classList.add("l2d-label");
-      parent.appendChild(labelRenderer.domElement);
-
-      const light = new THREE.AmbientLight(0x202020, 60);
-      scene.add(light);
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      scene.add(new THREE.AmbientLight(0x202020, 60));
 
       const textureLoader = new THREE.TextureLoader();
       const earthTexture = textureLoader.load("/timeline/earth22.jpeg");
@@ -180,12 +259,11 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
         new THREE.SphereGeometry(5, 64, 64),
         new THREE.MeshStandardMaterial({ map: earthTexture }),
       );
-
       earthModel.rotation.y = -Math.PI / 2;
       earthModel.position.set(-13, 0, 0);
       scene.add(earthModel);
 
-      const initQuat = earthModel.quaternion.clone();
+      const initialEarthQuaternion = earthModel.quaternion.clone();
       const loader = new GLTFLoader();
 
       loader.load(
@@ -201,9 +279,7 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
           scene.add(gltf.scene);
         },
         undefined,
-        (error) => {
-          console.error(error);
-        },
+        (error) => console.error(error),
       );
 
       const moonTexture = textureLoader.load("/timeline/ldem_3_8bit.jpg");
@@ -214,241 +290,108 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
       moonModel.position.set(10, 0, 0);
       scene.add(moonModel);
 
-      const mesh = new THREE.Mesh(
+      const marker = new THREE.Mesh(
         new THREE.SphereGeometry(0.03, 20, 20),
         new THREE.MeshBasicMaterial({ color: 0xffffff }),
       );
-      let meshAdded = false;
-      let textContainer2D: CSS2DObject | undefined;
-
-      const createText = (
-        x: number,
-        y: number,
-        z: number,
-        place: Place,
-        num: number,
-      ) => {
-        const eventData = events[num];
-
-        if (!eventData) {
-          return;
-        }
-
-        const eventTitle = document.createElement("h2");
-        eventTitle.innerHTML = eventData.title ?? "";
-        eventTitle.classList.add("event__text");
-
-        const eventLocation = document.createElement("h2");
-        eventLocation.innerText = eventData.location ?? "";
-        eventLocation.classList.add("event__text");
-
-        const textContainer = document.createElement("div");
-        textContainer.appendChild(eventTitle);
-        textContainer.appendChild(eventLocation);
-
-        gsap.from(textContainer, { opacity: 0, duration: 1 });
-        textContainer2D = new CSS2DObject(textContainer);
-        scene.add(textContainer2D);
-
-        if (place === "moon") {
-          textContainer2D.position.set(x, y + 1, 0);
-        } else if (place === "earth") {
-          textContainer2D.position.set(x, y + 1.5, 0);
-        } else if (place === "iss") {
-          textContainer2D.position.set(x, y + 1, 0);
-        }
-      };
-
-      const removeText = () => {
-        if (!textContainer2D) {
-          return;
-        }
-
-        scene.remove(textContainer2D);
-        textContainer2D.element.remove();
-        textContainer2D = undefined;
-      };
+      marker.visible = false;
+      scene.add(marker);
 
       const rotateEarthToPoint = (lat: number, lon: number) => {
         const fromVector = latLonToVector3(lat, lon);
         const toVector = latLonToVector3(targetLat, targetLon);
-        const axis = new THREE.Vector3()
-          .crossVectors(fromVector, toVector)
-          .normalize();
+        const axis = new THREE.Vector3().crossVectors(fromVector, toVector);
+
+        if (axis.lengthSq() < 1e-10) {
+          earthModel.quaternion.copy(initialEarthQuaternion);
+          return;
+        }
+
+        axis.normalize();
         const angle = fromVector.angleTo(toVector);
-        const rotationQuat = new THREE.Quaternion().setFromAxisAngle(
+        const rotationQuaternion = new THREE.Quaternion().setFromAxisAngle(
           axis,
           angle,
         );
 
-        earthModel.quaternion.multiplyQuaternions(rotationQuat, initQuat);
+        earthModel.quaternion.multiplyQuaternions(
+          rotationQuaternion,
+          initialEarthQuaternion,
+        );
       };
 
-      const updateMarkerPosition = (lat: number, lon: number) => {
-        const pinPosition = latLonToVector3(lat, lon, 5.02);
-        pinPosition.x -= 13;
-        mesh.position.copy(pinPosition);
-
-        if (!meshAdded) {
-          scene.add(mesh);
-          meshAdded = true;
-        }
+      const updateMarkerPosition = () => {
+        const markerPosition = latLonToVector3(targetLat, targetLon, 5.02);
+        markerPosition.x -= 13;
+        marker.position.copy(markerPosition);
+        marker.visible = true;
       };
 
-      const zoomInTimeline = (
-        x: number,
-        y: number,
-        z: number,
-        zoomOutFactor = 0,
+      const selectSceneEvent = (
+        event: TimelineEventData,
+        animate: boolean,
       ) => {
-        gsap
-          .timeline({ defaults: { duration: 1.5, ease: "expo.out" } })
-          .to(camera.position, { x, y, z: z + zoomOutFactor }, 0);
-      };
+        const place = getPlace(event.place) ?? "earth";
+        const position = zoomInPositions[place];
+        const target = {
+          x: position.x,
+          y: position.y,
+          z: position.z + position.zoomOutFactor,
+        };
 
-      const selectEvent = (place: Place, num: number) => {
-        removeText();
-        const { x, y, z, zoomOutFactor } = zoomPositions[place];
-
-        zoomInTimeline(x, y, z, zoomOutFactor);
+        if (animate) {
+          gsap.killTweensOf(camera.position);
+          gsap.to(camera.position, {
+            ...target,
+            duration: 1.5,
+            ease: "expo.out",
+          });
+        } else {
+          camera.position.set(target.x, target.y, target.z);
+        }
 
         if (place === "earth") {
-          const timelineEvent = events[num];
-          const lat1 = getNumber(timelineEvent?.latitude ?? null);
-          const lon1 = getNumber(timelineEvent?.longitude ?? null);
-
-          rotateEarthToPoint(lat1, lon1);
-          updateMarkerPosition(targetLat, targetLon);
-        }
-
-        createText(x, y, z, place, num);
-        items.forEach((item) => item.classList.remove("selected"));
-        items[currentIndex]?.classList.add("selected");
-      };
-
-      const positionEvents = () => {
-        if (window.matchMedia("(max-width: 640px)").matches) {
-          visibleEvents = 3;
-        } else if (window.matchMedia("(max-width: 992px)").matches) {
-          visibleEvents = 5;
-        } else {
-          visibleEvents = 7;
-        }
-
-        eventGap = Math.round(
-          (eventsWrapper.clientWidth + 20) / (visibleEvents + 1),
-        );
-        const containerWidth = eventGap * (items.length + 1);
-        centeredEventIndex = Math.floor(visibleEvents / 2);
-        remainingEvents = (visibleEvents - 1) / 2;
-        list.style.width = `${containerWidth}px`;
-        currentIndex = centeredEventIndex;
-        items.forEach((item) => item.classList.remove("selected"));
-      };
-
-      const updateCurrentIndex = (index: number) => {
-        currentIndex = index;
-        items.forEach((item) => item.classList.remove("selected"));
-        items[currentIndex]?.classList.add("selected");
-      };
-
-      const handleNext = (event: MouseEvent) => {
-        event.preventDefault();
-
-        if (currentIndex < lastItem) {
-          if (
-            currentIndex + remainingEvents < lastItem &&
-            currentIndex >= remainingEvents
-          ) {
-            const pixels =
-              (centeredEventIndex - (currentIndex + 1)) * eventGap - 8;
-            eventsContainer.style.transform = `translateX(${pixels}px)`;
-          }
-
-          updateCurrentIndex(currentIndex + 1);
-
-          const place = items[currentIndex]?.dataset.place;
-          const num = Number(items[currentIndex]?.dataset.num);
-
-          if (isPlace(place)) {
-            selectEvent(place, num);
-          }
+          rotateEarthToPoint(
+            getNumber(event.latitude),
+            getNumber(event.longitude),
+          );
+          updateMarkerPosition();
         }
       };
 
-      const handlePrev = (event: MouseEvent) => {
-        event.preventDefault();
+      const resizeCanvas = () => {
+        const width = canvasBox.clientWidth;
+        const height = canvasBox.clientHeight;
 
-        if (currentIndex > 0) {
-          updateCurrentIndex(currentIndex - 1);
-
-          const place = items[currentIndex]?.dataset.place;
-          const num = Number(items[currentIndex]?.dataset.num);
-
-          if (isPlace(place)) {
-            selectEvent(place, num);
-          }
-
-          if (
-            currentIndex >= remainingEvents &&
-            currentIndex + remainingEvents < lastItem
-          ) {
-            const pixels = (centeredEventIndex - currentIndex) * eventGap - 8;
-            eventsContainer.style.transform = `translateX(${pixels}px)`;
-          }
-        }
-      };
-
-      const handleListClick = (event: MouseEvent) => {
-        if (!(event.target instanceof HTMLAnchorElement)) {
+        if (!width || !height) {
           return;
         }
 
-        event.preventDefault();
-
-        updateCurrentIndex(Number(event.target.dataset.num));
-
-        const place = event.target.dataset.place;
-        const num = Number(event.target.dataset.num);
-
-        if (isPlace(place)) {
-          selectEvent(place, num);
-        }
-
-        if (
-          currentIndex >= remainingEvents &&
-          currentIndex + remainingEvents <= lastItem
-        ) {
-          const pixels = (centeredEventIndex - currentIndex) * eventGap;
-          eventsContainer.style.transform = `translateX(${pixels}px)`;
-        } else if (currentIndex + remainingEvents > lastItem) {
-          const pixels =
-            (centeredEventIndex - (lastItem - remainingEvents)) * eventGap;
-          eventsContainer.style.transform = `translateX(${pixels}px)`;
-        }
-      };
-
-      const handleResize = () => {
-        sizes.width = Math.min(
-          document.documentElement.clientWidth,
-          window.innerWidth,
-        );
-        sizes.height = parent.clientHeight - header.offsetHeight;
-
-        const label2D = document.querySelector(".l2d-label");
-
-        if (label2D) {
-          label2D.innerHTML = "";
-        }
-
-        setInitialCamera();
-        camera.aspect = sizes.width / sizes.height;
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
         camera.updateProjectionMatrix();
-        removeText();
-        renderer.setSize(sizes.width, sizes.height);
-        labelRenderer.setSize(sizes.width, sizes.height);
-        renderer.render(scene, camera);
       };
+
+      resizeObserver = new ResizeObserver(resizeCanvas);
+      resizeObserver.observe(canvasBox);
+      resizeCanvas();
+
+      sceneControllerRef.current = {
+        selectEvent: selectSceneEvent,
+      };
+
+      if (activeEventRef.current) {
+        selectSceneEvent(activeEventRef.current, false);
+      }
+
+      let isVisible = true;
+
+      if ("IntersectionObserver" in window) {
+        visibilityObserver = new IntersectionObserver(([entry]) => {
+          isVisible = entry.isIntersecting;
+        });
+        visibilityObserver.observe(canvasBox);
+      }
 
       const animate = () => {
         if (destroyed) {
@@ -456,31 +399,21 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
         }
 
         animationFrame = window.requestAnimationFrame(animate);
-        labelRenderer.render(scene, camera);
-        renderer.render(scene, camera);
+
+        if (isVisible) {
+          renderer.render(scene, camera);
+        }
       };
 
-      items.forEach((item, index) =>
-        item.setAttribute("data-num", String(index)),
-      );
-      positionEvents();
-      window.addEventListener("resize", positionEvents);
-      prevBtn.addEventListener("click", handlePrev);
-      nextBtn.addEventListener("click", handleNext);
-      list.addEventListener("click", handleListClick);
-      window.addEventListener("resize", handleResize);
       animate();
 
-      return () => {
+      timelineCleanup = () => {
         destroyed = true;
         window.cancelAnimationFrame(animationFrame);
-        window.removeEventListener("resize", positionEvents);
-        window.removeEventListener("resize", handleResize);
-        prevBtn.removeEventListener("click", handlePrev);
-        nextBtn.removeEventListener("click", handleNext);
-        list.removeEventListener("click", handleListClick);
-        removeText();
+        resizeObserver?.disconnect();
+        visibilityObserver?.disconnect();
         gsap.killTweensOf(camera.position);
+        sceneControllerRef.current = null;
 
         scene.traverse((object) => {
           if (object instanceof THREE.Mesh) {
@@ -497,18 +430,15 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
         earthTexture.dispose();
         moonTexture.dispose();
         renderer.dispose();
-        labelRenderer.domElement.remove();
       };
     };
 
     const startTimeline = () => {
-      if (initialized) {
-        return;
-      }
-
-      timelineCleanup = initializeTimeline();
+      initializeTimeline();
       observer?.disconnect();
     };
+
+    let observer: IntersectionObserver | undefined;
 
     if ("IntersectionObserver" in window) {
       observer = new IntersectionObserver(
@@ -533,48 +463,237 @@ export function TimelineBlock({ block }: TimelineBlockProps) {
     };
   }, [events]);
 
-  if (!events.length) {
+  if (!events.length || !activeEvent) {
     return null;
   }
+
+  const itemWidth =
+    timelineSizing.width > 0
+      ? timelineSizing.width / timelineSizing.visibleEvents
+      : 0;
+  const totalWidth = itemWidth * events.length;
+  const maxShift = Math.max(0, events.length - timelineSizing.visibleEvents);
+  const shift = Math.min(
+    Math.max(
+      selectedIndex - Math.floor(timelineSizing.visibleEvents / 2),
+      0,
+    ),
+    maxShift,
+  );
+  const eventListStyle = {
+    "--item-width": `${itemWidth}px`,
+    width: `${totalWidth}px`,
+  } as CSSProperties & { "--item-width": string };
+
+  const selectEvent = (index: number) => {
+    setSelectedIndex(Math.max(0, Math.min(index, events.length - 1)));
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "ArrowRight") {
+      selectEvent(selectedIndex + 1);
+    } else if (event.key === "ArrowLeft") {
+      selectEvent(selectedIndex - 1);
+    }
+  };
+
+  const activePlace = getPlaceLabel(activeEvent.place);
 
   return (
     <section
       ref={sectionRef}
-      className={`flx_timeline timeline__wrapper${
+      className={`${styles.wrapper}${
         block.nobottomspacing?.length ? " noBottomSpacing" : ""
       }`}
+      onKeyDown={handleKeyDown}
     >
-      <div className="header">
-        <h2>Moon Gallery journey</h2>
-      </div>
-      <canvas ref={canvasRef} className="canvas"></canvas>
-      <div className="timeline">
-        <div className="events-wrapper" ref={eventsWrapperRef}>
-          <div className="events" ref={eventsRef}>
-            <ol ref={listRef}>
-              {events.map((event, index) => (
-                <li key={`${event.dateLabel ?? ""}-${index}`}>
-                  <a href="#0" data-place={event.place?.toLowerCase() ?? ""}>
-                    {event.dateLabel}
-                  </a>
-                </li>
-              ))}
-            </ol>
+      <div className={styles.container}>
+        <div className={styles.inner}>
+          <div className={styles.header}>
+            <h2>Moon Gallery journey</h2>
+            <span className={styles.places}>Earth · ISS · Moon</span>
+          </div>
+
+          {activeCategory || activeDate ? (
+            <div className={styles.mobileCurrent} aria-live="polite">
+              {activeCategory ? (
+                <p className={styles.mobileCategory} data-content>
+                  {activeCategory}
+                </p>
+              ) : null}
+              {activeDate ? (
+                <p className={styles.mobileDate} data-content>
+                  {activeDate}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className={styles.navigation}>
+            <button
+              type="button"
+              className={styles.arrow}
+              aria-label="Previous event"
+              disabled={selectedIndex === 0}
+              onClick={() => selectEvent(selectedIndex - 1)}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M13 7H1M6 2L1 7l5 5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+
+            <div className={styles.eventsWrapper} ref={eventsWrapperRef}>
+              <div
+                className={styles.events}
+                style={{
+                  width: `${totalWidth}px`,
+                  transform: `translateX(${-shift * itemWidth}px)`,
+                }}
+              >
+                <ol className={styles.eventList} style={eventListStyle}>
+                  {events.map((event, index) => {
+                    const eventDate = formatTimelineDate(event.date);
+                    const eventLabel = event.shortLabel?.trim() || null;
+                    const accessibleLabel = [
+                      eventDate,
+                      eventLabel,
+                      event.title?.trim(),
+                    ]
+                      .filter(Boolean)
+                      .join(" - ");
+
+                    return (
+                      <li
+                        className={styles.eventItem}
+                        key={`${event.date ?? ""}-${index}`}
+                      >
+                        <button
+                          type="button"
+                          className={`${styles.eventButton}${
+                            selectedIndex === index
+                              ? ` ${styles.selected}`
+                              : ""
+                          }`}
+                          aria-label={accessibleLabel || `Event ${index + 1}`}
+                          aria-current={
+                            selectedIndex === index ? "step" : undefined
+                          }
+                          onClick={() => selectEvent(index)}
+                        >
+                          {eventDate ? (
+                            <span className={styles.eventDate}>
+                              {eventDate}
+                            </span>
+                          ) : null}
+                          {eventLabel ? (
+                            <span className={styles.eventLabel}>
+                              {eventLabel}
+                            </span>
+                          ) : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className={styles.arrow}
+              aria-label="Next event"
+              disabled={selectedIndex === events.length - 1}
+              onClick={() => selectEvent(selectedIndex + 1)}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 7h12M8 2l5 5-5 5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div className={styles.content} ref={contentRef} aria-live="polite">
+            <div className={styles.left}>
+              {activePlace ? (
+                <p className={styles.eyebrow} data-content>
+                  {activePlace}
+                </p>
+              ) : null}
+              {activeEvent.location?.trim() ? (
+                <h3 className={styles.location} data-content>
+                  {activeEvent.location}
+                </h3>
+              ) : null}
+              <div className={styles.canvasBox} ref={canvasBoxRef}>
+                <canvas
+                  ref={canvasRef}
+                  className={styles.canvas}
+                  aria-label="Interactive Earth, International Space Station, and Moon scene"
+                />
+              </div>
+              {activeEvent.comment?.trim() ? (
+                <p className={styles.comment} data-content>
+                  {activeEvent.comment}
+                </p>
+              ) : null}
+            </div>
+
+            <div className={styles.right}>
+              {activeCategory ? (
+                <p
+                  className={`${styles.eyebrow} ${styles.category}`}
+                  data-content
+                >
+                  {activeCategory}
+                </p>
+              ) : null}
+              {activeEvent.title?.trim() ? (
+                <h3
+                  className={styles.title}
+                  data-content
+                  dangerouslySetInnerHTML={{ __html: activeEvent.title }}
+                />
+              ) : null}
+              {activeDate ? (
+                <p className={styles.date} data-content>
+                  {activeDate}
+                </p>
+              ) : null}
+              {activeEvent.description?.trim() ? (
+                <p
+                  className={styles.description}
+                  data-content
+                  dangerouslySetInnerHTML={{
+                    __html: activeEvent.description,
+                  }}
+                />
+              ) : null}
+            </div>
           </div>
         </div>
-
-        <ul className="timeline-navigation">
-          <li>
-            <a href="#0" className="prev">
-              Prev
-            </a>
-          </li>
-          <li>
-            <a href="#0" className="next">
-              Next
-            </a>
-          </li>
-        </ul>
       </div>
     </section>
   );
