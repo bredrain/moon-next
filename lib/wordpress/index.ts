@@ -19,6 +19,7 @@ export {
   getArtistBySlug,
   getArtists,
   getEvents,
+  getGridGalleryItems,
   getLatestBlogPosts,
   getOpenCallBySlug,
   getWorkshopBySlug,
@@ -33,6 +34,7 @@ export {
   type BlogSortOrder,
   type EventsData,
   type EventSortOrder,
+  type GridGalleryItemData,
 } from "./posts";
 export {
   formatSlugAsUri,
@@ -102,6 +104,7 @@ export {
   GET_FRONT_PAGE_SETTINGS,
   GET_LATEST_BLOG_POSTS,
   GET_MEDIA_ITEM_BY_SOURCE_URL,
+  GET_MOON_GALLERIES,
   GET_NAVIGATION_BY_MENU_SLUG,
   GET_PAGE_BY_DATABASE_ID,
   GET_PAGE_WORKSHOPS,

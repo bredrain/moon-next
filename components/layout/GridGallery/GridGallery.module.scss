@@ -1,0 +1,97 @@
+@use "../../../styles" as *;
+
+@use "../../../styles/breakpoints" as *;
+.wrapper {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background-color: #000;
+}
+
+.toolbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  height: auto;
+  background-color: #000;
+}
+
+.toolbarRow {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 15px;
+  margin: 0;
+}
+
+.logo {
+  flex: 0 0 33.333333%;
+  max-width: 33.333333%;
+  cursor: pointer;
+  background-image: url("/images/moon_gallery_logo_transparent-02.png");
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.homeNavigation {
+  display: flex;
+  flex: 0 0 66.666667%;
+  justify-content: space-around;
+  max-width: 66.666667%;
+  padding-block: 20px;
+}
+
+.homeLink {
+  padding: 7px 10px;
+  border: 1px solid $color-white;
+  color: $color-white;
+  background-color: #000;
+ 
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.1rem;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 1s;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  grid-auto-rows: 1fr;
+  padding-top: 127px;
+  overflow: auto;
+  height: auto;
+  background-color: #000;
+
+  &::before {
+    grid-row: 1 / 1;
+    grid-column: 1 / 1;
+    width: 0;
+    padding-bottom: 100%;
+    content: "";
+  }
+
+  > :first-child {
+    grid-row: 1 / 1;
+    grid-column: 1 / 1;
+  }
+}
+
+.item {
+  display: block;
+  border: 1px solid $color-white;
+  background: rgba(0, 0, 0, 0.1);
+  margin: 0;
+}
+
+.image {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  cursor: pointer;
+}

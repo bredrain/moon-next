@@ -4,6 +4,7 @@ import { cache } from "react";
 import { BlockRenderer } from "@/components/blocks";
 import { BlogPostRenderer } from "@/components/blocks/blog";
 import { Footer } from "@/components/layout/Footer/Footer";
+import { GridGallery } from "@/components/layout/GridGallery/GridGallery";
 import { JsonLd } from "@/components/ui/JsonLd/JsonLd";
 import { ensureSingleH1 } from "@/lib/wordpress/html";
 import {
@@ -90,6 +91,21 @@ export default async function SlugPage({ params }: SlugPageProps) {
   }
 
   const footerBackground = getFooterBackground(page);
+
+  if (page.template?.__typename === "Template_GalleryPage") {
+    return (
+      <>
+        <JsonLd data={seo?.schema ?? null} />
+        <main data-page-template="gallery-page">
+          <GridGallery />
+        </main>
+        <Footer
+          bottomNavigation={footerBottomNavigation}
+          footerBackground={footerBackground}
+        />
+      </>
+    );
+  }
 
   if (isBlockPageTemplate(page)) {
     const blocks = getLayoutBlocks(page);

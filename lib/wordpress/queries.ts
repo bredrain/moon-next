@@ -893,6 +893,38 @@ export const GET_PAGE_WORKSHOPS = /* GraphQL */ `
   }
 `;
 
+export const GET_MOON_GALLERIES = /* GraphQL */ `
+  query GetMoonGalleries($first: Int!, $after: String) {
+    readingSettings {
+      postsPerPage
+    }
+    moonGalleries(
+      first: $first
+      after: $after
+      where: { orderby: [{ field: DATE, order: DESC }] }
+    ) {
+      nodes {
+        databaseId
+        submission {
+          artist
+          artistUrl
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              title
+            }
+          }
+        }
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+    }
+  }
+`;
+
 export const GET_BLOG_POSTS = /* GraphQL */ `
   ${BLOG_POST_CARD_FIELDS}
 

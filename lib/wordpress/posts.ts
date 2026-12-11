@@ -4,6 +4,7 @@ import {
   GET_BLOG_POSTS,
   GET_LATEST_BLOG_POSTS,
   GET_MEDIA_ITEM_BY_SOURCE_URL,
+  GET_MOON_GALLERIES,
   GET_WORKSHOP_BY_URI,
   GET_WORKSHOP_EVENTS,
 } from "./queries";
@@ -30,6 +31,17 @@ export type ArtistData = {
     sourceUrl: string;
     altText: string;
     title: string;
+  } | null;
+};
+
+export type GridGalleryItemData = {
+  databaseId: number;
+  artist: string | null;
+  artistUrl: string | null;
+  featuredImage: {
+    sourceUrl: string | null;
+    altText: string | null;
+    title: string | null;
   } | null;
 };
 
@@ -107,10 +119,39 @@ type MediaItemBySourceUrlResponse = {
   } | null;
 };
 
+type MoonGalleryPostData = {
+  databaseId: number;
+  submission: {
+    artist: string | null;
+    artistUrl: string | null;
+    featuredImage: {
+      node: {
+        sourceUrl: string | null;
+        altText: string | null;
+        title: string | null;
+      };
+    } | null;
+  } | null;
+};
+
+type MoonGalleriesResponse = {
+  readingSettings: {
+    postsPerPage: number;
+  };
+  moonGalleries: {
+    nodes: MoonGalleryPostData[];
+    pageInfo: {
+      endCursor: string | null;
+      hasNextPage: boolean;
+    };
+  };
+};
+
 const WORDPRESS_ORIGIN = "https://iota.lizaland.de";
 const WORDPRESS_HOSTNAME =
   process.env.WORDPRESS_HOSTNAME || "iota.lizaland.de";
 const ARTIST_PAGE_SIZE = 10;
+const MOON_GALLERY_PAGE_SIZE = 100;
 
 function decodeHtmlEntities(value: string): string {
   return value
@@ -872,6 +913,73 @@ export async function getArtists({
     nodes: parseArtistCards(markup).slice(0, pageSize),
     pageInfo: parseArtistPageInfo(markup, currentPage),
   };
+}
+
+export async function getGridGalleryItems(): Promise<GridGalleryItemData[]> {
+  const items: GridGalleryItemData[] = [];
+  let after: string | null = null;
+  let postsPerPage: number | null = null;
+  let hasNextPage = true;
+
+  while (
+    hasNextPage &&
+    (postsPerPage === null ||
+      postsPerPage === -1 ||
+      items.length < postsPerPage)
+  ) {
+    const data: MoonGalleriesResponse =
+      await wordpressGraphQL<MoonGalleriesResponse>(
+      GET_MOON_GALLERIES,
+      {
+        after,
+        first: MOON_GALLERY_PAGE_SIZE,
+      },
+    );
+
+    const limit: number =
+      postsPerPage ?? data.readingSettings.postsPerPage;
+
+    if (
+      !Number.isInteger(limit) ||
+      (limit < 1 && limit !== -1)
+    ) {
+      throw new Error(
+        `Invalid WordPress posts-per-page setting: ${limit}`,
+      );
+    }
+
+    postsPerPage = limit;
+
+    items.push(
+      ...data.moonGalleries.nodes.map(({ databaseId, submission }) => ({
+        databaseId,
+        artist: submission?.artist ?? null,
+        artistUrl: submission?.artistUrl ?? null,
+        featuredImage: submission?.featuredImage?.node ?? null,
+      })),
+    );
+
+    hasNextPage = data.moonGalleries.pageInfo.hasNextPage;
+
+    if (limit !== -1 && items.length >= limit) {
+      break;
+    }
+
+    if (hasNextPage) {
+      const endCursor: string | null =
+        data.moonGalleries.pageInfo.endCursor;
+
+      if (!endCursor) {
+        throw new Error(
+          "WPGraphQL returned another moon gallery page without an end cursor.",
+        );
+      }
+
+      after = endCursor;
+    }
+  }
+
+  return postsPerPage === -1 ? items : items.slice(0, postsPerPage ?? 0);
 }
 
 export async function getArtistBySlug(
