@@ -1,5 +1,5 @@
 
-name: Build and Deploy Next.js 1
+name: Build and Deploy Next.js 4
 
 on:
   push:
