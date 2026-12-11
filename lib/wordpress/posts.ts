@@ -147,7 +147,8 @@ type MoonGalleriesResponse = {
   };
 };
 
-const WORDPRESS_ORIGIN = "https://iota.lizaland.de";
+const WORDPRESS_ORIGIN =
+  process.env.WORDPRESS_URL || "https://iota.lizaland.de";
 const WORDPRESS_HOSTNAME =
   process.env.WORDPRESS_HOSTNAME || "iota.lizaland.de";
 const ARTIST_PAGE_SIZE = 10;
