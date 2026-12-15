@@ -136,22 +136,51 @@ export async function POST(request: Request) {
       request.headers.get("x-real-ip")?.trim() ||
       "";
 
-    const response = await fetch(
-      `${process.env.WORDPRESS_URL}/wp-json/contact-form-7/v1/contact-forms/${config.contactFormId}/feedback`,
-      {
-        method: "POST",
-        body: formData,
-        headers: {
-          Accept: "application/json",
-          "X-Client-Ip": clientIp,
-          "User-Agent": request.headers.get("user-agent") ?? "",
-          Referer: request.headers.get("referer") ?? "",
-          "X-Form-Proxy-Secret": process.env.FORM_PROXY_SECRET ?? "",
-        },
-      },
+    const wpUrl = `${process.env.WORDPRESS_URL}/wp-json/contact-form-7/v1/contact-forms/${config.contactFormId}/feedback`;
+    const wpHeaders = {
+      Accept: "application/json",
+      "X-Client-Ip": clientIp,
+      "User-Agent": request.headers.get("user-agent") ?? "",
+      Referer: request.headers.get("referer") ?? "",
+      "X-Form-Proxy-Secret": process.env.FORM_PROXY_SECRET ?? "",
+    };
+
+    console.log("CF7 DEBUG -> URL:", wpUrl);
+    console.log("CF7 DEBUG -> headers:", {
+      ...wpHeaders,
+      "X-Form-Proxy-Secret": wpHeaders["X-Form-Proxy-Secret"]
+        ? "***set***"
+        : "EMPTY",
+    });
+    console.log(
+      "CF7 DEBUG -> fields:",
+      [...formData.entries()].map(([key, value]) =>
+        typeof value === "string"
+          ? `${key}=${
+              key === "_wpcf7_recaptcha_response"
+                ? `${value.slice(0, 20)}... (${value.length} chars)`
+                : value
+            }`
+          : `${key}=<file ${value.name}, ${value.size} bytes>`,
+      ),
     );
 
-    const data = await response.json();
+    const startedAt = Date.now();
+    const response = await fetch(wpUrl, {
+      method: "POST",
+      body: formData,
+      headers: wpHeaders,
+      signal: AbortSignal.timeout(30000),
+    });
+
+    const rawBody = await response.text();
+
+    console.log(
+      `CF7 DEBUG <- status ${response.status} in ${Date.now() - startedAt} ms:`,
+      rawBody.slice(0, 1000),
+    );
+
+    const data = JSON.parse(rawBody);
 
     return NextResponse.json(data, {
       status: response.status,
