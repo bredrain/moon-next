@@ -14,6 +14,7 @@ type LegacyRequestBody = {
   message?: string;
   id?: string;
   shortcode?: string | null;
+  _wpcf7_recaptcha_response?: string;
 };
 
 const generalFormConfig: ContactFormConfig = {
@@ -69,6 +70,10 @@ async function getRequestFormData(request: Request): Promise<FormData> {
     formData.append("your-role", getLegacyValue(body, "role"));
     formData.append("your-organization", getLegacyValue(body, "organization"));
     formData.append("your-message", getLegacyValue(body, "message"));
+    formData.append(
+      "_wpcf7_recaptcha_response",
+      getLegacyValue(body, "_wpcf7_recaptcha_response"),
+    );
 
     return formData;
   }
@@ -99,6 +104,10 @@ export async function POST(request: Request) {
     formData.append("your-name", getValue(requestFormData, "your-name"));
     formData.append("your-email", getValue(requestFormData, "your-email"));
     formData.append("your-message", getValue(requestFormData, "your-message"));
+    formData.append(
+      "_wpcf7_recaptcha_response",
+      getValue(requestFormData, "_wpcf7_recaptcha_response"),
+    );
 
     if (isAboutUs) {
       const upload = requestFormData.get("file-291");
@@ -121,6 +130,12 @@ export async function POST(request: Request) {
       );
     }
 
+    const forwardedFor = request.headers.get("x-forwarded-for");
+    const clientIp =
+      forwardedFor?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip")?.trim() ||
+      "";
+
     const response = await fetch(
       `${process.env.WORDPRESS_URL}/wp-json/contact-form-7/v1/contact-forms/${config.contactFormId}/feedback`,
       {
@@ -128,6 +143,10 @@ export async function POST(request: Request) {
         body: formData,
         headers: {
           Accept: "application/json",
+          "X-Client-Ip": clientIp,
+          "User-Agent": request.headers.get("user-agent") ?? "",
+          Referer: request.headers.get("referer") ?? "",
+          "X-Form-Proxy-Secret": process.env.FORM_PROXY_SECRET ?? "",
         },
       },
     );

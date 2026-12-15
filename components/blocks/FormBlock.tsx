@@ -29,6 +29,22 @@ type SubmitResponse = {
   invalid_fields?: InvalidField[];
 };
 
+type Recaptcha = {
+  ready: (callback: () => void) => void;
+  execute: (
+    siteKey: string,
+    options: { action: string },
+  ) => Promise<string>;
+};
+
+declare global {
+  interface Window {
+    grecaptcha?: Recaptcha;
+  }
+}
+
+let recaptchaScriptPromise: Promise<void> | null = null;
+
 const initialValues: FormValues = {
   name: "",
   email: "",
@@ -56,6 +72,53 @@ const artistsRoleOptions = [
 
 const aboutUsFileTypes = [".jpg", ".png", ".pdf", ".doc", ".zip", ".txt"];
 const maxAboutUsFileSize = 5 * 1024 * 1024;
+
+function loadRecaptchaScript(siteKey: string): Promise<void> {
+  if (window.grecaptcha) {
+    return Promise.resolve();
+  }
+
+  if (!recaptchaScriptPromise) {
+    recaptchaScriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve();
+      script.onerror = () =>
+        recaptchaScriptPromise = null;
+        reject(new Error("Unable to load reCAPTCHA. Please try again later."));
+
+      document.head.appendChild(script);
+    });
+  }
+
+  return recaptchaScriptPromise;
+}
+
+async function getRecaptchaToken(): Promise<string | null> {
+  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+
+  if (!siteKey) {
+    return null;
+  }
+
+  await loadRecaptchaScript(siteKey);
+
+  const recaptcha = window.grecaptcha;
+
+  if (!recaptcha) {
+    throw new Error("Unable to load reCAPTCHA. Please try again later.");
+  }
+
+  return new Promise((resolve, reject) => {
+    recaptcha.ready(() => {
+      recaptcha
+        .execute(siteKey, { action: "contactform" })
+        .then(resolve, reject);
+    });
+  });
+}
 
 function hasOption(options: string[] | null, value: string): boolean {
   return (
@@ -159,6 +222,12 @@ async function submitFormBlock(
     formData.append("your-organization", values.organization);
   } else {
     formData.append("your-subject", values.subject);
+  }
+
+  const recaptchaToken = await getRecaptchaToken();
+
+  if (recaptchaToken) {
+    formData.append("_wpcf7_recaptcha_response", recaptchaToken);
   }
 
   const response = await fetch("/api/contact-form", {
