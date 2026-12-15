@@ -97,7 +97,8 @@ function loadRecaptchaScript(siteKey: string): Promise<void> {
 }
 
 async function getRecaptchaToken(): Promise<string | null> {
-  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+  const siteKey =
+  process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "6LfGUEguAAAAAFRo2Jp0Wckubz6ExTLcEx7XLYIO";
 
   if (!siteKey) {
     return null;
