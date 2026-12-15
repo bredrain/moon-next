@@ -85,10 +85,10 @@ function loadRecaptchaScript(siteKey: string): Promise<void> {
       script.async = true;
       script.defer = true;
       script.onload = () => resolve();
-      script.onerror = () =>
+      script.onerror = () => {
         recaptchaScriptPromise = null;
         reject(new Error("Unable to load reCAPTCHA. Please try again later."));
-
+      };
       document.head.appendChild(script);
     });
   }
