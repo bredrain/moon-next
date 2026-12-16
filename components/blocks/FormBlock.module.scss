@@ -25,8 +25,11 @@
   background: linear-gradient(to bottom, #333333 0%, #333333 100px, #EFEFEF 100px, #EFEFEF 100%);
   color: $color-prime;
   border: 1px solid #333;
-  label,.title,.text{
+  label,.title,.text p{
     color: $color-prime;
+  }
+  .formShell {
+    border-color: $color-light;
   }
 }
 
