@@ -23,13 +23,13 @@ const generalFormConfig: ContactFormConfig = {
 };
 
 const aboutUsFormConfig: ContactFormConfig = {
-  contactFormId: "6269305",
-  unitTag: "wpcf7-f6269305-p0-o1",
+  contactFormId: "3380",
+  unitTag: "wpcf7-f3380-p0-o1",
 };
 
 const artistsFormConfig: ContactFormConfig = {
-  contactFormId: "b7ee74d",
-  unitTag: "wpcf7-fb7ee74d-p0-o1",
+  contactFormId: "3729",
+  unitTag: "wpcf7-f3729-p0-o1",
 };
 
 function getValue(formData: FormData, name: string): string {
