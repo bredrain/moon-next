@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import {
+  extractContactFormHash,
+  isHardcodedContactFormHash,
+} from "@/lib/wordpress/form-utils";
 
 type ContactFormConfig = {
   contactFormId: string;
@@ -16,6 +20,20 @@ type LegacyRequestBody = {
   shortcode?: string | null;
   _wpcf7_recaptcha_response?: string;
 };
+
+function appendJsonValue(formData: FormData, name: string, value: unknown) {
+  const values = Array.isArray(value) ? value : [value];
+
+  values.forEach((item) => {
+    if (
+      typeof item === "string" ||
+      typeof item === "number" ||
+      typeof item === "boolean"
+    ) {
+      formData.append(name, String(item));
+    }
+  });
+}
 
 const generalFormConfig: ContactFormConfig = {
   contactFormId: "3758",
@@ -59,20 +77,42 @@ async function getRequestFormData(request: Request): Promise<FormData> {
   const contentType = request.headers.get("content-type") ?? "";
 
   if (contentType.includes("application/json")) {
-    const body = (await request.json()) as LegacyRequestBody;
+    const body = (await request.json()) as Record<string, unknown>;
     const formData = new FormData();
+    const shortcode =
+      typeof body.shortcode === "string" ? body.shortcode : "";
+    const formId = body.formId;
+    const numericFormId =
+      (typeof formId === "string" || typeof formId === "number") &&
+      /^\d+$/.test(String(formId));
 
-    formData.append("id", getLegacyValue(body, "id"));
-    formData.append("shortcode", getLegacyValue(body, "shortcode"));
-    formData.append("your-name", getLegacyValue(body, "name"));
-    formData.append("your-email", getLegacyValue(body, "email"));
-    formData.append("your-subject", getLegacyValue(body, "subject"));
-    formData.append("your-role", getLegacyValue(body, "role"));
-    formData.append("your-organization", getLegacyValue(body, "organization"));
-    formData.append("your-message", getLegacyValue(body, "message"));
+    if (
+      numericFormId &&
+      !isHardcodedContactFormHash(extractContactFormHash(shortcode))
+    ) {
+      Object.entries(body).forEach(([name, value]) => {
+        appendJsonValue(formData, name, value);
+      });
+
+      return formData;
+    }
+
+    const legacyBody = body as LegacyRequestBody;
+
+    formData.append("id", getLegacyValue(legacyBody, "id"));
+    formData.append("shortcode", getLegacyValue(legacyBody, "shortcode"));
+    formData.append("your-name", getLegacyValue(legacyBody, "name"));
+    formData.append("your-email", getLegacyValue(legacyBody, "email"));
+    formData.append("your-subject", getLegacyValue(legacyBody, "subject"));
+    formData.append("your-role", getLegacyValue(legacyBody, "role"));
+    formData.append(
+      "your-organization",
+      getLegacyValue(legacyBody, "organization"),
+    );
+    formData.append("your-message", getLegacyValue(legacyBody, "message"));
     formData.append(
       "_wpcf7_recaptcha_response",
-      getLegacyValue(body, "_wpcf7_recaptcha_response"),
+      getLegacyValue(legacyBody, "_wpcf7_recaptcha_response"),
     );
 
     return formData;
@@ -87,11 +127,20 @@ export async function POST(request: Request) {
     const shortcode = getValue(requestFormData, "shortcode");
     const isAboutUs = isAboutUsShortcode(shortcode);
     const isArtists = isArtistsShortcode(shortcode);
-    const config = isAboutUs
-      ? aboutUsFormConfig
-      : isArtists
-        ? artistsFormConfig
-        : generalFormConfig;
+    const formId = getValue(requestFormData, "formId");
+    const isDynamic =
+      !isHardcodedContactFormHash(extractContactFormHash(shortcode)) &&
+      /^\d+$/.test(formId);
+    const config = isDynamic
+      ? {
+          contactFormId: formId,
+          unitTag: `wpcf7-f${formId}-p0-o1`,
+        }
+      : isAboutUs
+        ? aboutUsFormConfig
+        : isArtists
+          ? artistsFormConfig
+          : generalFormConfig;
 
     const formData = new FormData();
 
@@ -101,33 +150,44 @@ export async function POST(request: Request) {
     formData.append("_wpcf7_unit_tag", config.unitTag);
     formData.append("_wpcf7_container_post", "0");
 
-    formData.append("your-name", getValue(requestFormData, "your-name"));
-    formData.append("your-email", getValue(requestFormData, "your-email"));
-    formData.append("your-message", getValue(requestFormData, "your-message"));
-    formData.append(
-      "_wpcf7_recaptcha_response",
-      getValue(requestFormData, "_wpcf7_recaptcha_response"),
-    );
-
-    if (isAboutUs) {
-      const upload = requestFormData.get("file-291");
-
-      formData.append("your-role", getValue(requestFormData, "your-role"));
-
-      if (upload instanceof File && upload.size > 0) {
-        formData.append("file-291", upload);
+    if (isDynamic) {
+      for (const [name, value] of requestFormData.entries()) {
+        if (name !== "id" && name !== "shortcode" && name !== "formId") {
+          formData.append(name, value);
+        }
       }
-    } else if (isArtists) {
-      formData.append("your-role", getValue(requestFormData, "your-role"));
-      formData.append(
-        "your-organization",
-        getValue(requestFormData, "your-organization"),
-      );
+      if (!formData.has("_wpcf7_recaptcha_response")) {
+        formData.append("_wpcf7_recaptcha_response", "");
+      }
     } else {
+      formData.append("your-name", getValue(requestFormData, "your-name"));
+      formData.append("your-email", getValue(requestFormData, "your-email"));
+      formData.append("your-message", getValue(requestFormData, "your-message"));
       formData.append(
-        "your-subject",
-        getValue(requestFormData, "your-subject"),
+        "_wpcf7_recaptcha_response",
+        getValue(requestFormData, "_wpcf7_recaptcha_response"),
       );
+
+      if (isAboutUs) {
+        const upload = requestFormData.get("file-291");
+
+        formData.append("your-role", getValue(requestFormData, "your-role"));
+
+        if (upload instanceof File && upload.size > 0) {
+          formData.append("file-291", upload);
+        }
+      } else if (isArtists) {
+        formData.append("your-role", getValue(requestFormData, "your-role"));
+        formData.append(
+          "your-organization",
+          getValue(requestFormData, "your-organization"),
+        );
+      } else {
+        formData.append(
+          "your-subject",
+          getValue(requestFormData, "your-subject"),
+        );
+      }
     }
 
     const forwardedFor = request.headers.get("x-forwarded-for");
@@ -154,15 +214,19 @@ export async function POST(request: Request) {
     });
     console.log(
       "CF7 DEBUG -> fields:",
-      [...formData.entries()].map(([key, value]) =>
-        typeof value === "string"
+      [...formData.entries()].map(([key, value]) => {
+        if (isDynamic) {
+          return `${key}=<redacted>`;
+        }
+
+        return typeof value === "string"
           ? `${key}=${
               key === "_wpcf7_recaptcha_response"
                 ? `${value.slice(0, 20)}... (${value.length} chars)`
                 : value
             }`
-          : `${key}=<file ${value.name}, ${value.size} bytes>`,
-      ),
+          : `${key}=<file ${value.name}, ${value.size} bytes>`;
+      }),
     );
 
     const startedAt = Date.now();

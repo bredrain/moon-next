@@ -43,6 +43,7 @@ export {
   getWordpressFrontPage,
   getWordpressPageByUri,
   isBlockPageTemplate,
+  resolveContactForms,
   type AlumniBlockData,
   type AlumniData,
   type ArtistsListBlockData,
@@ -99,6 +100,19 @@ export {
   type WordpressPage,
 } from "./pages";
 export {
+  getContactFormForShortcode,
+  type ContactFormData,
+  type ContactFormField,
+} from "./forms";
+export {
+  ABOUT_US_CONTACT_FORM_HASH,
+  ARTISTS_CONTACT_FORM_HASH,
+  GENERAL_CONTACT_FORM_HASH,
+  extractContactFormHash,
+  isHardcodedContactFormHash,
+} from "./form-utils";
+export {
+  GET_CF7_FORM,
   GET_BLOG_POSTS,
   GET_BLOG_POST_BY_URI,
   GET_FRONT_PAGE_SETTINGS,

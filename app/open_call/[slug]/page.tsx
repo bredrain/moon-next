@@ -159,6 +159,7 @@ function OpenCallForm({ openCall }: { openCall: OpenCallSingleData }) {
             text: null,
             title: null,
           }}
+          cf7Form={openCall.cf7Form}
         />
       </div>
     );

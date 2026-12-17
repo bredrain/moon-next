@@ -1004,6 +1004,23 @@ export const GET_MEDIA_ITEM_BY_SOURCE_URL = /* GraphQL */ `
   }
 `;
 
+export const GET_CF7_FORM = /* GraphQL */ `
+  query GetCf7Form($hash: String!) {
+    cf7Form(hash: $hash) {
+      id
+      title
+      fields {
+        type
+        name
+        label
+        required
+        placeholder
+        options
+      }
+    }
+  }
+`;
+
 export const GET_WORKSHOP_EVENTS = /* GraphQL */ `
   ${WORKSHOP_FIELDS}
 

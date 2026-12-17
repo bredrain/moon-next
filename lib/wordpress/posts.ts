@@ -1,4 +1,5 @@
 import { wordpressGraphQL } from "./graphql";
+import { getContactFormForShortcode } from "./forms";
 import {
   GET_BLOG_POST_BY_URI,
   GET_BLOG_POSTS,
@@ -8,6 +9,7 @@ import {
   GET_WORKSHOP_BY_URI,
   GET_WORKSHOP_EVENTS,
 } from "./queries";
+import { resolveContactForms } from "./pages";
 import type {
   BlogPostDetailData,
   BlogPostsData,
@@ -1042,7 +1044,19 @@ export async function getOpenCallBySlug(
     normalizedSlug,
   );
 
-  return openCall ? withOpenCallImages(openCall) : null;
+  if (!openCall) {
+    return null;
+  }
+
+  const [openCallWithImages, cf7Form] = await Promise.all([
+    withOpenCallImages(openCall),
+    getContactFormForShortcode(openCall.contactForm),
+  ]);
+
+  return {
+    ...openCallWithImages,
+    ...(cf7Form ? { cf7Form } : {}),
+  };
 }
 
 export type EventSortOrder = "ASC" | "DESC";
@@ -1221,9 +1235,17 @@ export async function getWorkshopBySlug(
   }
 
   const exampleImages = await getWorkshopExampleImages(uri);
+  const layoutBlocks = data.nodeByUri.layoutBlocks?.layoutBlocks;
 
   return {
     ...data.nodeByUri,
+    layoutBlocks:
+      data.nodeByUri.layoutBlocks && layoutBlocks
+        ? {
+            ...data.nodeByUri.layoutBlocks,
+            layoutBlocks: await resolveContactForms(layoutBlocks),
+          }
+        : data.nodeByUri.layoutBlocks,
     exampleImages,
     wordpressTimezone: data.generalSettings.timezone,
   };

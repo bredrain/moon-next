@@ -5,6 +5,8 @@ import {
   GET_PAGE_WORKSHOPS,
   GET_PAGE_BY_URI,
 } from "./queries";
+import { getContactFormForShortcode } from "./forms";
+import type { ContactFormData } from "./forms";
 
 type PageTemplate = {
   __typename: string;
@@ -215,6 +217,7 @@ export type OpenCallSingleData = {
   callGuideline: string | null;
   downloadLink: string | null;
   contactForm: string | null;
+  cf7Form?: ContactFormData;
   contactFormImages: OpenCallInlineImageData[];
   layoutBlocks?: {
     layoutBlocks: LayoutBlock[] | null;
@@ -461,6 +464,7 @@ export type FormBlockData = {
   nestedColorMode: string[] | null;
   nobottomspacing: string[] | null;
   shortcode: string | null;
+  cf7Form?: ContactFormData;
   text: string | null;
   title: string | null;
 };
@@ -540,6 +544,25 @@ export function getLayoutBlocks(page: WordpressPage): LayoutBlock[] {
   return page.template?.layoutBlocks?.layoutBlocks ?? [];
 }
 
+export async function resolveContactForms(
+  blocks: LayoutBlock[],
+): Promise<LayoutBlock[]> {
+  return Promise.all(
+    blocks.map(async (block) => {
+      if (
+        block.__typename !== "LayoutBlocksLayoutBlocksFormblockLayout" ||
+        !("shortcode" in block)
+      ) {
+        return block;
+      }
+
+      const cf7Form = await getContactFormForShortcode(block.shortcode);
+
+      return cf7Form ? { ...block, cf7Form } : block;
+    }),
+  );
+}
+
 export function getFooterBackground(page: WordpressPage): string | null {
   return page.template?.pageOptions?.footerBackground?.[0] ?? null;
 }
@@ -579,6 +602,26 @@ async function withRequiredWorkshops(
   };
 }
 
+async function withContactForms(page: WordpressPage): Promise<WordpressPage> {
+  const template = page.template;
+  const layoutBlocks = template?.layoutBlocks;
+
+  if (!template || !layoutBlocks?.layoutBlocks?.length) {
+    return page;
+  }
+
+  return {
+    ...page,
+    template: {
+      ...template,
+      layoutBlocks: {
+        ...layoutBlocks,
+        layoutBlocks: await resolveContactForms(layoutBlocks.layoutBlocks),
+      },
+    },
+  };
+}
+
 export async function getWordpressFrontPage(): Promise<WordpressPage | null> {
   const settings = await wordpressGraphQL<FrontPageSettingsResponse>(
     GET_FRONT_PAGE_SETTINGS,
@@ -602,10 +645,12 @@ export async function getWordpressFrontPage(): Promise<WordpressPage | null> {
     return null;
   }
 
-  return withRequiredWorkshops({
-    ...data.page,
-    wordpressTimezone: settings.generalSettings.timezone,
-  });
+  return withContactForms(
+    await withRequiredWorkshops({
+      ...data.page,
+      wordpressTimezone: settings.generalSettings.timezone,
+    }),
+  );
 }
 
 export async function getWordpressPageByUri(
@@ -619,10 +664,12 @@ export async function getWordpressPageByUri(
     return null;
   }
 
-  return withRequiredWorkshops({
-    ...data.nodeByUri,
-    wordpressTimezone: data.generalSettings.timezone,
-  });
+  return withContactForms(
+    await withRequiredWorkshops({
+      ...data.nodeByUri,
+      wordpressTimezone: data.generalSettings.timezone,
+    }),
+  );
 }
 
 export function formatSlugAsUri(slug: string): string {

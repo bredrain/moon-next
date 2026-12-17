@@ -273,7 +273,11 @@ export function BlockRenderer({
 
         if (isFormBlock(block)) {
           return (
-            <FormBlock block={block} key={`${block.__typename}-${index}`} />
+            <FormBlock
+              block={block}
+              cf7Form={block.cf7Form}
+              key={`${block.__typename}-${index}`}
+            />
           );
         }
 
