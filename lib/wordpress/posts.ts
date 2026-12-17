@@ -826,6 +826,7 @@ export async function getBlogPosts({
     },
   );
 
+  
   return data.posts;
 }
 
